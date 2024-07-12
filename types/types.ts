@@ -1,0 +1,127 @@
+export interface EnvConfig {
+    SUPABASE_URL: string;
+    SUPABASE_KEY: string;
+}
+
+// Тип для папки
+export type Folder = {
+    id: string;
+    name: string;
+    parent_folder_id: string | null;
+    user_id: string | null;
+    created_at: string | null;
+};
+
+// Тип для вставки новой папки
+export type FolderInsert = {
+    id?: string; // UUID генерируется автоматически, если не предоставлен
+    name: string;
+    parent_folder_id?: string | null;
+    user_id?: string | null;
+    created_at?: string | null;
+};
+
+// Тип для обновления папки
+export type FolderUpdate = {
+    id?: string;
+    name?: string;
+    parent_folder_id?: string | null;
+    user_id?: string | null;
+    created_at?: string | null;
+};
+
+// Тип для файла
+export type FileDB = {
+    id: string;
+    file_name: string;
+    file_url: string;
+    folder_id: string | null;
+    user_id: string | null;
+    created_at: string | null;
+};
+
+// Тип для вставки нового файла
+export type FileInsert = {
+    id?: string; // UUID генерируется автоматически, если не предоставлен
+    file_name: string;
+    file_url: string;
+    folder_id?: string | null;
+    user_id?: string | null;
+    created_at?: string | null;
+};
+
+// Тип для обновления файла
+export type FileUpdate = {
+    id?: string;
+    file_name?: string;
+    file_url?: string;
+    folder_id?: string | null;
+    user_id?: string | null;
+    created_at?: string | null;
+};
+
+export interface FileDataResponse {
+    path: string;
+    fullPath: string;
+}
+
+export interface ErrorDetails {
+    statusCode: number;
+    message: string;
+}
+
+// Интерфейс для ответа
+export interface UploadResponse {
+    data: FileDataResponse | null;
+    error: ErrorDetails | null;
+    message: string | null;
+}
+
+export interface SuccessStorageUploadResponse {
+    data: FileDataResponse;
+    error: null;
+}
+
+export interface ErrorStorageUploadResponse {
+    statusCode: string;
+    error: string;
+    message: string;
+}
+
+export type StorageApiUploadResponse = SuccessStorageUploadResponse | ErrorStorageUploadResponse;
+
+
+export  interface FileMoveParams {
+    fromPath: string;
+    toPath: string;
+    file_id: string;
+}
+export interface SuccessStorageMoveResponse {
+    data: { message: string };
+    error: null;
+}
+
+export interface ErrorStorageMoveResponse {
+    statusCode: string;
+    error: string;
+    message: string;
+}
+
+export type StorageApiMoveResponse = SuccessStorageMoveResponse | ErrorStorageMoveResponse;
+
+export interface SuccessStorageResponseData {
+    message: string;
+}
+
+export interface SuccessStorageResponse<T = SuccessStorageResponseData> {
+    data: T;
+    error: null;
+}
+
+export interface ErrorStorageResponse<T> {
+    error: T | string;
+    message: string;
+}
+
+
+export type StorageApiResponse<T,N> = SuccessStorageResponse<T> | ErrorStorageResponse<N>;
