@@ -3,7 +3,13 @@ import bodyParser from 'body-parser';
 import cors from 'cors';
 import folderRoutes from './routes/folderRoutes';
 import fileRoutes from './routes/fileRoutes';
-const port = 3001;
+import teamRoutes from './routes/teamRoutes';
+import stipeRoute from './routes/subscription';
+// import stripeCustomerRoute from './routes/stripeCustomer';
+
+
+const port = 4000;
+
 let corsOptions = {
     origin: '*',
     optionsSuccessStatus: 200 // some legacy browsers (IE11, various SmartTVs) choke on 204
@@ -15,6 +21,12 @@ app.use(cors(corsOptions));
 app.use(bodyParser.json());
 app.use('/api/folders',folderRoutes);
 app.use('/api/files',fileRoutes);
+app.use('/api/team', teamRoutes);
+app.use('/api/v1/stipe', stipeRoute);
+// app.use('/api/stripeCustomer', stripeCustomerRoute);
+
+
+
 
 app.get('/api/', (req: Request, res: Response) => {
     res.send('default root path')
