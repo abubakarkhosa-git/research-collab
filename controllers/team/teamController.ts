@@ -18,6 +18,22 @@ class TeamController {
 
       const user = req.user;
 
+      const { data: existingTeam, error: checkError } = await this.supabase
+        .from("teams")
+        .select("*")
+        .eq("name", name)
+        .single();
+
+      console.log(existingTeam);
+
+      if (checkError && checkError.code !== "PGRST116") {
+        throw new AppError(checkError.message, 500);
+      }
+
+      if (existingTeam) {
+        throw new AppError("Team name must be unique", 400);
+      }
+
       if (!user) {
         throw new AppError("User not authenticated", 401);
       }
@@ -54,7 +70,7 @@ class TeamController {
     }
   }
 
-  async updateTeam(req: any, res: Response) {
+  async updateTeam(req: Request, res: Response) {
     try {
       const { team_id, name, description } = req.body;
 
@@ -68,15 +84,34 @@ class TeamController {
         throw new AppError(MESSEGES.REQUIRED_FIELDS, 400);
       }
 
+      // Check if a team with the same name already exists, excluding the current team
+      const { data: existingTeam, error: checkError } = await this.supabase
+        .from("teams")
+        .select("id")
+        .eq("name", name)
+        .neq("id", team_id) // Exclude the current team
+        .single();
+
+      if (checkError && checkError.code !== "PGRST116") {
+        throw new AppError(checkError.message, 500);
+      }
+
+      if (existingTeam) {
+        throw new AppError(
+          "Team name already exists. Choose another one.",
+          400
+        );
+      }
+
+      // Check if the team exists and retrieve its details
       const { data: teamData, error: teamError } = await this.supabase
         .from("teams")
         .select("id, owner_id")
         .eq("id", team_id)
-        .select()
         .single();
 
       if (teamError) {
-        throw new AppError(teamError.message, 500);
+        throw new AppError("Team not found.", 500);
       }
 
       if (!teamData) {
@@ -90,6 +125,7 @@ class TeamController {
         );
       }
 
+      // Update the team details
       const { data, error } = await this.supabase
         .from("teams")
         .update({ name, description, updated_at: new Date() })
@@ -126,7 +162,7 @@ class TeamController {
         .eq("id", team_id);
 
       if (teamError) {
-        throw new AppError(teamError.message, 500);
+        throw new AppError("Invalid team ID. Team does not exist.", 500);
       }
 
       if (!teamData || teamData.length === 0) {
@@ -148,6 +184,7 @@ class TeamController {
               token_expiry: tokenExpiry,
             },
           ])
+          .select()
           .single();
 
       if (invitationError) {
@@ -204,7 +241,6 @@ class TeamController {
       return res.status(200).json({
         isSuccess: true,
         message: "Token verified successfully. Invitation accepted.",
-        invitation: updatedData,
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
@@ -236,6 +272,7 @@ class TeamController {
       const { data: teamMmberData, error } = await this.supabase
         .from("team_memberships")
         .insert([{ team_id, role: role || "member" }])
+        .select()
         .single();
 
       if (error) {
@@ -274,9 +311,8 @@ class TeamController {
         .single();
 
       if (teamError) {
-        throw new AppError(teamError.message, 500);
+        throw new AppError("Team not found.", 500);
       }
-
       if (!teamData) {
         throw new AppError("Team not found.", 404);
       }

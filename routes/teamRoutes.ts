@@ -34,9 +34,10 @@ router.get(
 //   isAuthorizedTeamOwner,
   (req, res, next) => teamController.getAllTeamMembers(req, res, next)
 );
-
-router.post("/updateTeam", isAuthorized, (req, res) =>
-  teamController.updateTeam(req, res)
+router.post(
+  "/updateTeam",
+  isAuthorized,
+  (req, res) => teamController.updateTeam(req, res)
 );
 
 router.get("/getTeams", isAuthorized, (req, res) =>
