@@ -35,6 +35,7 @@ class TeamController {
           created_at: new Date(),
           updated_at: new Date(),
         })
+        .select()
         .single();
 
       if (error) {
@@ -92,6 +93,7 @@ class TeamController {
         .from("teams")
         .update({ name, description, updated_at: new Date() })
         .eq("id", team_id)
+        .select()
         .single();
 
       if (error) {
