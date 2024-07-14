@@ -4,29 +4,34 @@ import { AppError, handleError } from "../utils/erroHandler.js";
 
 import { supabase } from "../config/db.js";
 
+const secretKey = `aivoice$agent&*`;
+
+async function verifyJwtToken(payload) {
+  return jwt.verify(payload, secretKey);
+}
+
 const isAuthorized = async (req: any, res: any, next: any) => {
   try {
     const bearer = req?.headers?.authorization;
     if (!bearer) {
-      throw new AppError("Token Not Found", 401);
+      throw new AppError("Unauthorised Access", 401);
     }
 
     const token = bearer.split(" ")[1] || "";
 
     if (!token) {
-      throw new AppError("Token Not Found", 401);
+      throw new AppError("Unauthorised Access", 401);
     }
 
-    const decodeUser = { email: "abubakarwaqas.7033@gamil.com" }; //Later Replace with real token verification
+    const decodeUser = await verifyJwtToken(token);
 
-    const email = decodeUser?.email;
+    const { email } = decodeUser || {};
 
     if (!email) {
       throw new AppError("Unauthorized access", 401);
     }
 
     const user = await getUserByEmail(email);
-    console.log(user);
 
     if (!user) {
       throw new AppError("Username not Found", 401);
@@ -36,47 +41,10 @@ const isAuthorized = async (req: any, res: any, next: any) => {
     req.companyId = user.companyid;
     req.user = user;
 
-    // if (!userDetail) throw new AppError("Unauthorized acces", 401);
-
-    // const email = decodeUser?.email;
-
-    // const { data: user, error } = await supabase
-    //   .from("users")
-    //   .select("*")
-    //   .eq("email", email)
-    //   .single();
-
-    // if (error || !user) {
-    //   throw new AppError("USername not Found", 401);
-    // }
-
-    // let currentDate = new Date();
-
-    // if (new Date(user.expirysubscriptiondate) < currentDate) {
-    //   throw next(
-    //     apiError.badRequest(
-    //       MESSEGES.USER_SUBSCRIPTION_PLAN_EXPIRED,
-    //       "user subscription"
-    //     )
-    //   );
-    // }
-
-    req.userId = user.id;
-    req.companyId = user.companyid;
-    req.user = user;
-
     next();
   } catch (error) {
-    console.log(error, "error");
-    // return next(
-    //   apiError.badRequest(
-    //     error?.message === "jwt expired"
-    //       ? MESSEGES.TOKEN_EXPIRED
-    //       : MESSEGES.TOKEN_INVALID,
-    //     "verifyRefreshToken"
-    //   )
-    // );
-    throw new AppError("Authorization Middleware Error Found", 401);
+    const { statusCode, message } = handleError(error);
+    res.status(statusCode).json({ message });
   }
 };
 

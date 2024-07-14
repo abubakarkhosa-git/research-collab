@@ -72,6 +72,7 @@ class TeamController {
         .from("teams")
         .select("id, owner_id")
         .eq("id", team_id)
+        .select()
         .single();
 
       if (teamError) {
