@@ -70,7 +70,7 @@ class TeamController {
     }
   }
 
-  async updateTeam(req: Request, res: Response) {
+  async updateTeam(req: any, res: Response) {
     try {
       const { team_id, name, description } = req.body;
 
@@ -380,81 +380,81 @@ class TeamController {
     }
   }
 
-  // async deactivateTeamMember(req: any, res: Response, next: NextFunction) {
-  //   try {
-  //     const { membership_id } = req.body;
+  async deactivateTeamMember(req: any, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.body;
 
-  //     const user:any= req.user;
+      const user: any = req.user;
 
-  //     if (!user) {
-  //       throw new AppError("User not authenticated", 401);
-  //     }
+      if (!user) {
+        throw new AppError("User not authenticated", 401);
+      }
 
-  //     if (!membership_id) {
-  //       throw new AppError(MESSEGES.REQUIRED_FIELDS, 400);
-  //     }
+      if (!id) {
+        throw new AppError(MESSEGES.REQUIRED_FIELDS, 400);
+      }
 
-  //     const { data: membershipData, error: membershipError } =
-  //       await this.supabase
-  //         .from("team_memberships")
-  //         .select("team_id")
-  //         .eq("id", membership_id)
-  //         .single();
+      const { data: membershipData, error: membershipError } =
+        await this.supabase
+          .from("team_memberships")
+          .select("team_id")
+          .eq("id", id)
+          .single();
 
-  //     if (membershipError) {
-  //       throw new AppError(membershipError.message, 500);
-  //     }
+      if (membershipError) {
+        throw new AppError("Members not found.", 500);
+      }
 
-  //     if (!membershipData) {
-  //       throw new AppError("Membership not found.", 404);
-  //     }
+      if (!membershipData) {
+        throw new AppError("Members not found.", 404);
+      }
 
-  //     const { data: teamData, error: teamError } = await this.supabase
-  //       .from("teams")
-  //       .select("id, owner_id")
-  //       .eq("id", membershipData.team_id)
-  //       .single();
+      const { data: teamData, error: teamError } = await this.supabase
+        .from("teams")
+        .select("id, owner_id")
+        .eq("id", membershipData.team_id)
+        .single();
 
-  //     if (teamError) {
-  //       throw new AppError(teamError.message, 500);
-  //     }
+      if (teamError) {
+        throw new AppError(teamError.message, 500);
+      }
 
-  //     if (!teamData) {
-  //       throw new AppError("Team not found.", 404);
-  //     }
+      if (!teamData) {
+        throw new AppError("Team not found.", 404);
+      }
 
-  //     if (user.id !== teamData.owner_id) {
-  //       throw new AppError(
-  //         "Permission denied. Only the team owner can deactivate members.",
-  //         403
-  //       );
-  //     }
+      if (user.id !== teamData.owner_id) {
+        throw new AppError(
+          "Permission denied. Only the team owner can deactivate members.",
+          403
+        );
+      }
 
-  //     const { data, error } = await this.supabase
-  //       .from("team_memberships")
-  //       .update({ is_active: false, updated_at: new Date() })
-  //       .eq("id", membership_id)
-  //       .single();
+      const { data, error } = await this.supabase
+        .from("team_memberships")
+        .update({ is_active: false, updated_at: new Date() })
+        .eq("id", id)
+        .single();
 
-  //     if (error) {
-  //       throw new AppError(error.message, 500);
-  //     }
+      if (error) {
+        throw new AppError(error.message, 500);
+      }
 
-  //     if (!data) {
-  //       throw new AppError("Membership not found or already deactivated.", 404);
-  //     }
+      if (!data) {
+        throw new AppError("Membership not found or already deactivated.", 404);
+      }
 
-  //     return res.status(200).json({
-  //       isSuccess: true,
-  //       message: "Team membership deactivated successfully.",
-  //       membership: data,
-  //     });
-  //   } catch (error) {
-  //     console.error("Error deactivating team member:", error);
-  //     const { statusCode, message } = handleError(error);
-  //     return res.status(statusCode).json({ isSuccess: false, message });
-  //   }
-  // }
+      return res.status(200).json({
+        isSuccess: true,
+        message: "Team membership deactivated successfully.",
+        membership: data,
+      });
+    } catch (error) {
+      console.error("Error deactivating team member:", error);
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  }
 }
 
 export default TeamController;

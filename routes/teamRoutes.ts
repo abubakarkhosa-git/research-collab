@@ -21,23 +21,18 @@ router.post("/team-memberships", isAuthorized, (req, res, next) =>
   teamController.createTeamMembership(req, res, next)
 );
 
-// router.post(
-//   "/deactivate-team-memberships",
-//   isAuthorized,
-//   isAuthorizedTeamOwner,
-//   (req, res, next) => teamController.deactivateTeamMember(req, res, next)
-// );
+router.post("/deactivate-team-memberships", isAuthorized, (req, res, next) =>
+  teamController.deactivateTeamMember(req, res, next)
+);
 
 router.get(
   "/:team_id/members",
   isAuthorized,
-//   isAuthorizedTeamOwner,
+  //   isAuthorizedTeamOwner,
   (req, res, next) => teamController.getAllTeamMembers(req, res, next)
 );
-router.post(
-  "/updateTeam",
-  isAuthorized,
-  (req, res) => teamController.updateTeam(req, res)
+router.post("/updateTeam", isAuthorized, (req, res) =>
+  teamController.updateTeam(req, res)
 );
 
 router.get("/getTeams", isAuthorized, (req, res) =>
