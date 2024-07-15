@@ -28,11 +28,11 @@ export const createTeamMembershipSchema = Joi.object({
 
 export const getAllTeamMembersSchema = Joi.object({
     team_id:Joi.string().required(),
-    page: Joi.number().integer().min(1).default(1),
+    pageNo: Joi.number().integer().min(1).default(1),
     limit: Joi.number().integer().min(1).default(10)
 });
 export const getAllTeamSchema = Joi.object({
-    page: Joi.number().integer().min(1).default(1),
+    pageNo: Joi.number().integer().min(1).default(1),
     limit: Joi.number().integer().min(1).default(10)
 });
 export const deactivateTeamMemberSchema = Joi.object({

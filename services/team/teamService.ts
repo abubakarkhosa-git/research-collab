@@ -82,14 +82,10 @@ export const sendInvitation = async (
     email: string,
     resetToken: string,
     tokenExpiry: Date,
-    role:string
+    role: string
 ) => {
-    if (!["team_owner", "team_member"].includes(role)) {
-        throw new AppError("Invalid role specified.", 400);
-    }
-
     const { data: existingMemberships, error: checkError } = await supabase
-        .from("team_memberships")
+        .from("invitations")
         .select("*")
         .eq("team_id", team_id)
         .eq("email", email);
@@ -112,7 +108,7 @@ export const sendInvitation = async (
                 invited_at: new Date(),
                 reset_token: resetToken,
                 token_expiry: tokenExpiry,
-                role:role
+                role: role
             },
         ])
         .single();
@@ -134,6 +130,11 @@ export const verifyInvitation = async (
             .select("*")
             .eq("reset_token", token?.token)
             .single();
+
+        if (data?.reset_token === null) {
+            throw new AppError('Unauthorized authentication', 404);
+        }
+
         if (error) {
             if (status === 404) {
                 throw new AppError('Invitation not found.', 404);
@@ -160,7 +161,7 @@ export const updateInvitationStatus = async (
 ) => {
     const { data, error } = await supabase
         .from("invitations")
-        .update({ status: "active", accepted_at: new Date() })
+        .update({ is_team_member_active: true, reset_token: null, accepted_at: new Date() })
         .eq("id", invitationId)
         .single();
 
@@ -171,16 +172,16 @@ export const updateInvitationStatus = async (
     return data;
 };
 
-export async function getTeamMembership(supabase: SupabaseClient, team_id: string, email: string, role: string) {
-
-    const { data, error: insertError } = await supabase
-        .from("team_memberships")
+export async function getTeamMembership(supabase: SupabaseClient, team_id: string, email: string) {
+    const { data, error } = await supabase
+        .from("invitations")
         .select("*")
-        .eq(email)
+        .eq("email", email)
+        .eq("team_id", team_id)
         .single();
 
-    if (insertError) {
-        throw new AppError(insertError.message, 500);
+    if (error) {
+        throw new AppError(error.message, 500);
     }
 
     return data;

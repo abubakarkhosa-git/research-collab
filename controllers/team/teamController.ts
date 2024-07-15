@@ -126,10 +126,9 @@ class TeamController {
 
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
 
-      await sendInvitation(this.supabase, team_id, email, resetToken, tokenExpiry,role);
+      await sendInvitation(this.supabase, team_id, email, resetToken, tokenExpiry, role);
 
-      const membershipData = await getTeamMembership(this.supabase, team_id, email, role);
-
+      const membershipData = await getTeamMembership(this.supabase, team_id, email);
       return res.status(201).json({
         isSuccess: true,
         message: "Invitation sent successfully.",
@@ -154,7 +153,7 @@ class TeamController {
         throw new AppError("Invalid or expired token.", 400);
       }
 
-      const updatedData = await updateInvitationStatus(this.supabase, invitationData.id);
+       await updateInvitationStatus(this.supabase, invitationData.id);
 
       return res.status(200).json({
         isSuccess: true,
@@ -169,19 +168,22 @@ class TeamController {
 
   async getAllTeamMembers(req: Request, res: Response) {
     try {
-      this.validate(getAllTeamMembersSchema, { ...req.params });
-
-      const { team_id, page = 1, limit = 10 }: any = req.params;
-      const pageNumber = parseInt(page, 10);
-      const limitNumber = parseInt(limit, 10);
+      this.validate(getAllTeamMembersSchema, { ...req.query });
+  
+      const { team_id, pageNo = 1, limit = 10 }: any = req.query;
+      
+      const pageNumber = parseInt(pageNo as string, 10);
+      const limitNumber = parseInt(limit as string, 10);
+  
       if (pageNumber < 1 || limitNumber < 1) {
         throw new AppError("Page and limit must be positive integers.", 400);
       }
-
+  
       const { data, count, error } = await fetchAllTeamMembers(this.supabase, team_id, pageNumber, limitNumber);
       if (error) {
         throw new AppError(error.message, 500);
       }
+  
       return res.status(200).json({
         isSuccess: true,
         message: "Team members retrieved successfully.",
@@ -196,21 +198,21 @@ class TeamController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-
+  
   async getAllTeams(req: Request, res: Response) {
     try {
-      this.validate(getAllTeamSchema, { ...req.params });
-
-      const { page = 1, limit = 10 }: any = req.params;
-      const pageNumber = parseInt(page, 10);
+      this.validate(getAllTeamSchema, { ...req.query });
+  
+      const { pageNo = '1', limit = '10' }: any = req.query;
+      const pageNumber = parseInt(pageNo, 10);
       const limitNumber = parseInt(limit, 10);
-
+  
       if (pageNumber < 1 || limitNumber < 1) {
         throw new AppError("Page and limit must be positive integers.", 400);
       }
-
+  
       const { data, count } = await fetchAllTeams(this.supabase, pageNumber, limitNumber);
-
+  
       return res.status(200).json({
         isSuccess: true,
         message: "All teams retrieved successfully.",
@@ -225,6 +227,7 @@ class TeamController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+  
 
   async deactivateTeamMember(req: any, res: Response) {
     try {

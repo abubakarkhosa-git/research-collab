@@ -22,11 +22,11 @@ router.get("/invitations/verify/:token", isAuthorized, (req, res) =>
   teamController.verifyInvitation(req, res)
 );
 
-router.get('/get_team_members/:team_id/:page/:limit', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
+router.get('/get_team_members', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
   teamController.getAllTeamMembers(req, res)
 );
 
-router.get('/getTeams/:page/:limit', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
+router.get('/getTeams', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
   teamController.getAllTeams(req, res)
 );
 
