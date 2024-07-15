@@ -187,34 +187,44 @@ export async function getTeamMembership(supabase: SupabaseClient, team_id: strin
     return data;
 }
 
-export const fetchAllTeams = async (supabase: SupabaseClient, page: number, limit: number) => {
-    const from = (page - 1) * limit;
-    const to = page * limit - 1;
-
-    const { data, error, count } = await supabase
+export const fetchAllTeams = async (supabase: any, pageNumber: number, limitNumber: number, search: string) => {
+    let query = supabase
         .from('teams')
         .select('*', { count: 'exact' })
-        .filter('is_team_active', 'eq', true)
-        .range(from, to);
+        .range((pageNumber - 1) * limitNumber, pageNumber * limitNumber - 1);
 
-    if (error) throw error;
-
+        if (search) {
+            query = query.ilike('name', `%${search}%`);
+        }
+    const { data, count, error } = await query;
+    if (error) {
+        throw new AppError(error.message, 500);
+    }
     return { data, count };
-}
+};
 
-export const fetchAllTeamMembers = async (supabase: SupabaseClient, team_id: string, page: number, limit: number) => {
-    const from = (page - 1) * limit;
-    const to = page * limit - 1;
 
-    const { data, error, count } = await supabase
+export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNumber: number, limitNumber: number, search: string) => {
+    let query = supabase
         .from('team_memberships')
         .select('*', { count: 'exact' })
         .eq('team_id', team_id)
-        .eq('is_team_member_active', true)
-        .range(from, to);
+        .range((pageNumber - 1) * limitNumber, pageNumber * limitNumber - 1);
 
-    return { data, count, error };
-}
+
+    if (search) {
+        query = query.ilike('email', `%${search}%`);
+    }
+
+    const { data, count, error } = await query;
+
+    if (error) {
+        throw new AppError(error.message, 500);
+    }
+
+    return { data, count };
+};
+
 
 export async function deactivateTeamMember(supabase: SupabaseClient, membership_id: any, userId: string) {
     const { data: membershipData, error: fetchError } = await supabase
@@ -228,9 +238,9 @@ export async function deactivateTeamMember(supabase: SupabaseClient, membership_
 
     const teamData = await fetchTeamById(supabase, membershipData.team_id);
 
-    if (!teamData || userId !== teamData.owner_id) {
-        throw new AppError("Permission denied. Only the team owner can deactivate team members.", 403);
-    }
+    // if (!teamData || userId !== teamData.owner_id) {
+    //     throw new AppError("Permission denied. Only the team owner can deactivate team members.", 403);
+    // }
     const { data, error: updateError } = await supabase
         .from("team_memberships")
         .update({ is_team_member_active: "false" })

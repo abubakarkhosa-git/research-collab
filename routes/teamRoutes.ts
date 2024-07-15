@@ -14,8 +14,8 @@ router.patch("/updateTeam", isAuthorized, isAuthorizedTeamOwner, (req, res) =>
   teamController.updateTeam(req, res)
 );
 
-router.post("/invitations", isAuthorized, isAuthorizedTeamOwner, (req, res) =>
-  teamController.sendInvitation(req, res)
+router.post("/invitations", isAuthorized, isAuthorizedTeamOwner, (req, res,next) =>
+  teamController.sendInvitation(req, res,next)
 );
 
 router.get("/invitations/verify/:token", isAuthorized, (req, res) =>

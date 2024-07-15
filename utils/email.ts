@@ -2,9 +2,10 @@ import { MailerSend, EmailParams, Sender, Recipient } from 'mailersend';
 import { MESSEGES } from '../constants/index';
 import { generateEmailVerificationTemplate, generateForgotEmailTemplate, generateTeamEmailTemplate } from './templates/email';
 import { AppError, handleError } from '../utils/erroHandler';
+import { log } from 'console';
 
 const mailerSend = new MailerSend({
-    apiKey: 'mlsn.bb1d7487a1f0d964d7673a8b2937797c960ba6db9a075240515860d8b82ed135',
+    apiKey: 'mlsn.e274149d2abf31d0013a94de0f0e5d1cef2b28396b44cff962d5157a5b31cd8b',
 });
 
 const templates: Record<string, (token: string) => string> = {
@@ -30,7 +31,7 @@ export const sendVerificationEmail = async (
     try {
         const func = templates[templateName];
         const subject = subjects[templateName];
-        const sentFrom = new Sender('devteam001@researchcollab.ai', 'research_collab');
+        const sentFrom = new Sender('devteam001@researchcollab.ai', 'researchcollabb');
         const recipients = [new Recipient(email)];
 
         const emailParams = new EmailParams()
@@ -40,11 +41,20 @@ export const sendVerificationEmail = async (
             .setSubject(subject)
             .setHtml(func(resetToken));
 
-       await mailerSend.email.send(emailParams);
+     const res = await mailerSend.email.send(emailParams);
+        console.log('Email sent successfully:', res);
+        return res;
        
-    } catch (err) {
-        console.error(JSON.stringify(err), 'err');
+    }  catch (err) {
+        console.error('Error sending email:', err);
+        if (err.response) {
+           
+            console.error('MailerSend response:', err.response.data);
+        }
         const { statusCode, message } = handleError(err);
-        next(new AppError(message, statusCode));
+        if (statusCode === 403) {
+            console.error('Authorization error. Please check your API key and permissions.');
+        }
+        throw new AppError(message, statusCode);
     }
 };

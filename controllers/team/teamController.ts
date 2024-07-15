@@ -28,6 +28,7 @@ import {
   getAllTeamMembersSchema,
   getAllTeamSchema,
 } from "../../services/team/teamValidation";
+import { sendVerificationEmail } from "../../utils/email";
 
 class TeamController {
   private supabase: SupabaseClient;
@@ -114,17 +115,22 @@ class TeamController {
     }
   }
 
-  async sendInvitation(req: Request, res: Response) {
+  async sendInvitation(req: Request, res: Response,next:NextFunction) {
     try {
+
       this.validate(sendInvitationSchema, req.body);
 
       const { team_id, email, role } = req.body;
 
-      await fetchTeamById(this.supabase, team_id);
+      // await fetchTeamById(this.supabase, team_id);
 
       const resetToken = nanoid(100);
 
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
+      
+     let result= await sendVerificationEmail(email, resetToken, 'accountVerification', next);
+
+    //  return res.send(result)
 
       await sendInvitation(this.supabase, team_id, email, resetToken, tokenExpiry, role);
 
@@ -140,6 +146,8 @@ class TeamController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+
+ 
 
   async verifyInvitation(req: Request, res: Response) {
     try {
@@ -168,65 +176,72 @@ class TeamController {
 
   async getAllTeamMembers(req: Request, res: Response) {
     try {
-      this.validate(getAllTeamMembersSchema, { ...req.query });
-  
-      const { team_id, pageNo = 1, limit = 10 }: any = req.query;
+       
+        this.validate(getAllTeamMembersSchema, { ...req.query });
+
+       
+        const { team_id, pageNo = 1, limit = 10, search = '' }: any = req.query;
+        const pageNumber = parseInt(pageNo as string, 10);
+        const limitNumber = parseInt(limit as string, 10);
+
+    
+        if (pageNumber < 1 || limitNumber < 1) {
+            throw new AppError("Page and limit must be positive integers.", 400);
+        }
+
       
-      const pageNumber = parseInt(pageNo as string, 10);
-      const limitNumber = parseInt(limit as string, 10);
-  
-      if (pageNumber < 1 || limitNumber < 1) {
-        throw new AppError("Page and limit must be positive integers.", 400);
-      }
-  
-      const { data, count, error } = await fetchAllTeamMembers(this.supabase, team_id, pageNumber, limitNumber);
-      if (error) {
-        throw new AppError(error.message, 500);
-      }
-  
-      return res.status(200).json({
-        isSuccess: true,
-        message: "Team members retrieved successfully.",
-        members: data,
-        totalMembers: count,
-        totalPages: Math.ceil(count / limitNumber),
-        currentPage: pageNumber,
-      });
+        const { data, count, error }:any = await fetchAllTeamMembers(this.supabase, team_id, pageNumber, limitNumber, search);
+        if (error) {
+            throw new AppError(error.message, 500);
+        }
+
+     
+        return res.status(200).json({
+            isSuccess: true,
+            message: "Team members retrieved successfully.",
+            members: data,
+            totalMembers: count,
+            totalPages: Math.ceil(count / limitNumber),
+            currentPage: pageNumber,
+        });
     } catch (error) {
-      console.error("Error retrieving team members:", error);
-      const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+        console.error("Error retrieving team members:", error);
+        const { statusCode, message } = handleError(error);
+        return res.status(statusCode).json({ isSuccess: false, message });
     }
-  }
+}
   
   async getAllTeams(req: Request, res: Response) {
     try {
-      this.validate(getAllTeamSchema, { ...req.query });
-  
-      const { pageNo = '1', limit = '10' }: any = req.query;
-      const pageNumber = parseInt(pageNo, 10);
-      const limitNumber = parseInt(limit, 10);
-  
-      if (pageNumber < 1 || limitNumber < 1) {
-        throw new AppError("Page and limit must be positive integers.", 400);
-      }
-  
-      const { data, count } = await fetchAllTeams(this.supabase, pageNumber, limitNumber);
-  
-      return res.status(200).json({
-        isSuccess: true,
-        message: "All teams retrieved successfully.",
-        teams: data,
-        totalTeams: count,
-        totalPages: Math.ceil(count / limitNumber),
-        currentPage: pageNumber,
-      });
+       
+        this.validate(getAllTeamSchema, { ...req.query });
+
+        const { pageNo = '1', limit = '10', search = '' }: any = req.query;
+        const pageNumber = parseInt(pageNo, 10);
+        const limitNumber = parseInt(limit, 10);
+
+       
+        if (pageNumber < 1 || limitNumber < 1) {
+            throw new AppError("Page and limit must be positive integers.", 400);
+        }
+
+        const { data, count } = await fetchAllTeams(this.supabase, pageNumber, limitNumber, search);
+
+       
+        return res.status(200).json({
+            isSuccess: true,
+            message: "All teams retrieved successfully.",
+            teams: data,
+            totalTeams: count,
+            totalPages: Math.ceil(count / limitNumber),
+            currentPage: pageNumber,
+        });
     } catch (error) {
-      console.error("Error retrieving all teams:", error);
-      const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+        console.error("Error retrieving all teams:", error);
+        const { statusCode, message } = handleError(error);
+        return res.status(statusCode).json({ isSuccess: false, message });
     }
-  }
+}
   
 
   async deactivateTeamMember(req: any, res: Response) {
