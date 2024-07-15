@@ -48,60 +48,38 @@ const isAuthorized = async (req: any, res: any, next: any) => {
   }
 };
 
-// const isAuthorizedTeamOwner = (req, res, next) => {
-//   const user = req.user;
-//   // team detail get here
-//   // team store in user variabnle
-//   // apply conitionaking and testing
-// };
-
 const isAuthorizedTeamOwner = async (req: any, res: any, next: any) => {
   try {
     const user = req.user;
+
     if (!user) {
       throw new AppError("User not authenticated", 401);
     }
 
-    const teamId = req.params.teamId;
-    if (!teamId) {
-      throw new AppError("Team ID is required", 400);
+    if (user.accounttype === 'owner') {
+      return next();
     }
 
-    const { data: team, error } = await supabase
-      .from("teams")
-      .select("*")
-      .eq("id", teamId)
-      .single();
-
-    if (error || !team) {
-      throw new AppError("Team not found", 404);
-    }
-
-    if (team.owner_id !== user.id) {
-      throw new AppError("User is not authorized to access this team", 403);
-    }
-
-    next();
+    throw new AppError("User is not authorized to access this resource", 403);
   } catch (error) {
     console.log(error, "error");
     const { statusCode, message } = handleError(error);
     return res.status(statusCode).json({ isSuccess: false, message });
   }
 };
-
 const getUserByEmail = async (email: string) => {
   const { data, error } = await supabase
     .from("users")
     .select("*")
     .eq("email", email)
-    .single(); // .single() to fetch a single user object
+    .single();
 
   if (error) {
     console.error("Error fetching user:", error);
     throw new Error("Error fetching user");
   }
 
-  return data; // This will be the user object if found
+  return data; 
 };
 
 export { isAuthorizedTeamOwner, isAuthorized };
