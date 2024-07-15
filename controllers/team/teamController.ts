@@ -50,6 +50,22 @@ class TeamController {
       const { name, description } = req.body;
       const user = req.user;
 
+      const { data: existingTeam, error: checkError } = await this.supabase
+        .from("teams")
+        .select("*")
+        .eq("name", name)
+        .single();
+
+      console.log(existingTeam);
+
+      if (checkError && checkError.code !== "PGRST116") {
+        throw new AppError(checkError.message, 500);
+      }
+
+      if (existingTeam) {
+        throw new AppError("Team name must be unique", 400);
+      }
+
       if (!user) {
         throw new AppError("User not authenticated", 401);
       }
@@ -143,7 +159,6 @@ class TeamController {
       return res.status(200).json({
         isSuccess: true,
         message: "Token verified successfully. Invitation accepted.",
-        invitation: updatedData,
       });
     } catch (error) {
       console.error("Error verifying invitation:", error);
