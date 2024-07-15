@@ -1,6 +1,7 @@
 export interface EnvConfig {
     SUPABASE_URL: string;
     SUPABASE_KEY: string;
+    GEMINI_API_KEY_SECRET: string;
 }
 
 // Тип для папки
@@ -80,6 +81,7 @@ export interface UploadResponse {
 export interface SuccessStorageUploadResponse {
     data: FileDataResponse;
     error: null;
+    pdfData: AIBasicPDFInformation;
 }
 
 export interface ErrorStorageUploadResponse {
@@ -125,3 +127,36 @@ export interface ErrorStorageResponse<T> {
 
 
 export type StorageApiResponse<T,N> = SuccessStorageResponse<T> | ErrorStorageResponse<N>;
+
+export type JSONStructure = {
+    [key: string]: any;
+};
+
+export interface JobData<T> {
+    data: T;
+}
+
+export interface FileParsingJobData {
+    fileId: number;
+    filePath: string;
+}
+
+
+
+export interface AIBasicPDFInformation {
+    Title: string;
+    Authors: string | null;
+    "Publication Date": string | null;
+    "Number Of Pages": number | null;
+    "Upload Date": string | null;
+    "File Size": string | null;
+}
+
+export interface BasicPDFInformation {
+    title: string;
+    authors: string | null;
+    publication_date: string | null;
+    number_of_pages: number | null;
+    upload_date: string | null;
+    file_size: string | null;
+}

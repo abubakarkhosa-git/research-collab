@@ -1,6 +1,6 @@
 import supabase from "../db/supabase";
-import {generateUuid} from "@utils/uuid";
 import {FileDB, FileInsert} from "types/types";
+import {generateUuid} from "../../utils/uuid";
 
 export default class FileDBService {
     async uploadFile(file: FileInsert) {
@@ -9,7 +9,7 @@ export default class FileDBService {
                 .from('files')
                 .insert([
                     {
-                        id: generateUuid(),
+                        id: file.id,
                         file_name: file.file_name,
                         file_url: file.file_url,
                         folder_id: file.folder_id || null,
@@ -64,6 +64,7 @@ export default class FileDBService {
                 const updatedFile: FileDB = {
                     ...file,
                     file_url: toPath,
+                    id: generateUuid()
                 }
                 const uploadResult = await this.uploadFile(updatedFile);
                 if (uploadResult.success) {

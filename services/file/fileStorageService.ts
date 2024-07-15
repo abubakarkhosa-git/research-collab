@@ -1,44 +1,29 @@
 import supabase from "../db/supabase";
 import {Request, Response} from "express";
-import multer from "multer";
 import {
+    AIBasicPDFInformation, BasicPDFInformation,
     ErrorStorageUploadResponse,
     StorageApiUploadResponse,
-    SuccessStorageMoveResponse, SuccessStorageResponse,
+    SuccessStorageMoveResponse,
+    SuccessStorageResponse,
     SuccessStorageUploadResponse
 } from "types/types";
+import {getPDFMetadataAI} from "../../utils/ai/getPDFMetadataAI";
+import PdfService from "../pdf/pdfData";
 
 export default class FileStorageService {
     private bucketName: string;
-    private upload: multer.Multer;
-    private readonly storage: multer.StorageEngine;
+    private pdfService: PdfService;
 
     constructor(bucketName: string = 'ai-pdf-bucket') {
         this.bucketName = bucketName;
-        this.storage = multer.memoryStorage();
-        this.upload = multer({
-            storage: this.storage,
-            limits: {fileSize: 5 * 1024 * 1024}, // 2MB
-        });
-    }
-
-    private async handleMulter(req: Request, res: Response): Promise<void> {
-        return new Promise((resolve, reject) => {
-            this.upload.single('file')(req, res, (err) => {
-                if (err) {
-                    reject(err);
-                } else {
-                    resolve();
-                }
-            });
-        });
+        this.pdfService = new PdfService();
     }
 
 
-    async uploadFile(req: Request, res: Response): Promise<StorageApiUploadResponse> {
+
+    async uploadFile(req: Request, res: Response, file_id: string): Promise<StorageApiUploadResponse> {
         try {
-            await this.handleMulter(req, res);
-
             if (req.file) {
                 const fileBuffer = req.file.buffer;
                 const fileName = req.file.originalname;
@@ -49,10 +34,16 @@ export default class FileStorageService {
                         cacheControl: '3600',
                         upsert: false,
                     });
+
+
                 if (error) {
                     throw error;
                 }
-                return {data, error} as SuccessStorageUploadResponse;
+
+                const pdfData = await getPDFMetadataAI(fileBuffer);
+                const {data: fileData, error: fileError} = await this.pdfService.setBasicMetadata(mapAIBasicToBasicPDFInformation(pdfData),file_id);
+
+                return {data, error, pdfData} as SuccessStorageUploadResponse;
             } else {
                 throw new Error('No file provided');
             }
@@ -142,10 +133,8 @@ export default class FileStorageService {
                 .from(this.bucketName)
                 .download(fromPath)
             if (error) {
-                console.log('error', error)
                 throw error;
             }
-            console.log(data)
             return {data, error} as unknown as SuccessStorageResponse<{data: Blob}>;
         } catch (error) {
             const errorResponse: ErrorStorageUploadResponse = {
@@ -157,4 +146,15 @@ export default class FileStorageService {
         }
     }
 
+}
+
+function mapAIBasicToBasicPDFInformation(aiBasicInfo: AIBasicPDFInformation): BasicPDFInformation {
+    return {
+        title: aiBasicInfo.Title,
+        authors: aiBasicInfo.Authors,
+        publication_date: aiBasicInfo[''],
+        number_of_pages: aiBasicInfo['Number Of Pages'],
+        upload_date: aiBasicInfo['Upload Date'],
+        file_size: aiBasicInfo['File Size']
+    };
 }

@@ -76,9 +76,8 @@ class FileController {
     async downloadFile(req: Request<{}, {}, {},  Pick<FileMoveParams, 'file_id'>>, res: Response) {
         try {
             const {file_id} = req.query;
-
             const result = await fileService.downloadFile(file_id);
-            console.log('result', result    )
+
             if (result) {
                 res.status(200).send(result.data);
             } else {

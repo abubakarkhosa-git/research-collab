@@ -11,6 +11,8 @@ let corsOptions = {
 
 const app = express();
 
+
+
 app.use(cors(corsOptions));
 app.use(bodyParser.json());
 app.use('/api/folders',folderRoutes);

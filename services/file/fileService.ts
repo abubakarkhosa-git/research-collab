@@ -6,6 +6,7 @@ import {
     isErrorResponse,
     isErrorUploadResponse
 } from "../../utils/erroHandler";
+import {generateUuid} from "../../utils/uuid";
 import {SuccessStorageResponse} from "../../types/types";
 
 
@@ -20,26 +21,25 @@ class FileService {
 
     async uploadFile(req: Request, res: Response) {
         try {
-            // TODO add transaction implementation here to rollback if one of the operations fails
-            const uploadResult = await this.fileStorageService.uploadFile(req, res);
-
-            if (isErrorUploadResponse(uploadResult)) {
-                return false;
-            }
-            const file_url = uploadResult.data.path;
-            const file_name = uploadResult.data.path.split('/').pop();
+            const id = generateUuid();
+            const file_name = req.body.file_name;
             const user_id = req.body.user_id;
             const file = {
                 file_name: file_name || 'empty_name',
-                file_url,
+                file_url: file_name ,
+                id,
                 user_id,
             }
             const dbUpload = await this.fileDBService.uploadFile(file);
-            if (dbUpload.success) {
-                return true;
-            } else {
+            if (!dbUpload.success) {
                 return false;
             }
+
+            // TODO add transaction implementation here to rollback if one of the operations fails
+            const uploadResult = await this.fileStorageService.uploadFile(req, res, id);
+
+            return !isErrorUploadResponse(uploadResult);
+
         } catch (error) {
             return false;
         }
@@ -53,11 +53,7 @@ class FileService {
             }
 
             const dbMove = await this.fileDBService.moveFile(toPath, file_id);
-            if (dbMove.success) {
-                return true;
-            } else {
-                return false;
-            }
+            return dbMove.success;
 
         } catch (error) {
             return false;
@@ -71,11 +67,7 @@ class FileService {
                 return false;
             }
             const dbCopy = await this.fileDBService.copyFile(toPath, file_id);
-            if (dbCopy.success) {
-                return true;
-            } else {
-                return false;
-            }
+            return dbCopy.success;
 
         } catch (error) {
             return false;
@@ -91,11 +83,7 @@ class FileService {
             }
 
             const dbDelete = await this.fileDBService.deleteFile(file_id);
-            if (dbDelete.success) {
-                return true;
-            } else {
-                return false;
-            }
+            return dbDelete.success;
 
         } catch (error) {
             return false;
