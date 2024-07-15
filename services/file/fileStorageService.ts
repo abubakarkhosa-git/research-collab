@@ -43,6 +43,9 @@ export default class FileStorageService {
                 const pdfData = await getPDFMetadataAI(fileBuffer);
                 const {data: fileData, error: fileError} = await this.pdfService.setBasicMetadata(mapAIBasicToBasicPDFInformation(pdfData),file_id);
 
+                if (fileError) {
+                    throw fileError;
+                }
                 return {data, error, pdfData} as SuccessStorageUploadResponse;
             } else {
                 throw new Error('No file provided');

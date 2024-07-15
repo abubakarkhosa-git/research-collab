@@ -22,7 +22,7 @@ class FileService {
     async uploadFile(req: Request, res: Response) {
         try {
             const id = generateUuid();
-            const file_name = req.body.file_name;
+            const file_name = req.file ? req.file.originalname : req.body.file_name;
             const user_id = req.body.user_id;
             const file = {
                 file_name: file_name || 'empty_name',
