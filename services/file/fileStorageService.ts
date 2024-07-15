@@ -152,7 +152,7 @@ function mapAIBasicToBasicPDFInformation(aiBasicInfo: AIBasicPDFInformation): Ba
     return {
         title: aiBasicInfo.Title,
         authors: aiBasicInfo.Authors,
-        publication_date: aiBasicInfo[''],
+        publication_date: aiBasicInfo['Publication Date'],
         number_of_pages: aiBasicInfo['Number Of Pages'],
         upload_date: aiBasicInfo['Upload Date'],
         file_size: aiBasicInfo['File Size']
