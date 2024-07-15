@@ -12,12 +12,12 @@ import {
   sendInvitation,
   verifyInvitation,
   updateInvitationStatus,
-  createTeamMembership,
   fetchAllTeams,
   fetchAllTeamMembers,
   deactivateTeamMember,
   deactivateTeam,
   isTeamNameUnique,
+  getTeamMembership,
 } from "../../services/team/teamService";
 
 import {
@@ -25,8 +25,6 @@ import {
   updateTeamSchema,
   sendInvitationSchema,
   verifyInvitationSchema,
-  deactivateTeamMemberSchema,
-  deactivateTeamSchema,
   getAllTeamMembersSchema,
   getAllTeamSchema,
 } from "../../services/team/teamValidation";
@@ -114,7 +112,7 @@ class TeamController {
 
       await sendInvitation(this.supabase, team_id, email, resetToken, tokenExpiry,role);
 
-      const membershipData = await createTeamMembership(this.supabase, team_id, email, role);
+      const membershipData = await getTeamMembership(this.supabase, team_id, email, role);
 
       return res.status(201).json({
         isSuccess: true,

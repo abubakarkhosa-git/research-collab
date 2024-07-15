@@ -171,35 +171,12 @@ export const updateInvitationStatus = async (
     return data;
 };
 
-export async function createTeamMembership(supabase: SupabaseClient, team_id: string, email: string, role: string) {
-
-    if (!["team_owner", "team_member"].includes(role)) {
-        throw new AppError("Invalid role specified.", 400);
-    }
-
-    const { data: existingMemberships, error: checkError } = await supabase
-        .from("team_memberships")
-        .select("*")
-        .eq("team_id", team_id)
-        .eq("email", email);
-
-    if (checkError) {
-        throw new AppError(checkError.message, 500);
-    }
-
-    if (existingMemberships.length > 0) {
-        throw new AppError("User is already a member of this team.", 400);
-    }
+export async function getTeamMembership(supabase: SupabaseClient, team_id: string, email: string, role: string) {
 
     const { data, error: insertError } = await supabase
         .from("team_memberships")
-        .insert({
-            team_id,
-            email,
-            role,
-            is_team_member_active: "true",
-            invited_at: new Date(),
-        })
+        .select("*")
+        .eq(email)
         .single();
 
     if (insertError) {
