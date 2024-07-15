@@ -2,7 +2,6 @@ import { MailerSend, EmailParams, Sender, Recipient } from 'mailersend';
 import { MESSEGES } from '../constants/index';
 import { generateEmailVerificationTemplate, generateForgotEmailTemplate, generateTeamEmailTemplate } from './templates/email';
 import { AppError, handleError } from '../utils/erroHandler';
-import { log } from 'console';
 
 const mailerSend = new MailerSend({
     apiKey: 'mlsn.e274149d2abf31d0013a94de0f0e5d1cef2b28396b44cff962d5157a5b31cd8b',

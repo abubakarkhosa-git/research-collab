@@ -52,6 +52,10 @@ export const updateTeam = async (
         .eq("id", team_id)
         .select()
         .single();
+    
+        if(!data){
+            throw new Error("The Team You are Trying to find does not Exist"); 
+        }
 
     if (error) {
         throw new AppError(error.message, 500);
