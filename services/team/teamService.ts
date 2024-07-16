@@ -121,7 +121,7 @@ export const verifyInvitation = async (
     supabase: SupabaseClient,
     token: any
 ) => {
-    try {
+  
         const { data, error, status } = await supabase
             .from("invitations")
             .select("*")
@@ -143,13 +143,8 @@ export const verifyInvitation = async (
         if (!data) {
             throw new AppError('No invitation data returned.', 404);
         }
-
         return data;
-
-    } catch (err) {
-        console.error('Error verifying invitation:', err);
-        throw new AppError(`Error verifying invitation: ${err.message}`, err.statusCode || 500);
-    }
+    
 };
 
 
@@ -278,7 +273,9 @@ export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNu
     return { data: paginatedData, count };
 };
 
+
 export async function deactivateTeamMember(supabase: SupabaseClient, membership_id: any, userId: string) {
+ 
     const { data: membershipData, error: fetchError } = await supabase
         .from("invitations")
         .select("*")
@@ -286,30 +283,35 @@ export async function deactivateTeamMember(supabase: SupabaseClient, membership_
         .single();
 
     if (fetchError || !membershipData) {
-        throw new AppError("This team have not specifice member found with this id.", 404);
+        throw new AppError("This team does not have a specific member found with this ID.", 404);
     }
 
-    if (!membershipData?.is_team_member_active) {
-        throw new AppError("Team member is already Disabled.", 404);
+ 
+    if (membershipData?.is_team_member_active === true) {
+        throw new AppError("Team member is already inactive.", 404);
     }
+
+   
     const teamData = await fetchTeamById(supabase, membershipData.team_id);
 
     if (!teamData || userId !== teamData?.data.owner_id) {
-        throw new AppError("Permission denied. Only the team owner can deactivate team members.", 403);
+        throw new AppError("Permission denied. Only the team owner can delete team members.", 403);
     }
 
-    const { data, error: updateError } = await supabase
+ 
+    const { data, error: deleteError } = await supabase
         .from("invitations")
-        .update({ is_team_member_active: "false" })
+        .delete()
         .eq("id", membership_id?.id)
         .single();
 
-    if (updateError) {
-        throw new AppError(updateError.message, 500);
+    if (deleteError) {
+        throw new AppError(deleteError.message, 500);
     }
 
     return data;
 }
+
 
 
 export async function deactivateTeam(supabase: SupabaseClient, team_id: string, userId: string) {
