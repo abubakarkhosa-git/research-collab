@@ -7,12 +7,12 @@ const router = express.Router();
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
-router.get('/', fileController.downloadFile);
-router.post('/', upload.single('file') , fileController.uploadFile);
-router.delete('/', fileController.deleteFile);
-router.get('/move', fileController.moveFile);
-router.get('/copy', fileController.copyFile);
-
+router.get('/:fileId', fileController.getFileInfo);
+router.get('/:fileId/download', fileController.downloadFile);
+router.post('/', upload.single('file'), fileController.uploadFile);
+router.delete('/:fileId', fileController.deleteFile);
+router.put('/:fileId/move', fileController.moveFile);
+router.post('/:fileId/copy', fileController.copyFile);
 
 
 export default router;

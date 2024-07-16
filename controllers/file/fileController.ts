@@ -2,10 +2,19 @@ import {Request, Response} from "express";
 import fileServiceClass from "../../services/file/fileService";
 import {handleError} from "@utils/erroHandler";
 import {FileMoveParams} from "../../types/types";
+import {log} from "node:util";
 
 const fileService = new fileServiceClass();
 
+interface FileParams {
+    fileId: string;
+}
 
+// Define interface for query parameters
+interface FileQuery {
+    version?: string;
+    format?: string;
+}
 class FileController {
     async uploadFile(req: Request, res: Response) {
         try {
@@ -21,11 +30,12 @@ class FileController {
         }
     }
 
-    async moveFile(req: Request<{}, {}, {}, FileMoveParams>, res: Response) {
+    async moveFile(req: Request<FileParams, {}, {}, FileMoveParams>, res: Response) {
         try {
-            const {fromPath, toPath, file_id} = req.query;
+            const {fromPath, toPath} = req.query;
+            const {fileId} = req.params;
 
-            const result = await fileService.moveFile(fromPath, toPath, file_id);
+            const result = await fileService.moveFile(fromPath, toPath, fileId);
             if (result) {
                 res.status(200).json({success: true, message: 'File moved successfully'});
             } else {
@@ -38,11 +48,12 @@ class FileController {
         }
     }
 
-    async copyFile(req: Request<{}, {}, {}, FileMoveParams>, res: Response) {
+    async copyFile(req: Request<FileParams, {}, {}, FileMoveParams>, res: Response) {
         try {
-            const {fromPath, toPath, file_id} = req.query;
+            const {fromPath, toPath} = req.query;
+            const {fileId} = req.params;
 
-            const result = await fileService.copyFile(fromPath, toPath, file_id);
+            const result = await fileService.copyFile(fromPath, toPath, fileId);
             if (result) {
                 res.status(200).json({success: true, message: 'File copy successfully'});
             } else {
@@ -55,15 +66,16 @@ class FileController {
         }
     }
 
-    async deleteFile(req: Request<{}, {}, {},  Omit<FileMoveParams, 'toPath'>>, res: Response) {
+    async deleteFile(req: Request<FileParams, {}, {},  Omit<FileMoveParams, 'toPath'>>, res: Response) {
         try {
-            const {fromPath, file_id} = req.query;
+            const {fromPath} = req.query;
+            const {fileId} = req.params;
 
-            const result = await fileService.deleteFile(fromPath, file_id);
+            const result = await fileService.deleteFile(fromPath, fileId);
             if (result) {
-                res.status(200).json({success: true, message: 'File copy successfully'});
+                res.status(200).json({success: true, message: 'File delete successfully'});
             } else {
-                res.status(404).json({message: 'Error copying file'});
+                res.status(404).json({message: 'Error delete file'});
             }
 
         } catch (error) {
@@ -73,15 +85,32 @@ class FileController {
     }
 
 
-    async downloadFile(req: Request<{}, {}, {},  Pick<FileMoveParams, 'file_id'>>, res: Response) {
+    async downloadFile(req: Request<FileParams, {}, {},  {}>, res: Response) {
         try {
-            const {file_id} = req.query;
-            const result = await fileService.downloadFile(file_id);
+            const {fileId} = req.params;
+            const result = await fileService.downloadFile(fileId);
 
             if (result) {
                 res.status(200).send(result.data);
             } else {
                 res.status(404).json({message: 'Error downloading file'});
+            }
+
+        } catch (error) {
+            const {statusCode, message} = handleError(error);
+            res.status(statusCode).json({message});
+        }
+    }
+
+    async getFileInfo (req: Request<FileParams, {}, {},  Pick<FileMoveParams, 'file_id'>>, res: Response) {
+        try {
+            const {fileId} = req.params;
+            const result = await fileService.getFileInfo(fileId);
+
+            if (result) {
+                res.status(200).json(result.data);
+            } else {
+                res.status(404).json({message: 'Error getting file info'});
             }
 
         } catch (error) {

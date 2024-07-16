@@ -82,12 +82,14 @@ export default class FileDBService {
 
     async deleteFile(file_id: string) {
         try {
+
             const response = await supabase.getClient()
                 .from('files')
                 .delete()
                 .eq('id', file_id);
 
             if (response.error) {
+
                 throw new Error('Error deleting file')
             }
             return {success: true}
@@ -101,7 +103,7 @@ export default class FileDBService {
         try {
             const {data, error} = await supabase.getClient()
                 .from('files')
-                .select('*')
+                .select('*, file_data(*)')
                 .eq('id', file_id);
 
             if (error) {

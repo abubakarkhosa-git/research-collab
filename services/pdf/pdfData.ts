@@ -6,6 +6,7 @@ export default class PdfService {
     async setBasicMetadata(file: BasicPDFInformation, file_id: string) {
         try {
             const id= generateUuid();
+
             const {data, error} = await supabase.getClient()
                 .from('file_data')
                 .insert([

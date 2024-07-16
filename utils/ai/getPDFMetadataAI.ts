@@ -16,7 +16,6 @@ export async function getPDFMetadataAI(dataBuffer: Buffer): Promise<AIBasicPDFIn
 
         return parsedDocument["Basic Information"]; // TMP SOLUTION JUST TO CHECK
     } catch (error) {
-        console.error('Ошибка при получении метаданных из PDF:', error);
         throw error;
     }
 }

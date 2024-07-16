@@ -109,6 +109,14 @@ class FileService {
         }
     }
 
+    async getFileInfo(file_id: string) {
+        try {
+            const dbDownload = await this.fileDBService.getFile(file_id);
+            return dbDownload;
+        } catch (error) {
+            return false;
+        }
+    }
 }
 
 export default FileService;
