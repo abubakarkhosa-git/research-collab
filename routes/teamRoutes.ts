@@ -30,6 +30,11 @@ router.get('/getTeams', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
   teamController.getAllTeams(req, res)
 );
 
+router.get('/:id', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
+  teamController.getSingleTeam(req, res)
+);
+
+
 router.delete("/delete_team/:id", isAuthorized, isAuthorizedTeamOwner, (req, res) =>
   teamController.deactivateTeam(req, res)
 );

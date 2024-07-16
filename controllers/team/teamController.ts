@@ -126,7 +126,7 @@ class TeamController {
 
 
       if (team?.error) {
-        throw new AppError("This team  is not registered. Try using a different name.", 400);
+        throw new AppError(MESSEGES.TEAM_NOT_FOUND, 400);
       }
 
 
@@ -141,7 +141,7 @@ class TeamController {
 
       return res.status(201).json({
         isSuccess: true,
-        message: "Invitation sent successfully.",
+        message: MESSEGES.INVITATION_SENT,
       });
 
     } catch (error) {
@@ -162,14 +162,14 @@ class TeamController {
       const invitationData = await verifyInvitation(this.supabase, token);
 
       if (invitationData.token_expiry < new Date()) {
-        throw new AppError("Invalid or expired token.", 400);
+        throw new AppError(MESSEGES.INVITATION_EXPIRED,  400);
       }
 
       await updateInvitationStatus(this.supabase, invitationData.id);
 
       return res.status(200).json({
         isSuccess: true,
-        message: "Token verified successfully. Invitation accepted.",
+        message: MESSEGES.INVITATION_VERIFIED,  
       });
     } catch (error) {
       console.error("Error verifying invitation:", error);
@@ -189,8 +189,10 @@ class TeamController {
       const limitNumber = parseInt(limit as string, 10);
 
 
-      if (pageNumber < 1 || limitNumber < 1) {
-        throw new AppError("Page and limit must be positive integers.", 400);
+      if (pageNumber < 1 || limitNumber < 5) {
+        throw new AppError(
+          MESSEGES.PAGE_LIMIT,  
+          400);
       }
 
 
@@ -199,6 +201,7 @@ class TeamController {
         throw new AppError(error.message, 500);
       }
 
+    data.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
       return res.status(200).json({
         isSuccess: true,
@@ -215,6 +218,7 @@ class TeamController {
     }
   }
 
+
   async getAllTeams(req: Request, res: Response) {
     try {
 
@@ -224,13 +228,16 @@ class TeamController {
       const pageNumber = parseInt(pageNo, 10);
       const limitNumber = parseInt(limit, 10);
 
-
-      if (pageNumber < 1 || limitNumber < 1) {
-        throw new AppError("Page and limit must be positive integers.", 400);
+      if (pageNumber < 1 || limitNumber < 5) {
+        throw new AppError(
+          MESSEGES.PAGE_LIMIT,  
+          400);
       }
 
       const { data, count } = await fetchAllTeams(this.supabase, pageNumber, limitNumber, search);
 
+
+      data.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
       return res.status(200).json({
         isSuccess: true,
@@ -247,6 +254,37 @@ class TeamController {
     }
   }
 
+  async getSingleTeam(req: Request, res: Response) {
+    try {
+     
+      const { id } = req.params;
+  
+    
+      if (!id) {
+        throw new AppError(MESSEGES.INVALID_ID, 400);
+      }
+  
+
+      const team = await fetchTeamById(this.supabase, id);
+
+
+      if (team?.error) {
+        throw new AppError(MESSEGES.TEAM_NOT_FOUND, 400);
+      }
+
+  
+      return res.status(200).json({
+        isSuccess: true,
+        message: "Team retrieved successfully.",
+        team,
+      });
+    } catch (error) {
+      console.error("Error retrieving team:", error);
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  }
+  
 
   async deactivateTeamMember(req: any, res: Response) {
     try {

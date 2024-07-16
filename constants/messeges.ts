@@ -88,14 +88,18 @@ const Messages = {
   // **************
   TEAM_CREATED:"Team Created Successfully!",
   TEAM_UPDATED:"Team Updatd Successfully!",
-  TEAM_NAME:"Team Name Must be Unique",
+  TEAM_NAME:"Team Name is Not Available",
   UNIQUE_TEAM_NAME:"This team name is already registered. Try using a different name.",
   USER_UNAUTHORIZED:"User is not Authorized",
  ERROR_CREATING_TEAM:"Error While Creating the Team",
  ERROR_UPDATING_TEAM:"Error While Creating the Team",
  TEAM_NOT_FOUND:"The Team you are Trying to Access is not Exist",
  INVITATION_SENT:"Invitation Sent Succesfully!",
- INVITATION_EXPIRED:"The Sent Invitation is Expired"
+ INVITATION_EXPIRED:"The Sent Invitation is Expired",
+ INVITATION_VERIFIED:"The invitation is Verified Successfully",
+ PAGE_LIMIT:"Page limit Should be Atleast 5.", 
+ INVALID_ID:"The Team ID is Invalid "
+
   
 
 

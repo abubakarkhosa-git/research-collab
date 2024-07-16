@@ -28,7 +28,7 @@ export const createTeam = async (
 };
 
 export async function isTeamNameUnique(supabase: SupabaseClient, name: string): Promise<boolean> {
-    
+
         const response: any = await supabase
             .from('teams')
             .select('*')
@@ -204,7 +204,7 @@ export const fetchAllTeams = async (supabase: any, pageNumber: number, limitNumb
 export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNumber: number, limitNumber: number, search: string) => {
     let query = supabase
         .from('invitations')
-        .select('*', { count: 'exact' })
+        .select('email, team_id, role, status ,created_at, is_team_member_active', { count: 'exact' })
         .eq('team_id', team_id)
         .range((pageNumber - 1) * limitNumber, pageNumber * limitNumber - 1);
 
