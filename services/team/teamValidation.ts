@@ -17,13 +17,13 @@ export const sendInvitationSchema = Joi.object({
     role: Joi.string().valid('team_owner', 'team_member').required()
 });
 
-export const verifyInvitationSchema = Joi.object({
+export const verifyInvitationSchema = Joi.object({ 
     token: Joi.string().required(),
 });
 export const updateTeamMemberRoleSchema = Joi.object({
     team_id: Joi.string().required(),
     email: Joi.string().email().required(),
-    new_role: Joi.string().valid('admin', 'member', 'guest').required(), // Adjust roles as needed
+    new_role: Joi.string().valid('team_owner', 'team_member').required()
   });
 
 export const createTeamMembershipSchema = Joi.object({

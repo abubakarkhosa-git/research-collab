@@ -154,7 +154,7 @@ export const updateTeamMemberRole = async (
     email: string,
     new_role: string
   ) => {
-    // Check if the team member exists
+   
     const { data: existingMember, error: fetchError } = await supabase
       .from('invitations')
       .select('*')
@@ -162,16 +162,18 @@ export const updateTeamMemberRole = async (
       .eq('email', email)
       .single();
   
+    
+      
     if (fetchError || !existingMember) {
       throw new AppError('Team member not found.', 404);
     }
-  
-    // Update the team member's role
+    
     const { data, error } = await supabase
       .from('invitations')
       .update({ role: new_role })
       .eq('team_id', team_id)
       .eq('email', email)
+      .select()
       .single();
   
     if (error) {
@@ -291,7 +293,7 @@ export async function deactivateTeamMember(supabase: SupabaseClient, membership_
         throw new AppError("Team member is already inactive.", 404);
     }
 
-   
+
     const teamData = await fetchTeamById(supabase, membershipData.team_id);
 
     if (!teamData || userId !== teamData?.data.owner_id) {

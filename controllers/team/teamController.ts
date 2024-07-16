@@ -60,7 +60,7 @@ class TeamController {
         .eq("name", name)
         .single();
 
-      console.log(existingTeam);
+      
 
       if (checkError && checkError.code !== "PGRST116") {
         throw new AppError(checkError.message, 500);
@@ -87,7 +87,6 @@ class TeamController {
         team: data,
       });
     } catch (error) {
-      console.error(MESSEGES.ERROR_CREATING_TEAM, error);
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -112,7 +111,7 @@ class TeamController {
         team: data,
       });
     } catch (error) {
-      console.error(MESSEGES.ERROR_UPDATING_TEAM,error);
+     
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -155,7 +154,7 @@ class TeamController {
       });
 
     } catch (error) {
-      console.error("Error sending invitation:", error);
+     
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -180,7 +179,7 @@ class TeamController {
         message: MESSEGES.INVITATION_VERIFIED,  
       });
     } catch (error) {
-      console.error("Error verifying invitation:", error);
+      
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -199,12 +198,12 @@ class TeamController {
   
       return res.status(200).json({
         isSuccess: true,
-        message: 'Team member role updated successfully.',
+        message: MESSEGES.UPDATE_TEAM_ROLE,
         member: updatedMember,
       });
   
     } catch (error) {
-      console.error('Error updating team member role:', error);
+      
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -237,14 +236,14 @@ class TeamController {
 
       return res.status(200).json({
         isSuccess: true,
-        message: "Team members retrieved successfully.",
+        message: MESSEGES.TEAM_MEMBERS,
         members: data,
         totalMembers: count,
         totalPages: Math.ceil(count / limitNumber),
         currentPage: pageNumber,
       });
     } catch (error) {
-      console.error("Error retrieving team members:", error);
+   
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
