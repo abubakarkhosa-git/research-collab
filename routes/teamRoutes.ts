@@ -27,8 +27,6 @@ router.put('/members/role', isAuthorized, (req, res, next) =>
 );
 
 
-
-
 router.get('/get_team_members', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
   teamController.getAllTeamMembers(req, res)
 );

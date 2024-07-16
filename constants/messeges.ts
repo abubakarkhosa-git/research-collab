@@ -94,12 +94,17 @@ const Messages = {
  ERROR_CREATING_TEAM:"Error While Creating the Team",
  ERROR_UPDATING_TEAM:"Error While Creating the Team",
  TEAM_NOT_FOUND:"The Team you are Trying to Access is not Exist",
+ TEAM_MEMBER_NOT_FOUND:"The Team you are Trying to Access is not Exist",
  INVITATION_SENT:"Invitation Sent Succesfully!",
  INVITATION_EXPIRED:"The Sent Invitation is Expired",
  INVITATION_VERIFIED:"The invitation is Verified Successfully",
  PAGE_LIMIT:"Page limit Should be Atleast 5.", 
  INVALID_ID:"The Team ID is Invalid ",
  OWNER_NOT_ALLOWED:"You cannot send an invitation to yourself",
+ UPDATE_TEAM_ROLE:"Team member role updated successfully.",
+ TEAM_MEMBERS:"Team members retrieved successfully.",
+ TEAM_MEMBER_DELETED:"Team Member Deleted Successfully!",
+ TEAM_DELETED:"Team Deleted Successfully"
 
   
 

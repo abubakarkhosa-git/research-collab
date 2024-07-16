@@ -1,6 +1,6 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { AppError } from "../../utils/erroHandler";
-import { log } from "console";
+import { MESSEGES } from "../../constants";
 
 export const createTeam = async (
     supabase: SupabaseClient,
@@ -52,7 +52,7 @@ export const updateTeam = async (
         .single();
 
     if (!data) {
-        throw new Error("The Team You are Trying to find does not Exist");
+        throw new Error(MESSEGES.TEAM_NOT_FOUND);
     }
 
     if (error) {
@@ -92,7 +92,7 @@ export const createInviteUser = async (
     }
 
     if (existingMemberships.length > 0) {
-        throw new AppError("User is already a member of this team.", 400);
+        throw new AppError(MESSEGES.ALREADY_TEAM_MEMBERS, 400);
     }
 
     const { data, error } = await supabase
@@ -173,7 +173,7 @@ export const updateTeamMemberRole = async (
       .update({ role: new_role })
       .eq('team_id', team_id)
       .eq('email', email)
-      .select()
+      .select('id, email, team_id, role, status, created_at, is_team_member_active')
       .single();
   
     if (error) {
@@ -313,8 +313,6 @@ export async function deactivateTeamMember(supabase: SupabaseClient, membership_
 
     return data;
 }
-
-
 
 export async function deactivateTeam(supabase: SupabaseClient, team_id: string, userId: string) {
 

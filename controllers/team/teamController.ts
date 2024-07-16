@@ -268,14 +268,14 @@ class TeamController {
 
       return res.status(200).json({
         isSuccess: true,
-        message: "All teams retrieved successfully.",
+        message: MESSEGES.TEAM_MEMBERS,
         teams: data,
         totalTeams: count,
         totalPages: Math.ceil(count / limitNumber),
         currentPage: pageNumber,
       });
     } catch (error) {
-      console.error("Error retrieving all teams:", error);
+
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -302,11 +302,11 @@ class TeamController {
   
       return res.status(200).json({
         isSuccess: true,
-        message: "Team retrieved successfully.",
+        message: MESSEGES.TEAM_MEMBERS,
         team,
       });
     } catch (error) {
-      console.error("Error retrieving team:", error);
+   
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -319,22 +319,22 @@ class TeamController {
       const membership_id: any = req.params
 
       if (!membership_id) {
-        throw new AppError("Membership ID is required but was not provided", 401);
+        throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 401);
       }
 
       const user = req.user;
 
       if (!user) {
-        throw new AppError("User not authenticated", 401);
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
        await deactivateTeamMember(this.supabase, membership_id, user.id);
 
       return res.status(200).json({
         isSuccess: true,
-        message: "Team member deactivated successfully.",
+        message: MESSEGES.TEAM_MEMBER_DELETED,
       });
     } catch (error) {
-      console.error("Error deactivating team member:", error);
+     
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -346,17 +346,17 @@ class TeamController {
       const user = req.user;
 
       if (!user) {
-        throw new AppError("User not authenticated", 401);
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
        await deactivateTeam(this.supabase, team_id, user.id);
 
       return res.status(200).json({
         isSuccess: true,
-        message: "Team Deleted successfully.",
+        message:MESSEGES.TEAM_DELETED,
     
       });
     } catch (error) {
-      console.error("Error deactivating team:", error);
+  
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
