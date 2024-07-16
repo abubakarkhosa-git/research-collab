@@ -12,7 +12,7 @@ export const updateTeamSchema = Joi.object({
 });
 
 export const sendInvitationSchema = Joi.object({
-    team_id: Joi.string().required(),
+    team_id:Joi.number().required(),
     email: Joi.string().email().required(),
     role: Joi.string().valid('team_owner', 'team_member').required()
 });

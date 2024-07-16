@@ -9,7 +9,7 @@ import {
   createTeam,
   updateTeam,
   fetchTeamById,
-  sendInvitation,
+  createInviteUser,
   verifyInvitation,
   updateInvitationStatus,
   fetchAllTeams,
@@ -64,17 +64,17 @@ class TeamController {
       }
 
       if (existingTeam) {
-        throw new AppError("Team name must be unique", 400);
+        throw new AppError( MESSEGES.TEAM_NAME, 400);
       }
 
       if (!user) {
-        throw new AppError("User not authenticated", 401);
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
       }
 
       const isUnique = await isTeamNameUnique(this.supabase, name);
 
       if (isUnique === name) {
-        throw new AppError("This team name is already registered. Try using a different name.", 400);
+        throw new AppError(MESSEGES.UNIQUE_TEAM_NAME,400);
       }
       const data = await createTeam(this.supabase, name, description, user.id);
 
@@ -84,7 +84,7 @@ class TeamController {
         team: data,
       });
     } catch (error) {
-      console.error("Error creating team:", error);
+      console.error(MESSEGES.ERROR_CREATING_TEAM, error);
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -99,7 +99,7 @@ class TeamController {
       const response: any = await fetchTeamById(this.supabase, team_id);
 
       if (response?.name === name) {
-        throw new AppError("This team name is already registered. Try using a different name.", 400);
+        throw new AppError(MESSEGES.UNIQUE_TEAM_NAME, 400);
       }
       const data = await updateTeam(this.supabase, team_id, name, description);
 
@@ -109,37 +109,41 @@ class TeamController {
         team: data,
       });
     } catch (error) {
-      console.error("Error updating team:", error);
+      console.error(MESSEGES.ERROR_UPDATING_TEAM,error);
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
 
-  async sendInvitation(req: Request, res: Response,next:NextFunction) {
+  async sendInvitation(req: Request, res: Response, next: NextFunction) {
     try {
 
       this.validate(sendInvitationSchema, req.body);
 
       const { team_id, email, role } = req.body;
 
-      // await fetchTeamById(this.supabase, team_id);
+      const team = await fetchTeamById(this.supabase, team_id);
+
+
+      if (team?.error) {
+        throw new AppError("This team  is not registered. Try using a different name.", 400);
+      }
+
 
       const resetToken = nanoid(100);
-
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
-      
-     let result= await sendVerificationEmail(email, resetToken, 'accountVerification', next);
 
-    //  return res.send(result)
+      //  let result= await sendVerificationEmail(email, resetToken, 'accountVerification', next);
 
-      await sendInvitation(this.supabase, team_id, email, resetToken, tokenExpiry, role);
+      //  return res.send(result)
 
-      const membershipData = await getTeamMembership(this.supabase, team_id, email);
+      await createInviteUser(this.supabase, team_id, email, resetToken, tokenExpiry, role);
+
       return res.status(201).json({
         isSuccess: true,
         message: "Invitation sent successfully.",
-        membership: membershipData,
       });
+
     } catch (error) {
       console.error("Error sending invitation:", error);
       const { statusCode, message } = handleError(error);
@@ -147,7 +151,7 @@ class TeamController {
     }
   }
 
- 
+
 
   async verifyInvitation(req: Request, res: Response) {
     try {
@@ -161,7 +165,7 @@ class TeamController {
         throw new AppError("Invalid or expired token.", 400);
       }
 
-       await updateInvitationStatus(this.supabase, invitationData.id);
+      await updateInvitationStatus(this.supabase, invitationData.id);
 
       return res.status(200).json({
         isSuccess: true,
@@ -176,73 +180,73 @@ class TeamController {
 
   async getAllTeamMembers(req: Request, res: Response) {
     try {
-       
-        this.validate(getAllTeamMembersSchema, { ...req.query });
 
-       
-        const { team_id, pageNo = 1, limit = 10, search = '' }: any = req.query;
-        const pageNumber = parseInt(pageNo as string, 10);
-        const limitNumber = parseInt(limit as string, 10);
+      this.validate(getAllTeamMembersSchema, { ...req.query });
 
-    
-        if (pageNumber < 1 || limitNumber < 1) {
-            throw new AppError("Page and limit must be positive integers.", 400);
-        }
 
-      
-        const { data, count, error }:any = await fetchAllTeamMembers(this.supabase, team_id, pageNumber, limitNumber, search);
-        if (error) {
-            throw new AppError(error.message, 500);
-        }
+      const { team_id, pageNo = 1, limit = 10, search = '' }: any = req.query;
+      const pageNumber = parseInt(pageNo as string, 10);
+      const limitNumber = parseInt(limit as string, 10);
 
-     
-        return res.status(200).json({
-            isSuccess: true,
-            message: "Team members retrieved successfully.",
-            members: data,
-            totalMembers: count,
-            totalPages: Math.ceil(count / limitNumber),
-            currentPage: pageNumber,
-        });
+
+      if (pageNumber < 1 || limitNumber < 1) {
+        throw new AppError("Page and limit must be positive integers.", 400);
+      }
+
+
+      const { data, count, error }: any = await fetchAllTeamMembers(this.supabase, team_id, pageNumber, limitNumber, search);
+      if (error) {
+        throw new AppError(error.message, 500);
+      }
+
+
+      return res.status(200).json({
+        isSuccess: true,
+        message: "Team members retrieved successfully.",
+        members: data,
+        totalMembers: count,
+        totalPages: Math.ceil(count / limitNumber),
+        currentPage: pageNumber,
+      });
     } catch (error) {
-        console.error("Error retrieving team members:", error);
-        const { statusCode, message } = handleError(error);
-        return res.status(statusCode).json({ isSuccess: false, message });
+      console.error("Error retrieving team members:", error);
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
-}
-  
+  }
+
   async getAllTeams(req: Request, res: Response) {
     try {
-       
-        this.validate(getAllTeamSchema, { ...req.query });
 
-        const { pageNo = '1', limit = '10', search = '' }: any = req.query;
-        const pageNumber = parseInt(pageNo, 10);
-        const limitNumber = parseInt(limit, 10);
+      this.validate(getAllTeamSchema, { ...req.query });
 
-       
-        if (pageNumber < 1 || limitNumber < 1) {
-            throw new AppError("Page and limit must be positive integers.", 400);
-        }
+      const { pageNo = '1', limit = '10', search = '' }: any = req.query;
+      const pageNumber = parseInt(pageNo, 10);
+      const limitNumber = parseInt(limit, 10);
 
-        const { data, count } = await fetchAllTeams(this.supabase, pageNumber, limitNumber, search);
 
-       
-        return res.status(200).json({
-            isSuccess: true,
-            message: "All teams retrieved successfully.",
-            teams: data,
-            totalTeams: count,
-            totalPages: Math.ceil(count / limitNumber),
-            currentPage: pageNumber,
-        });
+      if (pageNumber < 1 || limitNumber < 1) {
+        throw new AppError("Page and limit must be positive integers.", 400);
+      }
+
+      const { data, count } = await fetchAllTeams(this.supabase, pageNumber, limitNumber, search);
+
+
+      return res.status(200).json({
+        isSuccess: true,
+        message: "All teams retrieved successfully.",
+        teams: data,
+        totalTeams: count,
+        totalPages: Math.ceil(count / limitNumber),
+        currentPage: pageNumber,
+      });
     } catch (error) {
-        console.error("Error retrieving all teams:", error);
-        const { statusCode, message } = handleError(error);
-        return res.status(statusCode).json({ isSuccess: false, message });
+      console.error("Error retrieving all teams:", error);
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
-}
-  
+  }
+
 
   async deactivateTeamMember(req: any, res: Response) {
     try {
@@ -258,12 +262,11 @@ class TeamController {
       if (!user) {
         throw new AppError("User not authenticated", 401);
       }
-      const data = await deactivateTeamMember(this.supabase, membership_id, user.id);
+       await deactivateTeamMember(this.supabase, membership_id, user.id);
 
       return res.status(200).json({
         isSuccess: true,
         message: "Team member deactivated successfully.",
-        membership: data,
       });
     } catch (error) {
       console.error("Error deactivating team member:", error);
@@ -280,12 +283,12 @@ class TeamController {
       if (!user) {
         throw new AppError("User not authenticated", 401);
       }
-      const data = await deactivateTeam(this.supabase, team_id, user.id);
+       await deactivateTeam(this.supabase, team_id, user.id);
 
       return res.status(200).json({
         isSuccess: true,
-        message: "Team deactivated successfully.",
-        members: data,
+        message: "Team Deleted successfully.",
+    
       });
     } catch (error) {
       console.error("Error deactivating team:", error);

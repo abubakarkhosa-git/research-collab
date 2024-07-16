@@ -10,7 +10,6 @@ const Messages = {
   USER_CREATION_FAILED: 'User Creation Failed',
   FUll_NAME_INVALID: "Hmm, the full name you entered seems to be invalid. Please provide your complete name.",
   FIRST_NAME_INVALID: "Hmm, the first name you entered seems to be invalid. Please provide your complete name.",
-  FIRST_NAME_INVALID: "Hmm, the last name you entered seems to be invalid. Please provide your complete name.",
   IS_USER_ATIVATED: "Oh no! You don't have any subscription plan. Please sign up and select a subscription to use our services",
   USED_FREE_SUBSCRIPTION_PLAN: "Oh no! You have already used the free subscription plan. Please select a standard or premium subscription plan to access our services.",
   PASSWORD_INVALID: "Uh-oh! The password you entered is invalid. Please try again.",
@@ -44,7 +43,6 @@ const Messages = {
   SEND_EMAIL_FAILED: 'Send Email Failed',
   TOKEN_VERIFY_SUCCESS: 'Token verify successfull',
   TOKEN_NOT_VERIFIED: 'Token Invalid',
-  TOKEN_EXPIRED: 'Token is expired',
   PASSWORD_RESET_SUCCESS: 'Password reset successfully! Please Login in',
   AUTHORIZATION_INVALID: 'Authorization Token not provided!',
   AUTHORIZATION_TOKEN_NOT_FOUND: 'Authentication token not provided!',
@@ -86,7 +84,18 @@ const Messages = {
   TEAM_MEMBERSHIP_CREATED:'Team membership created successfully',
   TOKEN_REQUIRED:"Token is Required",
   TOKEN_EXPIRED:"Verify Token is Invalid or Expired",
-  INVITATION_ACCEPTED:"Invitaion is Accepted Successfully"
+  INVITATION_ACCEPTED:"Invitaion is Accepted Successfully",
+  // **************
+  TEAM_CREATED:"Team Created Successfully!",
+  TEAM_UPDATED:"Team Updatd Successfully!",
+  TEAM_NAME:"Team Name Must be Unique",
+  UNIQUE_TEAM_NAME:"This team name is already registered. Try using a different name.",
+  USER_UNAUTHORIZED:"User is not Authorized",
+ ERROR_CREATING_TEAM:"Error While Creating the Team",
+ ERROR_UPDATING_TEAM:"Error While Creating the Team",
+ TEAM_NOT_FOUND:"The Team you are Trying to Access is not Exist",
+ INVITATION_SENT:"Invitation Sent Succesfully!",
+ INVITATION_EXPIRED:"The Sent Invitation is Expired"
   
 
 
