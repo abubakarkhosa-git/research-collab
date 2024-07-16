@@ -98,7 +98,8 @@ const Messages = {
  INVITATION_EXPIRED:"The Sent Invitation is Expired",
  INVITATION_VERIFIED:"The invitation is Verified Successfully",
  PAGE_LIMIT:"Page limit Should be Atleast 5.", 
- INVALID_ID:"The Team ID is Invalid "
+ INVALID_ID:"The Team ID is Invalid ",
+ OWNER_NOT_ALLOWED:"You cannot send an invitation to yourself",
 
   
 

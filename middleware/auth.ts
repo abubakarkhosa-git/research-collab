@@ -41,6 +41,8 @@ const isAuthorized = async (req: any, res: any, next: any) => {
     req.companyId = user.companyid;
     req.user = user;
 
+    console.log( req.user.email);
+    
     next();
   } catch (error) {
     const { statusCode, message } = handleError(error);

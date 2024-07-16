@@ -22,6 +22,13 @@ router.get("/invitations/verify/:token", isAuthorized, (req, res) =>
   teamController.verifyInvitation(req, res)
 );
 
+router.put('/teams/:team_id/members/:email/role', isAuthorized, (req, res, next) =>
+  teamController.updateTeamMemberRoleHandler(req, res, next)
+);
+
+
+
+
 router.get('/get_team_members', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
   teamController.getAllTeamMembers(req, res)
 );

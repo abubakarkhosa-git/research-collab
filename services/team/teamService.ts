@@ -152,6 +152,40 @@ export const verifyInvitation = async (
     }
 };
 
+
+export const updateTeamMemberRole = async (
+    supabase: SupabaseClient,
+    team_id: string,
+    email: string,
+    new_role: string
+  ) => {
+    // Check if the team member exists
+    const { data: existingMember, error: fetchError } = await supabase
+      .from('invitations')
+      .select('*')
+      .eq('team_id', team_id)
+      .eq('email', email)
+      .single();
+  
+    if (fetchError || !existingMember) {
+      throw new AppError('Team member not found.', 404);
+    }
+  
+    // Update the team member's role
+    const { data, error } = await supabase
+      .from('invitations')
+      .update({ role: new_role })
+      .eq('team_id', team_id)
+      .eq('email', email)
+      .single();
+  
+    if (error) {
+      throw new AppError(error.message, 500);
+    }
+  
+    return data;
+  };
+
 export const updateInvitationStatus = async (
     supabase: SupabaseClient,
     invitationId: string
@@ -184,44 +218,65 @@ export async function getTeamMembership(supabase: SupabaseClient, team_id: strin
     return data;
 }
 
+
 export const fetchAllTeams = async (supabase: any, pageNumber: number, limitNumber: number, search: string) => {
+   
+    
     let query = supabase
         .from('teams')
-        .select('*', { count: 'exact' })
-        .range((pageNumber - 1) * limitNumber, pageNumber * limitNumber - 1);
-
+        .select('*', { count: 'exact' });
+ 
     if (search) {
         query = query.ilike('name', `%${search}%`);
     }
-    const { data, count, error } = await query;
+ 
+    const { data: allData, count, error } = await query;
+
     if (error) {
         throw new AppError(error.message, 500);
     }
-    return { data, count };
+
+    allData.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+   
+    const start = (pageNumber - 1) * limitNumber;
+    const end = start + limitNumber;
+    const paginatedData = allData.slice(start, end);
+
+    return { data: paginatedData, count };
 };
 
 
 export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNumber: number, limitNumber: number, search: string) => {
+
     let query = supabase
         .from('invitations')
-        .select('email, team_id, role, status ,created_at, is_team_member_active', { count: 'exact' })
-        .eq('team_id', team_id)
-        .range((pageNumber - 1) * limitNumber, pageNumber * limitNumber - 1);
+        .select('id, email, team_id, role, status, created_at, is_team_member_active', { count: 'exact' })
+        .eq('team_id', team_id);
 
-
+        
     if (search) {
         query = query.ilike('email', `%${search}%`);
     }
 
-    const { data, count, error } = await query;
+    
+    
+    const { data: allData, count, error } = await query;
 
     if (error) {
         throw new AppError(error.message, 500);
     }
 
-    return { data, count };
-};
+    
+    allData.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
+
+    const start = (pageNumber - 1) * limitNumber;
+    const end = start + limitNumber;
+    const paginatedData = allData.slice(start, end);
+
+    return { data: paginatedData, count };
+};
 
 export async function deactivateTeamMember(supabase: SupabaseClient, membership_id: any, userId: string) {
     const { data: membershipData, error: fetchError } = await supabase
@@ -256,7 +311,9 @@ export async function deactivateTeamMember(supabase: SupabaseClient, membership_
     return data;
 }
 
+
 export async function deactivateTeam(supabase: SupabaseClient, team_id: string, userId: string) {
+
     const { data: teamData, error: fetchTeamError } = await supabase
         .from("teams")
         .select("*")
@@ -267,20 +324,31 @@ export async function deactivateTeam(supabase: SupabaseClient, team_id: string, 
         throw new AppError("Team not found.", 404);
     }
 
-    const { data, error: updateError } = await supabase
+  
+    if (!teamData.is_team_active) {
+        throw new AppError("Team is already deleted.", 404);
+    }
+
+   
+    const { error: deleteTeamMembersError } = await supabase
+        .from("invitations")
+        .delete()
+        .eq("team_id", team_id);
+
+    if (deleteTeamMembersError) {
+        throw new AppError("Error deleting team members.", 500);
+    }
+
+    const { error: deleteTeamError } = await supabase
         .from("teams")
-        .update({ is_team_active: "false" })
-        .eq("id ", team_id);
+        .delete()
+        .eq("id", team_id);
 
-    console.log(teamData.is_team_active);
-
-    if (!teamData?.is_team_active) {
-        throw new AppError("Team is already Deleted.", 404);
+    if (deleteTeamError) {
+        throw new AppError(deleteTeamError.message, 500);
     }
 
-    if (updateError) {
-        throw new AppError(updateError.message, 500);
-    }
-
-    return data;
+    return {
+        message: "Team and all associated members deleted successfully."
+    };
 }

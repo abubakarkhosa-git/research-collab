@@ -18,6 +18,7 @@ import {
   deactivateTeam,
   isTeamNameUnique,
   getTeamMembership,
+  updateTeamMemberRole,
 } from "../../services/team/teamService";
 
 import {
@@ -27,6 +28,7 @@ import {
   verifyInvitationSchema,
   getAllTeamMembersSchema,
   getAllTeamSchema,
+  updateTeamMemberRoleSchema,
 } from "../../services/team/teamValidation";
 import { sendVerificationEmail } from "../../utils/email";
 
@@ -49,6 +51,7 @@ class TeamController {
       this.validate(createTeamSchema, req.body);
 
       const { name, description } = req.body;
+
       const user = req.user;
 
       const { data: existingTeam, error: checkError } = await this.supabase
@@ -115,20 +118,27 @@ class TeamController {
     }
   }
 
-  async sendInvitation(req: Request, res: Response, next: NextFunction) {
+  async sendInvitation(req: any, res: Response, next: NextFunction) {
     try {
 
       this.validate(sendInvitationSchema, req.body);
 
       const { team_id, email, role } = req.body;
 
-      const team = await fetchTeamById(this.supabase, team_id);
+      const user = req.user;
 
+      const team = await fetchTeamById(this.supabase, team_id);
 
       if (team?.error) {
         throw new AppError(MESSEGES.TEAM_NOT_FOUND, 400);
       }
 
+      if (user?.email === email) {
+        throw new AppError(
+          
+          MESSEGES.OWNER_NOT_ALLOWED,
+          400);
+      }
 
       const resetToken = nanoid(100);
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
@@ -151,8 +161,6 @@ class TeamController {
     }
   }
 
-
-
   async verifyInvitation(req: Request, res: Response) {
     try {
       this.validate(verifyInvitationSchema, req.params);
@@ -173,6 +181,30 @@ class TeamController {
       });
     } catch (error) {
       console.error("Error verifying invitation:", error);
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  }
+
+  async  updateTeamMemberRoleHandler(req: any, res: Response, next: NextFunction) {
+    try {
+    
+      this.validate(updateTeamMemberRoleSchema, req.body);
+  
+      const { team_id, email, new_role } = req.body;
+     
+   
+
+      const updatedMember = await updateTeamMemberRole(this.supabase, team_id, email, new_role);
+  
+      return res.status(200).json({
+        isSuccess: true,
+        message: 'Team member role updated successfully.',
+        member: updatedMember,
+      });
+  
+    } catch (error) {
+      console.error('Error updating team member role:', error);
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -201,7 +233,7 @@ class TeamController {
         throw new AppError(error.message, 500);
       }
 
-    data.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    
 
       return res.status(200).json({
         isSuccess: true,
@@ -217,7 +249,6 @@ class TeamController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-
 
   async getAllTeams(req: Request, res: Response) {
     try {
@@ -235,9 +266,6 @@ class TeamController {
       }
 
       const { data, count } = await fetchAllTeams(this.supabase, pageNumber, limitNumber, search);
-
-
-      data.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
       return res.status(200).json({
         isSuccess: true,

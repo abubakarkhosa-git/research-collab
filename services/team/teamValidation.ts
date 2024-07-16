@@ -20,6 +20,11 @@ export const sendInvitationSchema = Joi.object({
 export const verifyInvitationSchema = Joi.object({
     token: Joi.string().required(),
 });
+export const updateTeamMemberRoleSchema = Joi.object({
+    team_id: Joi.string().required(),
+    email: Joi.string().email().required(),
+    new_role: Joi.string().valid('admin', 'member', 'guest').required(), // Adjust roles as needed
+  });
 
 export const createTeamMembershipSchema = Joi.object({
     team_id: Joi.string().required(),
