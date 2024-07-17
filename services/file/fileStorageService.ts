@@ -6,7 +6,7 @@ import {
     StorageApiUploadResponse,
     SuccessStorageMoveResponse, SuccessStorageResponse,
     SuccessStorageUploadResponse
-} from "types/types";
+} from "../../types/types";
 
 export default class FileStorageService {
     private bucketName: string;
