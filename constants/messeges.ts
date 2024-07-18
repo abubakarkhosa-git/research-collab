@@ -86,25 +86,34 @@ const Messages = {
   TOKEN_EXPIRED:"Verify Token is Invalid or Expired",
   INVITATION_ACCEPTED:"Invitaion is Accepted Successfully",
   // **************
-  TEAM_CREATED:"Team Created Successfully!",
-  TEAM_UPDATED:"Team Updatd Successfully!",
-  TEAM_NAME:"Team Name is Not Available",
-  UNIQUE_TEAM_NAME:"This team name is already registered. Try using a different name.",
-  USER_UNAUTHORIZED:"User is not Authorized",
- ERROR_CREATING_TEAM:"Error While Creating the Team",
- ERROR_UPDATING_TEAM:"Error While Creating the Team",
- TEAM_NOT_FOUND:"The Team you are Trying to Access is not Exist",
- TEAM_MEMBER_NOT_FOUND:"The Team you are Trying to Access is not Exist",
- INVITATION_SENT:"Invitation Sent Succesfully!",
- INVITATION_EXPIRED:"The Sent Invitation is Expired",
- INVITATION_VERIFIED:"The invitation is Verified Successfully",
- PAGE_LIMIT:"Page limit Should be Atleast 5.", 
- INVALID_ID:"The Team ID is Invalid ",
- OWNER_NOT_ALLOWED:"You cannot send an invitation to yourself",
- UPDATE_TEAM_ROLE:"Team member role updated successfully.",
- TEAM_MEMBERS:"Team members retrieved successfully.",
- TEAM_MEMBER_DELETED:"Team Member Deleted Successfully!",
- TEAM_DELETED:"Team Deleted Successfully"
+  TEAM_CREATED: "Team created successfully.",
+  TEAM_UPDATED: "Team updated successfully.",
+  ALREADY_TEAM_NAME: "Team name is not available.",
+  UNIQUE_TEAM_NAME: "This team name is already registered. Please try a different name.",
+  USER_UNAUTHORIZED: "User is not authorized.",
+  ERROR_CREATING_TEAM: "An error occurred while creating the team.",
+  ERROR_UPDATING_TEAM: "An error occurred while updating the team.",
+  TEAM_NOT_FOUND: "The team you are trying to access does not exist.",
+  TEAM_MEMBER_NOT_FOUND: "The team member you are trying to access does not exist.",
+  INVITATION_SENT: "Invitation sent successfully.",
+  INVITATION_EXPIRED: "The sent invitation has expired.",
+  INVITATION_VERIFIED: "The invitation has been verified successfully.",
+  PAGE_LIMIT: "Page limit should be at least 5.",
+  INVALID_ID: "The team ID is invalid.",
+  OWNER_NOT_ALLOWED: "You cannot send an invitation to yourself.",
+  UPDATE_TEAM_ROLE: "Team member role updated successfully.",
+  TEAM_MEMBERS: "Team members retrieved successfully.",
+  TEAM_MEMBER_DELETED: "Team member deleted successfully.",
+  TEAM_DELETED: "Team deleted successfully.",
+  ALREADY_TEAM_MEMBERS: "The user is already a member of this team.",
+  PERMISSION_DENIED: "Permission denied. Only the team owner can delete team members.",
+  ALREADY_DELETED: "Team member is already deleted.",
+  TEAM_ALREADY_DELETED: "Team is already deleted.",
+  ERROR: "An error occurred while deleting the team.",
+  SUCCESS: "Team and all associated members deleted successfully."
+  
+
+
 
   
 

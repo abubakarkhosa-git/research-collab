@@ -31,6 +31,7 @@ import {
   updateTeamMemberRoleSchema,
 } from "../../services/team/teamValidation";
 import { sendVerificationEmail } from "../../utils/email";
+import { log } from "console";
 
 class TeamController {
   private supabase: SupabaseClient;
@@ -54,31 +55,18 @@ class TeamController {
 
       const user = req.user;
 
-      const { data: existingTeam, error: checkError } = await this.supabase
-        .from("teams")
-        .select("*")
-        .eq("name", name)
-        .single();
-
-      
-
-      if (checkError && checkError.code !== "PGRST116") {
-        throw new AppError(checkError.message, 500);
-      }
-
-      if (existingTeam) {
-        throw new AppError( MESSEGES.TEAM_NAME, 400);
-      }
-
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
       }
 
       const isUnique = await isTeamNameUnique(this.supabase, name);
-
-      if (isUnique === name) {
-        throw new AppError(MESSEGES.UNIQUE_TEAM_NAME,400);
+  
+      if (!isUnique) {
+        throw new AppError(MESSEGES.ALREADY_TEAM_NAME,400);
       }
+
+
+
       const data = await createTeam(this.supabase, name, description, user.id);
 
       return res.status(201).json({
@@ -92,31 +80,67 @@ class TeamController {
     }
   }
 
+
+  // async updateTeam(req: any, res: Response) {
+  //   try {
+  //     this.validate(updateTeamSchema, req.body);
+
+  //     const { name, description, team_id } = req.body;
+
+  //     const response: any = await fetchTeamById(this.supabase, team_id);
+
+    
+  //     if(!(name === response?.name)){
+  //       const isUnique = await isTeamNameUnique(this.supabase, name);
+  
+  //       if (isUnique === name) {
+  //         throw new AppError(MESSEGES.ALREADY_TEAM_NAME,400);
+  //       }
+  //     }
+
+
+  //     const data = await updateTeam(this.supabase, team_id, name, description);
+
+  //     return res.status(200).json({
+  //       isSuccess: true,
+  //       message: MESSEGES.TEAM_UPDATED,
+  //       team: data,
+  //     });
+  //   } catch (error) {
+     
+  //     const { statusCode, message } = handleError(error);
+  //     return res.status(statusCode).json({ isSuccess: false, message });
+  //   }
+  // }
+
   async updateTeam(req: any, res: Response) {
     try {
-      this.validate(updateTeamSchema, req.body);
+        this.validate(updateTeamSchema, req.body);
 
-      const { name, description, team_id } = req.body;
+        const { name, description, team_id } = req.body;
 
-      const response: any = await fetchTeamById(this.supabase, team_id);
+        const response: any = await fetchTeamById(this.supabase, team_id);
 
-      if (response?.name === name) {
-        throw new AppError(MESSEGES.UNIQUE_TEAM_NAME, 400);
-      }
-      const data = await updateTeam(this.supabase, team_id, name, description);
+        if (response?.data?.name !== name) {
+            const isUnique = await isTeamNameUnique(this.supabase, name);
 
-      return res.status(200).json({
-        isSuccess: true,
-        message: MESSEGES.TEAM_UPDATED,
-        team: data,
-      });
+            if (!isUnique) {
+                throw new AppError(MESSEGES.UNIQUE_TEAM_NAME, 400);
+            }
+        }
+
+        const data = await updateTeam(this.supabase, team_id, name, description);
+
+        return res.status(200).json({
+            isSuccess: true,
+            message: MESSEGES.TEAM_UPDATED,
+            team: data,
+        });
     } catch (error) {
-     
-      const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+        const { statusCode, message } = handleError(error);
+        return res.status(statusCode).json({ isSuccess: false, message });
     }
-  }
-
+}
   async sendInvitation(req: any, res: Response, next: NextFunction) {
     try {
 
@@ -134,7 +158,6 @@ class TeamController {
 
       if (user?.email === email) {
         throw new AppError(
-          
           MESSEGES.OWNER_NOT_ALLOWED,
           400);
       }
@@ -153,8 +176,7 @@ class TeamController {
         message: MESSEGES.INVITATION_SENT,
       });
 
-    } catch (error) {
-     
+    } catch (error) {  
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -179,7 +201,6 @@ class TeamController {
         message: MESSEGES.INVITATION_VERIFIED,  
       });
     } catch (error) {
-      
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -190,12 +211,10 @@ class TeamController {
     
       this.validate(updateTeamMemberRoleSchema, req.body);
   
-      const { team_id, email, new_role } = req.body;
+      const { team_id, member_id, new_role } = req.body;
      
+      const updatedMember = await updateTeamMemberRole(this.supabase, team_id, member_id, new_role);
    
-
-      const updatedMember = await updateTeamMemberRole(this.supabase, team_id, email, new_role);
-  
       return res.status(200).json({
         isSuccess: true,
         message: MESSEGES.UPDATE_TEAM_ROLE,
@@ -208,6 +227,7 @@ class TeamController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+
 
   async getAllTeamMembers(req: Request, res: Response) {
     try {
