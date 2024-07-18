@@ -12,7 +12,13 @@ export async function getPDFMetadataAI(dataBuffer: Buffer): Promise<AIBasicPDFIn
 
         const response = data.response.text();
         const cleanedJsonString = response.trim().replace(/^```json/, '').replace(/```$/, '').trim();
-        const parsedDocument = JSON.parse(cleanedJsonString);
+        const jsonEndIndex = cleanedJsonString.indexOf('```')
+        const jsonString =
+            jsonEndIndex !== -1
+                ? cleanedJsonString.substring(0, jsonEndIndex).trim()
+                : cleanedJsonString
+
+        const parsedDocument = JSON.parse(jsonString);
 
         return parsedDocument["Basic Information"]; // TMP SOLUTION JUST TO CHECK
     } catch (error) {

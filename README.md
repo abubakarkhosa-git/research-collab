@@ -17,3 +17,11 @@ SUPABASE_KEY=<your-supabase-key>
 ```
 
 ## Project structure ,code style guide and branching strategy will be described later.
+
+
+SETUP INSTRUCTIONS
+
+need to install node.js 20+ version and
+and run  npx supabase gen types typescript --project-id "nieenykvkjphblhvunmk" --schema public > types/supabase.ts
+
+and then comment all code from 10 to 26 line  inside of pdf-parser in node modules 

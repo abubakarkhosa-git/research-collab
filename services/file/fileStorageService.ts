@@ -39,9 +39,11 @@ export default class FileStorageService {
                 if (error) {
                     throw error;
                 }
-
+                console.log('error',error)
                 const pdfData = await getPDFMetadataAI(fileBuffer);
                 const {data: fileData, error: fileError} = await this.pdfService.setBasicMetadata(mapAIBasicToBasicPDFInformation(pdfData),file_id);
+                console.log('fileError',fileError)
+                console.log('fileData',fileData)
                 if (fileError) {
                     throw fileError;
                 }
@@ -50,6 +52,7 @@ export default class FileStorageService {
                 throw new Error('No file provided');
             }
         } catch (error) {
+            console.log('Catch Error',error)
             const errorResponse: ErrorStorageUploadResponse = {
                 statusCode: '500',
                 error: 'error', // TODO Change to error code

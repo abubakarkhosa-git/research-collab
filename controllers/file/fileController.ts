@@ -2,7 +2,6 @@ import {Request, Response} from "express";
 import fileServiceClass from "../../services/file/fileService";
 import {handleError} from "@utils/erroHandler";
 import {FileMoveParams} from "../../types/types";
-import {log} from "node:util";
 
 const fileService = new fileServiceClass();
 
