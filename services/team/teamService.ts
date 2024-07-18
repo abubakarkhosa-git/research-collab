@@ -6,7 +6,10 @@ export const createTeam = async (
     supabase: SupabaseClient,
     name: string,
     description: string,
-    userId: string
+    userId: string,
+    organization_id: number
+
+  
 ) => {
     const { data, error } = await supabase
         .from("teams")
@@ -16,6 +19,7 @@ export const createTeam = async (
             owner_id: userId,
             created_at: new Date(),
             updated_at: new Date(),
+            organization_id
         })
         .select()
         .single();
@@ -217,13 +221,13 @@ export async function getTeamMembership(supabase: SupabaseClient, team_id: strin
 
 
 export const fetchAllTeams = async (supabase: any, pageNumber: number, limitNumber: number, search: string) => {
-    console.log('fetchAllTeams called with:', { pageNumber, limitNumber, search });
+
 
     let query = supabase
         .from('teams')
         .select('*', { count: 'exact' })
         .order('created_at', { ascending: false });
-
+       
     if (search) {
         query = query.ilike('name', `%${search}%`);
     }
@@ -231,22 +235,13 @@ export const fetchAllTeams = async (supabase: any, pageNumber: number, limitNumb
     const { data: allData, count, error } = await query;
 
     if (error) {
-        console.error('Supabase query error:', error);
         throw new AppError(error.message, 500);
     }
-
-    console.log('Fetched data:', allData); // Debugging line to verify fetched data
-
-    if (!allData) {
-        console.error('No data fetched');
-        return { data: [], count: 0 };
-    }
+   
 
     const start = (pageNumber - 1) * limitNumber;
     const end = start + limitNumber;
     const paginatedData = allData.slice(start, end);
-
-    console.log('Paginated data:', paginatedData); // Debugging line to verify pagination
 
     return { data: paginatedData, count };
 };
@@ -272,10 +267,6 @@ export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNu
     if (error) {
         throw new AppError(error.message, 500);
     }
-
-
-    // allData.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-
 
     const start = (pageNumber - 1) * limitNumber;
     const end = start + limitNumber;

@@ -5,6 +5,8 @@ import folderRoutes from './routes/folderRoutes';
 import fileRoutes from './routes/fileRoutes';
 import teamRoutes from './routes/teamRoutes';
 import stipeRoute from './routes/subscription';
+import organizationRoute from "./routes/organizationRoutes"
+
 // import stripeCustomerRoute from './routes/stripeCustomer';
 
 
@@ -23,6 +25,8 @@ app.use('/api/folders',folderRoutes);
 app.use('/api/files',fileRoutes);
 app.use('/api/team', teamRoutes);
 app.use('/api/v1/stipe', stipeRoute);
+app.use('/api/v1/organization', organizationRoute);
+
 // app.use('/api/stripeCustomer', stripeCustomerRoute);
 
 

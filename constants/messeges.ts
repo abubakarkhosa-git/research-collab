@@ -110,7 +110,13 @@ const Messages = {
   ALREADY_DELETED: "Team member is already deleted.",
   TEAM_ALREADY_DELETED: "Team is already deleted.",
   ERROR: "An error occurred while deleting the team.",
-  SUCCESS: "Team and all associated members deleted successfully."
+  SUCCESS: "Team and all associated members deleted successfully.",
+  ORGANIZATION_ALREADY_EXISTS:"Organization already exists",
+  ORGANIZATION_CREATED:"Orgnization Created Successfully!",
+  ALREADY_ORGANIZATION_NAME:"Organization Name Should be Unique",
+  ORGANIZATION_NOT_FOUND:"Organization Not Found"
+  
+
   
 
 

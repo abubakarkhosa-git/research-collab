@@ -18,6 +18,7 @@ const isAuthorized = async (req: any, res: any, next: any) => {
     }
 
     const token = bearer.split(" ")[1] || "";
+    
 
     if (!token) {
       throw new AppError("Unauthorised Access", 401);
@@ -75,6 +76,7 @@ const getUserByEmail = async (email: string) => {
     .select("*")
     .eq("email", email)
     .single();
+
 
   if (error) {
     console.error("Error fetching user:", error);
