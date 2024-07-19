@@ -112,11 +112,11 @@ const Messages = {
   ERROR: "An error occurred while deleting the team.",
   SUCCESS: "Team and all associated members deleted successfully.",
   ORGANIZATION_ALREADY_EXISTS:"Organization already exists",
-  ORGANIZATION_CREATED:"Orgnization Created Successfully!",
+  ORGANIZATION_CREATED: "The organization has been created successfully.",
   ALREADY_ORGANIZATION_NAME:"Organization Name Should be Unique",
-  ORGANIZATION_NOT_FOUND:"Organization Not Found",
-  ORGANIZATION_DELETED:"Organization Deleted Successfully!",
-  ORGANIZATION_UPDATED:"Organization Updated Successfully!"
+  ORGANIZATION_NOT_FOUND: "The organization you are trying to access does not exist.",
+  ORGANIZATION_DELETED: "The organization has been deleted successfully.",
+  ORGANIZATION_UPDATED: "The organization has been updated successfully."
   
 
 

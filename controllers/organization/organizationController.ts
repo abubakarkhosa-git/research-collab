@@ -74,10 +74,6 @@ class OrganizationController {
       
       const organizations = await getAllOrganization(this.supabase, "owner_id", userId);
   
-      if (!organizations || organizations.length === 0) {
-        throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
-      }
-  
       return res.status(200).json({
         isSuccess: true,
         organizations,
@@ -87,8 +83,7 @@ class OrganizationController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-
-
+  
   async deleteOrganization(req: Request, res: Response) {
     try {
       const { organizationId } = req.params;
