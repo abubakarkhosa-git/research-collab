@@ -6,6 +6,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import folderRoutes from './routes/folderRoutes';
 import fileRoutes from './routes/fileRoutes';
 import pdfRoutes from './routes/pdfRoutes';
+import { socketUse } from './socketIo';
 
 const app = express();
 const server = http.createServer(app);
@@ -32,17 +33,7 @@ app.get('/api/', (req: Request, res: Response) => {
   res.send('default root path');
 });
 
-io.on("connection", (client) => {
-  console.log("A user connected");
-
-  client.on("send_message", (data) => {
-    io.emit("receive_message", data);
-  });
-
-  client.on("disconnect", () => {
-    console.log("User disconnected");
-  });
-});
+socketUse(io);
 
 const port = process.env.PORT || 5000;
 server.listen(port, () => {
