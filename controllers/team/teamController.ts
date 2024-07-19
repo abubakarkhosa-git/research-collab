@@ -206,7 +206,7 @@ class TeamController {
   }
 
 
-  async getAllTeamMembers(req: Request, res: Response) {
+  async getAllTeamMembers(req: any, res: Response) {
     try {
 
       this.validate(getAllTeamMembersSchema, { ...req.query });
@@ -215,12 +215,18 @@ class TeamController {
       const { team_id, pageNo = 1, limit = 10, search = '' }: any = req.query;
       const pageNumber = parseInt(pageNo as string, 10);
       const limitNumber = parseInt(limit as string, 10);
-
+    
 
       if (pageNumber < 1 || limitNumber < 5) {
         throw new AppError(
           MESSEGES.PAGE_LIMIT,  
           400);
+      }
+
+      const user = req.user;
+
+      if (!user) {
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
       }
 
 
@@ -229,7 +235,18 @@ class TeamController {
         throw new AppError(error.message, 500);
       }
 
-    
+      const organization = await   getOrganizationService(this.supabase , "owner_id" ,user?.id)
+
+      if(!organization) {
+        return res.status(200).json({
+          isSuccess: true,
+          message: MESSEGES.TEAM_MEMBERS,
+          members: [],
+          totalMembers: count,
+          totalPages: Math.ceil(count / limitNumber),
+          currentPage: pageNumber,
+        });
+      }
 
       return res.status(200).json({
         isSuccess: true,
@@ -246,7 +263,7 @@ class TeamController {
     }
   }
 
-  async getAllTeams(req: Request, res: Response) {
+  async getAllTeams(req: any, res: Response) {
     try {
 
       this.validate(getAllTeamSchema, { ...req.query });
@@ -261,7 +278,26 @@ class TeamController {
           400);
       }
 
+      const user = req.user;
+
+      if (!user) {
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
+      }
       const { data, count } = await fetchAllTeams(this.supabase, pageNumber, limitNumber, search);
+
+      const organization = await   getOrganizationService(this.supabase , "owner_id" ,user?.id)
+
+      if(!organization) {
+        return res.status(200).json({
+          isSuccess: true,
+          message: MESSEGES.TEAM_MEMBERS,
+          members: [],
+          totalMembers: count,
+          totalPages: Math.ceil(count / limitNumber),
+          currentPage: pageNumber,
+        });
+      }
+
 
       return res.status(200).json({
         isSuccess: true,
