@@ -66,3 +66,82 @@ export async function isOrganizationNameUnique(supabase: SupabaseClient, name: s
 
   return !data;
 }
+
+export async function isUpdateOrganizationNameUnique(supabase: SupabaseClient, name: string, organizationId?: string) {
+  let query = supabase
+    .from('organizations')
+    .select('id')
+    .eq('name', name);
+
+  if (organizationId) {
+    query = query.neq('id', organizationId);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    throw new AppError(error.message, 400);
+  }
+
+  return data.length === 0;
+}
+
+
+export async function deleteOrganizationService(supabase: SupabaseClient, organizationId: string) {
+
+  const { data: teams, error: teamError } = await supabase
+    .from('teams')
+    .select('id')
+    .eq('organization_id', organizationId);
+
+    
+  if (teamError) {
+    throw new Error(`Error fetching teams: ${teamError.message}`);
+  }
+
+  if (teams && teams.length > 0) {
+    const teamIds = teams.map(team => team.id);
+
+    const { error: teamMembersError } = await supabase
+      .from('invitations')
+      .delete()
+      .in('team_id', teamIds);
+
+    if (teamMembersError) {
+      throw new Error(`Error deleting team members: ${teamMembersError.message}`);
+    }
+
+   
+    const { error: teamsError } = await supabase
+      .from('teams')
+      .delete()
+      .in('id', teamIds);
+
+    if (teamsError) {
+      throw new Error(`Error deleting teams: ${teamsError.message}`);
+    }
+  }
+
+
+  const { error: organizationError } = await supabase
+    .from('organizations')
+    .delete()
+    .eq('id', organizationId);
+
+  if (organizationError) {
+    throw new Error(`Error deleting organization: ${organizationError.message}`);
+  }
+}
+
+export async function updateOrganizationService(supabase: SupabaseClient, organizationId: string, updates: any) {
+  const { data, error } = await supabase
+    .from('organizations')
+    .update(updates)
+    .eq('id', organizationId)
+    .select();
+
+  if (error) {
+    throw new AppError(error.message, 400);
+  }
+
+  return data;
+}

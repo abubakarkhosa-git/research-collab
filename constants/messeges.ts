@@ -114,9 +114,9 @@ const Messages = {
   ORGANIZATION_ALREADY_EXISTS:"Organization already exists",
   ORGANIZATION_CREATED:"Orgnization Created Successfully!",
   ALREADY_ORGANIZATION_NAME:"Organization Name Should be Unique",
-  ORGANIZATION_NOT_FOUND:"Organization Not Found"
-  
-
+  ORGANIZATION_NOT_FOUND:"Organization Not Found",
+  ORGANIZATION_DELETED:"Organization Deleted Successfully!",
+  ORGANIZATION_UPDATED:"Organization Updated Successfully!"
   
 
 

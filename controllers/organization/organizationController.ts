@@ -1,8 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { AppError, handleError } from "../../utils/erroHandler";
-import { createOrganizationSchema } from "../../services/organization/organizationValidation";
-import { createOrganizationService, getOrganizationService, isOrganizationExists, isOrganizationNameUnique } from "../../services/organization/organizationService";
+import { createOrganizationSchema, updateOrganizationSchema } from "../../services/organization/organizationValidation";
+import { createOrganizationService, deleteOrganizationService, getOrganizationService, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService } from "../../services/organization/organizationService";
 import { MESSEGES } from "../../constants/index";
 import Joi from "joi";
 
@@ -32,6 +32,7 @@ class OrganizationController {
       }
 
       const userHasOrganization = await isOrganizationExists(this.supabase, user.id);
+      
       if (userHasOrganization) {
         throw new AppError(MESSEGES.ORGANIZATION_ALREADY_EXISTS, 400);
       }
@@ -77,6 +78,65 @@ class OrganizationController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+
+
+
+
+  async deleteOrganization(req: Request, res: Response) {
+    try {
+      const { organizationId } = req.params;
+
+      const organization = await getOrganizationService(this.supabase, "id", organizationId);
+      if (!organization) {
+        throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
+      }
+
+      await deleteOrganizationService(this.supabase, organizationId);
+
+      return res.status(200).json({
+        isSuccess: true,
+        message: MESSEGES.ORGANIZATION_DELETED,
+      });
+    } catch (error) {
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  }
+
+  async updateOrganization(req: Request, res: Response) {
+    try {
+      this.validate(updateOrganizationSchema, req.body);
+
+      const { organizationId } = req.params;
+      const { name, description } = req.body;
+
+      const organization = await getOrganizationService(this.supabase, "id", organizationId);
+      if (!organization) {
+        throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
+      }
+
+      const isUniqueName = await isUpdateOrganizationNameUnique(this.supabase, name, organizationId);
+      if (!isUniqueName) {
+        throw new AppError(MESSEGES.ALREADY_ORGANIZATION_NAME, 400);
+      }
+
+      const updatedOrganization = await updateOrganizationService(this.supabase, organizationId, {
+        name,
+        description
+      });
+
+      return res.status(200).json({
+        isSuccess: true,
+        message: MESSEGES.ORGANIZATION_UPDATED,
+        organization: updatedOrganization,
+      });
+    } catch (error) {
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  }
+
+
 }
 
 

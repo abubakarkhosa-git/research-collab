@@ -4,15 +4,24 @@ import { supabase } from "../config/db";
 import { isAuthorized, isAuthorizedTeamOwner } from "../middleware/auth";
 
 const router = Router();
-const teamController = new OrganizationController(supabase);
+const organizationController = new OrganizationController(supabase);
 
 router.post("/createOrganization", isAuthorized, (req, res) =>
-  teamController.createOrganization(req, res,)
+  organizationController.createOrganization(req, res,)
 );
 
 
 router.get("/organizations/:organizationId", isAuthorized, (req, res) =>
-  teamController.getOrganization(req, res,)
+  organizationController.getOrganization(req, res,)
+);
+
+router.put("/:organizationId", isAuthorized, (req, res) =>
+  organizationController.updateOrganization(req, res,)
+);
+
+
+router.delete("/:organizationId", isAuthorized, (req, res) =>
+  organizationController.deleteOrganization(req, res,)
 );
 
 export default router;
