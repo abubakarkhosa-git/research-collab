@@ -1,119 +1,134 @@
-import supabase from "../db/supabase";
-import {FileDB, FileInsert} from "types/types";
-import {generateUuid} from "../../utils/uuid";
+import { FileDB, FileInsert } from 'types/types'
+import { generateUuid } from '../../utils/uuid'
+import supabase from '../db/supabase'
 
 export default class FileDBService {
-    async uploadFile(file: FileInsert) {
-        try {
-            const {data, error} = await supabase.getClient()
-                .from('files')
-                .insert([
-                    {
-                        id: file.id,
-                        file_name: file.file_name,
-                        file_url: file.file_url,
-                        folder_id: file.folder_id || null,
-                        user_id: file.user_id,
-                        created_at: new Date().toISOString()
-                    }
-                ]);
+	async uploadFile(file: FileInsert) {
+		try {
+			const { data, error } = await supabase
+				.getClient()
+				.from('files')
+				.insert([
+					{
+						id: file.id,
+						file_name: file.file_name,
+						file_url: file.file_url,
+						folder_id: file.folder_id || null,
+						user_id: file.user_id,
+						created_at: new Date().toISOString(),
+					},
+				])
 
-            if (error) {
-                throw error
-            }
+			if (error) {
+				throw error
+			}
 
-            return {success: true, data}
+			return { success: true, data }
+		} catch (error) {
+			return { success: false, error: error.message }
+		}
+	}
 
-        } catch (error) {
-            return {success: false, error: error.message}
-        }
-    }
+	// TODO Add folder_id update
+	async moveFile(toPath: string, file_id: string) {
+		try {
+			const { error } = await supabase
+				.getClient()
+				.from('files')
+				.update({ file_url: toPath })
+				.eq('id', file_id)
 
-    // TODO Add folder_id update
-    async moveFile(toPath: string, file_id: string) {
-        try {
-            const {error} = await supabase.getClient()
-                .from('files')
-                .update({file_url: toPath})
-                .eq('id', file_id);
+			if (error) {
+				throw error
+			}
 
-            if (error) {
-                throw error
-            }
+			return { success: true }
+		} catch (error) {
+			return { success: false, error: error.message }
+		}
+	}
 
-            return {success: true}
+	async copyFile(toPath: string, file_id: string) {
+		try {
+			const { data, error } = await supabase
+				.getClient()
+				.from('files')
+				.select('*')
+				.eq('id', file_id)
 
-        } catch (error) {
-            return {success: false, error: error.message}
-        }
-    }
+			if (error) {
+				throw error
+			}
 
-    async copyFile(toPath: string, file_id: string) {
-        try {
-            const {data, error} = await supabase.getClient()
-                .from('files')
-                .select('*')
-                .eq('id', file_id);
+			if (data.length !== 0) {
+				const file = data[0] as FileDB
+				const updatedFile: FileDB = {
+					...file,
+					file_url: toPath,
+					id: generateUuid(),
+				}
+				const uploadResult = await this.uploadFile(updatedFile)
+				if (uploadResult.success) {
+					return { success: true, data }
+				}
+				return { success: false, error: uploadResult.error }
+			} else {
+				return { success: false, error: 'No file found' }
+			}
+		} catch (error) {
+			return { success: false, error: error.message }
+		}
+	}
 
-            if (error) {
-                throw error
-            }
+	async deleteFile(file_id: string) {
+		try {
+			const response = await supabase
+				.getClient()
+				.from('files')
+				.delete()
+				.eq('id', file_id)
 
-            if (data.length !== 0) {
-                const file = data[0] as FileDB;
-                const updatedFile: FileDB = {
-                    ...file,
-                    file_url: toPath,
-                    id: generateUuid()
-                }
-                const uploadResult = await this.uploadFile(updatedFile);
-                if (uploadResult.success) {
-                    return {success: true, data}
-                }
-                return {success: false, error: uploadResult.error}
-            } else {
-                return {success: false, error: 'No file found'}
-            }
+			if (response.error) {
+				throw new Error('Error deleting file')
+			}
+			return { success: true }
+		} catch (error) {
+			return { success: false, error: error.message }
+		}
+	}
 
-        } catch (error) {
-            return {success: false, error: error.message}
-        }
-    }
+	async getFile(file_id: string) {
+		try {
+			const { data, error } = await supabase
+				.getClient()
+				.from('files')
+				.select('*, file_data(*)')
+				.eq('id', file_id)
 
-    async deleteFile(file_id: string) {
-        try {
+			if (error) {
+				throw error
+			}
 
-            const response = await supabase.getClient()
-                .from('files')
-                .delete()
-                .eq('id', file_id);
+			return { success: true, data: data[0] as FileDB }
+		} catch (error) {
+			return { success: false, error: error.message }
+		}
+	}
+	async getUserFiles(user_id: string) {
+		try {
+			const { data, error } = await supabase
+				.getClient()
+				.from('files')
+				.select('*, file_data(*)')
+				.eq('user_id', user_id)
 
-            if (response.error) {
+			if (error) {
+				throw error
+			}
 
-                throw new Error('Error deleting file')
-            }
-            return {success: true}
-
-        } catch (error) {
-            return {success: false, error: error.message}
-        }
-    }
-
-    async getFile(file_id: string) {
-        try {
-            const {data, error} = await supabase.getClient()
-                .from('files')
-                .select('*, file_data(*)')
-                .eq('id', file_id);
-
-            if (error) {
-                throw error
-            }
-
-            return {success: true, data: data[0] as FileDB}
-        } catch (error) {
-            return {success: false, error: error.message}
-        }
-    }
-
+			return { success: true, data: data as FileDB[] }
+		} catch (error) {
+			return { success: false, error: error.message }
+		}
+	}
 }
