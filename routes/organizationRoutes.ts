@@ -11,9 +11,11 @@ router.post("/createOrganization", isAuthorized, (req, res) =>
 );
 
 
-router.get("/organizations/:organizationId", isAuthorized, (req, res) =>
+router.get("/findAll", isAuthorized, (req, res) =>
   organizationController.getOrganization(req, res,)
 );
+
+
 
 router.put("/:organizationId", isAuthorized, (req, res) =>
   organizationController.updateOrganization(req, res,)

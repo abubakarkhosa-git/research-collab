@@ -31,12 +31,24 @@ export const createOrganizationService = async (supabase: SupabaseClient, organi
 };
 
 export async function getOrganizationService(supabase: SupabaseClient, column: string, value: string) {
+  
   const { data, error } = await supabase
     .from('organizations')
     .select('*')
     .eq(column, value)
     .single();
+    
+  if (error) return null;
+  return data;
+}
 
+export async function getAllOrganization(supabase: SupabaseClient, column: string, value: string) {
+  
+  const { data, error } = await supabase
+    .from('organizations')
+    .select('*')
+    .eq(column, value);
+    
   if (error) return null;
   return data;
 }
@@ -60,7 +72,7 @@ export async function isOrganizationNameUnique(supabase: SupabaseClient, name: s
     .single();
 
   if (error && error.code === 'PGRST116') {
- 
+
     return true;
   }
 
@@ -93,7 +105,7 @@ export async function deleteOrganizationService(supabase: SupabaseClient, organi
     .select('id')
     .eq('organization_id', organizationId);
 
-    
+
   if (teamError) {
     throw new Error(`Error fetching teams: ${teamError.message}`);
   }
@@ -110,7 +122,7 @@ export async function deleteOrganizationService(supabase: SupabaseClient, organi
       throw new Error(`Error deleting team members: ${teamMembersError.message}`);
     }
 
-   
+
     const { error: teamsError } = await supabase
       .from('teams')
       .delete()

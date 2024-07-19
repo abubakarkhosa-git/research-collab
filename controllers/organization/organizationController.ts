@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { AppError, handleError } from "../../utils/erroHandler";
 import { createOrganizationSchema, updateOrganizationSchema } from "../../services/organization/organizationValidation";
-import { createOrganizationService, deleteOrganizationService, getOrganizationService, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService } from "../../services/organization/organizationService";
+import { createOrganizationService, deleteOrganizationService, getAllOrganization, getOrganizationService, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService } from "../../services/organization/organizationService";
 import { MESSEGES } from "../../constants/index";
 import Joi from "joi";
 
@@ -60,26 +60,33 @@ class OrganizationController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-  async getOrganization(req: Request, res: Response) {
+  
+  async  getOrganization(req: any, res: Response) {
     try {
-      const { organizationId } = req.params;
-
-      const organization = await getOrganizationService(this.supabase, "id", organizationId);
-      if (!organization) {
+  
+      const user = req.user;
+  
+      if (!user) {
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
+      }
+  
+      const userId = user.id;
+      
+      const organizations = await getAllOrganization(this.supabase, "owner_id", userId);
+  
+      if (!organizations || organizations.length === 0) {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
       }
-
+  
       return res.status(200).json({
         isSuccess: true,
-        organization,
+        organizations,
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-
-
 
 
   async deleteOrganization(req: Request, res: Response) {

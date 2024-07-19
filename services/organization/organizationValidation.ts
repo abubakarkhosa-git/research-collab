@@ -8,7 +8,7 @@ export const createOrganizationSchema = Joi.object({
 
 });
 export const updateOrganizationSchema = Joi.object({
-    name: Joi.string().min(3).max(30).optional(),
+    name: Joi.string().min(3).max(30).required(),
     description: Joi.string().max(500).optional().allow(""),
     phone: Joi.string().min(10).max(15).optional().allow(""),
     email: Joi.string().email().optional().allow(""),
