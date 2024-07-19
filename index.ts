@@ -1,43 +1,50 @@
 import express, { Request, Response } from 'express';
 import bodyParser from 'body-parser';
 import cors from 'cors';
+import http from 'http';
+import { Server as SocketIOServer } from 'socket.io';
 import folderRoutes from './routes/folderRoutes';
 import fileRoutes from './routes/fileRoutes';
 import pdfRoutes from './routes/pdfRoutes';
 
-const server = require("http").createServer();
+const app = express();
+const server = http.createServer(app);
 
-const io = require("socket.io")(server, {
+const io = new SocketIOServer(server, {
   cors: {
     origin: "http://localhost:3000",
     methods: ["GET", "POST"],
+    credentials: true 
   },
 });
-io.on("connection", (client:any) => {
-    client.on("send_message", (data:any) => {
-      // Broadcast to all users
-      io.sockets.emit("receive_message", data);
-    });
-  });
-const port = 3001;
-let corsOptions = {
-    origin: '*',
-    optionsSuccessStatus: 200 // some legacy browsers (IE11, various SmartTVs) choke on 204
-}
-
-const app = express();
-
-app.use(cors(corsOptions));
+app.use(cors({
+  origin: "http://localhost:3000",
+  methods: ["GET", "POST"],
+  credentials: true 
+}));
 app.use(bodyParser.json());
-app.use('/api/folders',folderRoutes);
-app.use('/api/files',fileRoutes);
-app.use('/api/pdf',pdfRoutes);
+
+app.use('/api/folders', folderRoutes);
+app.use('/api/files', fileRoutes);
+app.use('/api/pdf', pdfRoutes);
 
 app.get('/api/', (req: Request, res: Response) => {
-    res.send('default root path')
+  res.send('default root path');
 });
 
+io.on("connection", (client) => {
+  console.log("A user connected");
 
-app.listen(port, () => {
-    console.log(`Example app listening on port ${port}`)
-})
+  client.on("send_message", (data) => {
+    io.emit("receive_message", data);
+  });
+
+  client.on("disconnect", () => {
+    console.log("User disconnected");
+  });
+});
+
+const port = process.env.PORT || 5000;
+server.listen(port, () => {
+  console.log(`Server is running on port ${port}`);
+});
