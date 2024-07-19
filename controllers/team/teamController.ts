@@ -59,8 +59,9 @@ class TeamController {
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
       }
+      const teamName = name.toLowerCase();
 
-      const isUnique = await isTeamNameUnique(this.supabase, name);
+      const isUnique = await isTeamNameUnique(this.supabase, teamName);
   
       if (!isUnique) {
         throw new AppError(MESSEGES.ALREADY_TEAM_NAME,400);
@@ -74,7 +75,7 @@ class TeamController {
 
     }
 
-      const data = await createTeam(this.supabase, name, description, user.id , organization.id);
+      const data = await createTeam(this.supabase, teamName, description, user.id , organization.id);
 
       return res.status(201).json({
         isSuccess: true,

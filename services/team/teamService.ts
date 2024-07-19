@@ -31,12 +31,12 @@ export const createTeam = async (
     return data;
 };
 
-export async function isTeamNameUnique(supabase: SupabaseClient, name: string): Promise<boolean> {
+export async function isTeamNameUnique(supabase: SupabaseClient, teamName: string): Promise<boolean> {
 
     const response: any = await supabase
         .from('teams')
         .select('*')
-        .eq('name', name)
+        .eq('name', teamName)
         .single()
     
         if(response?.error?.code==="PGRST116"){

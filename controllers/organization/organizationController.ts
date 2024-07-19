@@ -30,7 +30,7 @@ class OrganizationController {
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-
+    
       const userHasOrganization = await isOrganizationExists(this.supabase, user.id);
       
       if (userHasOrganization) {
@@ -60,7 +60,7 @@ class OrganizationController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-  
+
   async  getOrganization(req: any, res: Response) {
     try {
   
@@ -114,10 +114,13 @@ class OrganizationController {
     try {
       this.validate(updateOrganizationSchema, req.body);
 
-      const { organizationId } = req.params;
-      const { name, description } = req.body;
+      const {organizationId , name, description } = req.body;
 
+      if(!organizationId){
+        throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
+      }
       const organization = await getOrganizationService(this.supabase, "id", organizationId);
+
       if (!organization) {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
       }

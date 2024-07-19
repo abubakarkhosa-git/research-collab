@@ -17,7 +17,7 @@ router.get("/findAll", isAuthorized, (req, res) =>
 
 
 
-router.put("/:organizationId", isAuthorized, (req, res) =>
+router.put("/updateOrganization", isAuthorized, (req, res) =>
   organizationController.updateOrganization(req, res,)
 );
 
