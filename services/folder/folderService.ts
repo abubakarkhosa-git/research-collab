@@ -7,7 +7,7 @@ export default class FolderService {
             const {data: folderData, error: folderError} = await supabase
                 .getClient()
                 .from('folders')
-                .select('*, files(*)')
+                .select('*, files(*), folders(*, folders(*))')
                 .eq('user_id', userId)
                 .eq('is_root', true)
                 .single()
