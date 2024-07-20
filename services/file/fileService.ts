@@ -23,44 +23,48 @@ class FileService {
 
 	async uploadFile(req: Request, res: Response) {
 		try {
-			console.log('Upload file request received')
-			const userId = req.body.user_id
-			console.log(`User ID: ${userId}`)
-
-			const rootFolderResult = await this.folderService.getOrCreateRootFolder(
-				userId
-			)
-			if (!rootFolderResult.success) {
-				throw new Error('Failed to get or create root folder')
-			}
-
-			const rootFolder = rootFolderResult.folder
-			console.log('Root folder:', rootFolder)
-
 			const id = generateUuid()
-			const fileName = req.file ? req.file.originalname : req.body.file_name
-			const file = {
-				id,
-				file_name: fileName || 'empty_name',
-				file_url: fileName,
-				folder_id: rootFolder.id,
-				user_id: userId,
+			const file_name = req.file ? req.file.originalname : req.body.file_name
+			const user_id = req.body.user_id
+			console.log('User ID:', user_id)
+
+			// Получение или создание рутовой папки
+			const folderResponse = await this.folderService.getOrCreateRootFolder(
+				user_id
+			)
+
+			if (!folderResponse.success) {
+				console.error('Error getting or creating root folder:', folderResponse)
+				return false
 			}
+
+			const folderId = folderResponse.folder?.id
+
+			const file = {
+				file_name: file_name || 'empty_name',
+				file_url: file_name,
+				id,
+				user_id,
+				folder_id: folderId,
+			}
+
+			console.log('File to upload:', file)
 
 			const dbUpload = await this.fileDBService.uploadFile(file)
 			if (!dbUpload.success) {
 				return false
 			}
 
-			console.log('Starting file storage upload')
+			// TODO add transaction implementation here to rollback if one of the operations fails
 			const uploadResult = await this.fileStorageService.uploadFile(
 				req,
 				res,
 				id
 			)
+
 			return !isErrorUploadResponse(uploadResult)
 		} catch (error) {
-			console.log('Error during file upload:', error)
+			console.error('Error during file upload:', error)
 			return false
 		}
 	}
