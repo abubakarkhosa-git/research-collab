@@ -5,13 +5,15 @@ import folderServiceClass from '../../services/folder/folderService'
 const folderService = new folderServiceClass()
 
 class FolderController {
-	async getFolderContents(req: Request<{ folderId: string }>, res: Response) {
+	async getFolderContents(req: Request<{ userId: string }>, res: Response) {
 		try {
-			const { folderId } = req.params
-			const result = await folderService.getFolderContents(folderId)
+			const { userId } = req.params;
+			console.log('userId:', userId)
 
-			if (result) {
-				res.status(200).json(result.data)
+			const result = await folderService.getOrCreateRootFolder(userId)
+
+			if (result.success) {
+				res.status(200).json(result.folder)
 			} else {
 				res.status(404).json({ message: 'Error getting folder contents' })
 			}

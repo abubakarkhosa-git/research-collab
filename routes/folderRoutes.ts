@@ -3,6 +3,6 @@ import folderController from '../controllers/folder/folderController'
 
 const router = Router()
 
-router.get('/:folderId', folderController.getFolderContents)
+router.get('/:userId', folderController.getFolderContents)
 
 export default router

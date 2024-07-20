@@ -1,8 +1,8 @@
 import gemini from "../../services/ai/gemini";
-import {createPrompt} from "./createPrompt";
-import {getPdfBasicInfo} from "../getPdfBasicInfo";
 import {metadataDefaultTemplate} from "./aiTemplates";
 import {AIBasicPDFInformation} from "../../types/types";
+import {getPdfBasicInfo} from "../getPdfBasicInfo";
+import {createPrompt} from "./createPrompt";
 
 // TODO Replace with the correct types
 export async function getPDFMetadataAI(dataBuffer: Buffer): Promise<AIBasicPDFInformation> {
