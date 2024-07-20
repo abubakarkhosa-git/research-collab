@@ -1,30 +1,25 @@
-import {Request, Response} from "express";
-import folderStorageService from "@services/folder/folderService";
-import {handleError} from "@utils/erroHandler";
+import { handleError } from '@utils/erroHandler'
+import { Request, Response } from 'express'
+import folderServiceClass from '../../services/folder/folderService'
 
-const folderService = new folderStorageService();
+const folderService = new folderServiceClass()
 
 class FolderController {
-    async getRootFolder(req: Request, res: Response) {
-        try {
-            const rootFolder = await folderService.listRootFoldersAndFiles();
-            res.status(200).json({success: true, data: rootFolder});
-        } catch (error) {
-            const {statusCode, message} = handleError(error);
-            res.status(statusCode).json({message});
-        }
-    }
+	async getFolderContents(req: Request<{ folderId: string }>, res: Response) {
+		try {
+			const { folderId } = req.params
+			const result = await folderService.getFolderContents(folderId)
 
-    async getFolder(req: Request<{}, {}, {}, { folderName: string }>, res: Response) {
-        try {
-            const {folderName} = req.query;
-            const folder = await folderService.listFoldersAndFiles(folderName);
-            res.status(200).json(folder);
-        } catch (error) {
-            const {statusCode, message} = handleError(error);
-            res.status(statusCode).json({message});
-        }
-    }
+			if (result) {
+				res.status(200).json(result.data)
+			} else {
+				res.status(404).json({ message: 'Error getting folder contents' })
+			}
+		} catch (error) {
+			const { statusCode, message } = handleError(error)
+			res.status(statusCode).json({ message })
+		}
+	}
 }
 
-export default new FolderController();
+export default new FolderController()

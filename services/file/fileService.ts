@@ -6,43 +6,61 @@ import {
 	isErrorUploadResponse,
 } from '../../utils/erroHandler'
 import { generateUuid } from '../../utils/uuid'
+import FolderService from '../folder/folderService'
 import FileDBService from './fileDBService'
 import FileStorageService from './fileStorageService'
 
 class FileService {
 	private fileStorageService: FileStorageService
 	private fileDBService: FileDBService
+	private folderService: FolderService // Создаем экземпляр FolderService
 
 	constructor() {
 		this.fileStorageService = new FileStorageService()
 		this.fileDBService = new FileDBService()
+		this.folderService = new FolderService()
 	}
 
 	async uploadFile(req: Request, res: Response) {
 		try {
-			const id = generateUuid()
-			const file_name = req.file ? req.file.originalname : req.body.file_name
-			const user_id = req.body.user_id
-			const file = {
-				file_name: file_name || 'empty_name',
-				file_url: file_name,
-				id,
-				user_id,
+			console.log('Upload file request received')
+			const userId = req.body.user_id
+			console.log(`User ID: ${userId}`)
+
+			const rootFolderResult = await this.folderService.getOrCreateRootFolder(
+				userId
+			)
+			if (!rootFolderResult.success) {
+				throw new Error('Failed to get or create root folder')
 			}
+
+			const rootFolder = rootFolderResult.folder
+			console.log('Root folder:', rootFolder)
+
+			const id = generateUuid()
+			const fileName = req.file ? req.file.originalname : req.body.file_name
+			const file = {
+				id,
+				file_name: fileName || 'empty_name',
+				file_url: fileName,
+				folder_id: rootFolder.id,
+				user_id: userId,
+			}
+
 			const dbUpload = await this.fileDBService.uploadFile(file)
 			if (!dbUpload.success) {
 				return false
 			}
 
-			// TODO add transaction implementation here to rollback if one of the operations fails
+			console.log('Starting file storage upload')
 			const uploadResult = await this.fileStorageService.uploadFile(
 				req,
 				res,
 				id
 			)
-
 			return !isErrorUploadResponse(uploadResult)
 		} catch (error) {
+			console.log('Error during file upload:', error)
 			return false
 		}
 	}

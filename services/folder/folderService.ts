@@ -1,42 +1,55 @@
-import supabase from "../db/supabase";
+import { generateUuid } from '../../utils/uuid'
+import supabase from '../db/supabase'
 
 export default class FolderService {
-    private readonly subfolders: string[];
-    private readonly files: string[];
-    constructor(private bucketName: string = 'ai-pdf-bucket') {
-        // this.name = name;
-        this.subfolders = [];
-        this.files = [];
-    }
+	async getOrCreateRootFolder(userId: string) {
+		try {
+			console.log(`Checking for existing root folder for user: ${userId}`)
 
-    async listRootFoldersAndFiles() {
-        return await this.listFoldersAndFiles('');
-    }
+			const { data: folderData, error: folderError } = await supabase
+				.getClient()
+				.from('folders')
+				.select('*')
+				.eq('user_id', userId)
+				.is('parent_id', null)
+				.single()
 
-    async listFoldersAndFiles(folderPath: string) {
-        try {
-            const { data, error } = await supabase.getClient().storage
-                .from(this.bucketName) // TODO: Switch  with correct way of passing bucket name e.g. arg in fn  or class property
-                .list(folderPath, { limit: 100, offset: 0, sortBy: { column: 'name', order: 'asc' } });
-            if (error) {
-                throw error;
-            }
+			if (folderError && folderError.code !== 'PGRST116') {
+				// "PGRST116" is the code for "No record found"
+				throw folderError
+			}
 
-            const subfolders = [];
-            const files = [];
-            for (const item of data) {
-                if (item.metadata  === null) {
-                    subfolders.push(item.name);
-                } else {
-                    if (item.metadata.size > 0) {
-                        files.push(item.name);
-                    }
-                }
-            }
+			if (folderData) {
+				console.log('Root folder found:', folderData)
+				return { success: true, folder: folderData }
+			} else {
+				console.log('No root folder found. Creating new root folder.')
 
-            return { subfolders, files };
-        } catch (error) {
-            throw error;
-        }
-    }
+				const newFolder = {
+					id: generateUuid(),
+					folder_name: 'root',
+					parent_id: null,
+					user_id: userId,
+					created_at: new Date().toISOString(),
+				}
+
+				const { data: newFolderData, error: newFolderError } = await supabase
+					.getClient()
+					.from('folders')
+					.insert([newFolder])
+					.single()
+
+				if (newFolderError) {
+					console.log('Error creating root folder:', newFolderError)
+					throw newFolderError
+				}
+
+				console.log('Root folder created:', newFolderData)
+				return { success: true, folder: newFolderData }
+			}
+		} catch (error) {
+			console.log('Error getting or creating root folder:', error)
+			throw new Error(`Error getting or creating root folder: ${error.message}`)
+		}
+	}
 }

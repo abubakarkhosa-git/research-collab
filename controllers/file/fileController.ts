@@ -17,15 +17,19 @@ interface FileQuery {
 class FileController {
 	async uploadFile(req: Request, res: Response) {
 		try {
+			console.log('Upload file request received')
 			const result = await fileService.uploadFile(req, res)
 			if (result) {
+				console.log('File uploaded successfully')
 				res
 					.status(200)
 					.json({ success: true, message: 'File uploaded successfully' })
 			} else {
+				console.log('Error uploading file')
 				res.status(404).json({ message: 'Error uploading file' })
 			}
 		} catch (error) {
+			console.log('Exception during file upload:', error)
 			const { statusCode, message } = handleError(error)
 			res.status(statusCode).json({ message })
 		}
