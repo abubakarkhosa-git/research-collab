@@ -40,10 +40,10 @@ class FileController {
 		res: Response
 	) {
 		try {
-			const { fromPath, toPath } = req.query
+			const { fromPath, toPath,folderId } = req.query
 			const { fileId } = req.params
 
-			const result = await fileService.moveFile(fromPath, toPath, fileId)
+			const result = await fileService.moveFile(fromPath, toPath, fileId, folderId)
 			if (result) {
 				res
 					.status(200)

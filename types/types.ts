@@ -97,7 +97,7 @@ export type StorageApiUploadResponse = SuccessStorageUploadResponse | ErrorStora
 export  interface FileMoveParams {
     fromPath: string;
     toPath: string;
-    file_id: string;
+    folderId: string;
 }
 export interface SuccessStorageMoveResponse {
     data: { message: string };
