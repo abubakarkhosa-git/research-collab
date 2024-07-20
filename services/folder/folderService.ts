@@ -1,5 +1,6 @@
 import {generateUuid} from '../../utils/uuid'
 import supabase from '../db/supabase'
+import {FolderInsert} from "../../types/types";
 
 export default class FolderService {
     async getOrCreateRootFolder(userId: string) {
@@ -7,7 +8,7 @@ export default class FolderService {
             const {data: folderData, error: folderError} = await supabase
                 .getClient()
                 .from('folders')
-                .select('*, files(*), folders(*, folders(*))')
+                .select('*, files(*), folders(*)')
                 .eq('user_id', userId)
                 .eq('is_root', true)
                 .single()
@@ -43,6 +44,25 @@ export default class FolderService {
             }
         } catch (error) {
             throw new Error(`Error getting or creating root folder: ${error.message}`)
+        }
+    }
+
+    async createFolder(folder: FolderInsert) {
+        try {
+            const {data: folderData, error: folderError} = await supabase
+                .getClient()
+                .from('folders')
+                .insert([folder])
+                .single()
+
+            if (folderError) {
+                console.log('Error creating folder:', folderError)
+                throw folderError
+            }
+
+            return {success: true, folder: folderData}
+        } catch (error) {
+            throw new Error(`Error creating folder: ${error.message}`)
         }
     }
 }

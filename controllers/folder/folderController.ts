@@ -1,6 +1,7 @@
 import { handleError } from '@utils/erroHandler'
 import { Request, Response } from 'express'
 import folderServiceClass from '../../services/folder/folderService'
+import {generateUuid} from "../../utils/uuid";
 
 const folderService = new folderServiceClass()
 
@@ -22,6 +23,25 @@ class FolderController {
 			res.status(statusCode).json({ message })
 		}
 	}
+	async createFolder(req: Request, res: Response) {
+		try {
+			const id = generateUuid();
+			const folder = {...req.body, id};
+
+			console.log('Folder:', folder)
+			const result = await folderService.createFolder(folder)
+
+			if (result.success) {
+				res.status(200).json(result)
+			} else {
+				res.status(404).json({ message: 'Error creating folder' })
+			}
+		} catch (error) {
+			const { statusCode, message } = handleError(error)
+			res.status(statusCode).json({ message })
+		}
+	}
+
 }
 
 export default new FolderController()
