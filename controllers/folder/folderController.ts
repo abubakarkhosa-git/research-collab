@@ -58,6 +58,18 @@ class FolderController {
 			return res.status(statusCode).json({ message })
 		}
 	}
+
+	async getFolderPath(req: Request<{ folderId: string }>, res: Response) {
+		try {
+			const { folderId } = req.params
+			const path = await folderService.getFolderPath(folderId)
+
+			return res.status(200).json({ path })
+		} catch (error) {
+			const { statusCode, message } = handleError(error)
+			return res.status(statusCode).json({ message })
+		}
+	}
 }
 
 export default new FolderController()

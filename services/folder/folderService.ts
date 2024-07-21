@@ -96,4 +96,33 @@ export default class FolderService {
 			throw new Error(`Error creating folder: ${error.message}`)
 		}
 	}
+
+	async getFolderPath(
+		folderId: string
+	): Promise<{ id: string; folder_name: string }[]> {
+		const path: { id: string; folder_name: string }[] = []
+		let currentFolderId: string | null = folderId
+
+		while (currentFolderId) {
+			const { data: folderData, error: folderError } = await supabase
+				.getClient()
+				.from('folders')
+				.select('id, folder_name, parent_id')
+				.eq('id', currentFolderId)
+				.single()
+
+			if (folderError) {
+				throw folderError
+			}
+
+			if (folderData) {
+				path.unshift({ id: folderData.id, folder_name: folderData.folder_name })
+				currentFolderId = folderData.parent_id
+			} else {
+				throw new Error('Folder not found')
+			}
+		}
+
+		return path
+	}
 }
