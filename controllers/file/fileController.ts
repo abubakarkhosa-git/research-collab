@@ -118,7 +118,7 @@ class FileController {
 	}
 
 	async getFileInfo(
-		req: Request<FileParams, {}, {}, Pick<FileMoveParams, 'file_id'>>,
+		req: Request<FileParams, {}, {}, { 'file_id': string }>,
 		res: Response
 	) {
 		try {

@@ -71,7 +71,7 @@ class FileService {
 
 	async moveFile(fromPath: string, toPath: string, file_id: string, folder_id: string) {
 		try {
-			const dbMove = await this.fileDBService.moveFile(toPath, file_id)
+			const dbMove = await this.fileDBService.moveFile(toPath, file_id,folder_id)
 			return dbMove.success
 		} catch (error) {
 			return false

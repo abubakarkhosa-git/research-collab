@@ -34,12 +34,12 @@ export default class FileDBService {
 	}
 
 	// TODO Add folder_id update
-	async moveFile(toPath: string, file_id: string) {
+	async moveFile(toPath: string, file_id: string, folder_id: string) {
 		try {
 			const { error } = await supabase
 				.getClient()
 				.from('files')
-				.update({ file_url: toPath })
+				.update({ file_url: toPath, folder_id })
 				.eq('id', file_id)
 
 			if (error) {

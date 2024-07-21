@@ -116,13 +116,13 @@ export default class FolderService {
 			}
 
 			if (folderData) {
-				path.unshift({ id: folderData.id, folder_name: folderData.folder_name })
+				path.push({ id: folderData.id, folder_name: folderData.folder_name })
 				currentFolderId = folderData.parent_id
 			} else {
 				throw new Error('Folder not found')
 			}
 		}
 
-		return path
+		return path.reverse();
 	}
 }
