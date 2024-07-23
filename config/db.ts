@@ -3,4 +3,5 @@ const supabaseKey=  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS
 const supabaseUrl='https://getraetoxlkevvtckuwu.supabase.co'
 
 const supabase = createClient(supabaseUrl, supabaseKey);
+
 export { supabase };

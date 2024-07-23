@@ -9,6 +9,58 @@ interface Organization {
   userId: string;
 }
 
+
+export const getUserById = async (supabase: SupabaseClient, userId: string) => {
+  const { data, error } = await supabase
+    .from('users')
+    .select('*')
+    .eq('id', userId)
+    .single();
+
+    if (error && error.code === 'PGRST116') {
+      throw new AppError('User not found', 404);
+    }
+
+  return data;
+};
+
+export const updateUserSubscription = async (supabase: SupabaseClient, userId: string, updateData: any) => {
+  const { data, error } = await supabase
+    .from('users')
+    .update(updateData)
+    .eq('id', userId)
+    .select();
+
+   if (error) {
+    throw new AppError(error.message, 500);
+  }
+
+  return data;
+};
+
+export const setUserSubscriptionTime = async (subscriptionPlan: string) => {
+  const now = new Date();
+  let endDate = new Date(now);
+
+  if (subscriptionPlan === 'free') {
+    endDate.setDate(now.getDate() + 14); 
+  } else if (subscriptionPlan === '6 month') {
+    endDate.setMonth(now.getMonth() + 6); 
+  } else if (subscriptionPlan === '1 year') {
+    endDate.setFullYear(now.getFullYear() + 1); 
+  } else {
+    throw new Error('Invalid subscription plan');
+  }
+  return {
+    subscriptionDate: now.toISOString(),
+    expirySubscriptionDate: endDate.toISOString(),
+  };
+};
+
+
+
+
+
 export const createOrganizationService = async (supabase: SupabaseClient, organization: Organization) => {
   const { data, error } = await supabase
     .from('organizations')
@@ -29,6 +81,9 @@ export const createOrganizationService = async (supabase: SupabaseClient, organi
 
   return data;
 };
+
+
+
 
 export async function getOrganizationService(supabase: SupabaseClient, column: string, value: string) {
   

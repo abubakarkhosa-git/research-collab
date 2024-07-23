@@ -39,16 +39,13 @@ class SubscriptionController {
       if (validationResult.error) {
         throw new AppError(validationResult.error.message, 400);
       }
-
-
-      // const companyData: any = await getCompanyByConditions(this.supabase, { id: req.companyid, email: req.email });
-
+      const user = req.user;
 
       const sessionURL = await checkoutSession(req.body.lookupKey, {
-        customer: "cus_QSg3r3pgJxRnS9",
-        customer_email: "abubakarwaqas.7033@gmail.com"
-        // customer: {companyData?.stripe_customer_id},
-        // customer_email: {companyData?.email},
+        customer: "cus_QWhodsTTTYE3SG",
+        customer_email:   user?.email
+        // customer: {user?.stripeCustomerId},
+        // customer_email: {user?.email},
       });
 
       return res.status(201).send({
@@ -63,6 +60,8 @@ class SubscriptionController {
       return res.status(statusCode).send({ isSuccess: false, message });
     }
   }
+
+  
 
   async createPortalSession(req: Request, res: Response, next: NextFunction) {
     try {
@@ -94,15 +93,9 @@ class SubscriptionController {
 
       const { address_1, address_2, city, postal_code, country, state } = req.body;
 
-      // const companyData = await getCompanyByConditions( req.this.supabase,{ id:companyId });
-
-
-      const companyDataById = await getCompanyByConditions(this.supabase, { id: 2 });
-
-      if (!companyDataById) {
-        throw new AppError(MESSEGES.COULD_NOT_UPDATE_CUSTOMER_DETAILS, 400);
-      }
-      const customerData = await stirpeCustomerUpdate('cus_QSg3r3pgJxRnS9', {
+      const customerData = await stirpeCustomerUpdate('cus_QSg3r3pgJxRnS9'
+        //user.stripeCustomerId
+        , {
         line1: address_1,
         line2: address_2,
         city,
@@ -115,14 +108,7 @@ class SubscriptionController {
         throw new AppError(MESSEGES.COULD_NOT_UPDATE_CUSTOMER_DETAILS, 400);
       }
 
-      await updateCompany(this.supabase, '2', {
-        address_1: address_1,
-        address_2: address_2,
-        city,
-        postal_code: postal_code,
-        country,
-        state,
-      });
+   
       return res.status(201).send({
         isSuccess: true,
         message: MESSEGES.STIPE_CUSTOMER_UPDATE_SUCCESS,
@@ -133,49 +119,48 @@ class SubscriptionController {
     }
   }
 
-  async subscriptions(req: Request, res: Response, next: NextFunction) {
+  async subscriptions(req: any, res: Response, next: NextFunction) {
     try {
       const { previous_attributes, object } = req.body.data || {};
-
-      const company = await getCompanyByConditions(this.supabase, { stripe_customer_id: object.customer });
-
-      if (!company) {
-        throw new AppError(MESSEGES.COMPANY_NOT_FOUND, 404);
-      }
-
+      const user =req.user;
+     
       if (req.body.type === 'customer.subscription.created') {
-        const requiredFields: any = {
-          billingCycleStartDate: new Date(previous_attributes.current_period_start * 1000),
-          billingCycleEndDate: new Date(previous_attributes.current_period_end * 1000),
-          stripeSubscriptionId: object.id,
+
+        let requiredFields: any = {
+          billingCycleStartDate: previous_attributes.current_period_start ,
+          billingCycleEndDate: previous_attributes.current_period_end ,
+          stripesubscriptionid: object.id,
           planId: object.plan.id,
-          companyId: company.id,
           status: true,
         };
 
         const validationResult: any = validateSubscription(requiredFields);
 
+
         if (validationResult.error) {
           throw new AppError(validationResult.msg, 400);
         }
 
+        requiredFields.billingCycleStartDate =new Date(previous_attributes.current_period_start * 1000)
+        requiredFields.billingCycleEndDate =new Date(previous_attributes.current_period_end * 1000)
+        
+
         const subscriptionExists = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
-          companyId: requiredFields.companyId,
-          stripeSubscriptionId: requiredFields.stripeSubscriptionId,
+          stripesubscriptionid: requiredFields.stripesubscriptionid,
         });
+        
 
         if (subscriptionExists) {
           throw new AppError(MESSEGES.SUBSCRIPTION_ALREADY_EXISTS, 400);
         }
 
+
         const subscription = await createSubscription(this.supabase, 'Subscriptions', requiredFields);
+
 
         if (!subscription) {
           throw new AppError(MESSEGES.SUBSCRIPTION_CREATED_FAILED, 400);
         }
-
-        company.status = true;
-        await updateCompanyStatus(this.supabase, 'company', company.id, true);
 
         return res.status(201).send({
           isSuccess: true,
@@ -183,16 +168,17 @@ class SubscriptionController {
           subscription,
         });
       } else if (req.body.type === 'customer.subscription.deleted') {
-        const subscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', { companyId: company.id });
+        const subscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', { userId: user.id });
+
 
         if (!subscription) {
           throw new AppError(MESSEGES.SUBSCRIPTION_NOT_EXIST, 404);
         }
 
+      
         subscription.status = false;
-        await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, false);
-        company.status = false;
-        await updateCompanyStatus(this.supabase, 'company', company.id, false);
+
+        await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription?.id, false);
 
         return res.status(201).send({
           isSuccess: true,
@@ -204,7 +190,7 @@ class SubscriptionController {
       return res.status(statusCode).send({ isSuccess: false, message });
     }
   }
-
+ 
 }
 
 export default SubscriptionController;

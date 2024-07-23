@@ -42,6 +42,7 @@ const isAuthorized = async (req: any, res: any, next: any) => {
     req.companyId = user.companyid;
     req.user = user;
 
+
    
     
     next();

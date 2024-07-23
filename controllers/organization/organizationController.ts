@@ -1,8 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { AppError, handleError } from "../../utils/erroHandler";
-import { createOrganizationSchema, updateOrganizationSchema } from "../../services/organization/organizationValidation";
-import { createOrganizationService, deleteOrganizationService, getAllOrganization, getOrganizationService, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService } from "../../services/organization/organizationService";
+import { createOrganizationSchema, updateOrganizationSchema, validateSubscriptionPlan } from "../../services/organization/organizationValidation";
+import { createOrganizationService, deleteOrganizationService, getAllOrganization, getOrganizationService, getUserById, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, setUserSubscriptionTime, updateOrganizationService, updateUserSubscription } from "../../services/organization/organizationService";
 import { MESSEGES } from "../../constants/index";
 import Joi from "joi";
 
@@ -17,6 +17,48 @@ class OrganizationController {
     const { error } = schema.validate(data);
     if (error) {
       throw new AppError(error.details[0].message, 400);
+    }
+  }
+
+
+  async updateUserSubscriptionPlan(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { userId, subscriptionPlan } = req.body;
+
+     
+      const validationResult = validateSubscriptionPlan(req.body);
+      if (validationResult?.error) {
+        return next(new AppError(validationResult.error.message, 400));
+      }
+            const user = await getUserById(this.supabase, userId);   
+      if (!user) {
+        throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
+      }
+
+      if (subscriptionPlan === 'free' && user.subscription_plan === 'free') {
+        throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
+      }
+      const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
+
+    
+      const updatedUser = await updateUserSubscription(this.supabase, userId, {
+        subscription_plan: subscriptionPlan,
+        is_user_plan_active: true,
+        subscription_start: userSubscriptionTime.subscriptionDate,
+      subscription_end: userSubscriptionTime.expirySubscriptionDate,
+      });
+
+      return res.status(200).send({
+        isSuccess: true,
+        message: MESSEGES.SUBSCRIPTION_PLAN_SUCCESSFULL,
+        data: {
+          userSubscriptionTime,
+          updatedUser,
+        },
+      });
+    } catch (error) {
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
 

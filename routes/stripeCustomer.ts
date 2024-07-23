@@ -4,7 +4,6 @@ import SubscriptionController from "../controllers/subscription/subscriptionCont
 const router = express.Router();
 
 router.post('/getStripeCustomerId', (req:any, res:any) => {
-
     return res.send("Test")
 })
 

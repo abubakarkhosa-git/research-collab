@@ -6,8 +6,9 @@ import fileRoutes from './routes/fileRoutes';
 import teamRoutes from './routes/teamRoutes';
 import stipeRoute from './routes/subscription';
 import organizationRoute from "./routes/organizationRoutes"
+import { subscribeCronJob } from './utils/crone';
 
-// import stripeCustomerRoute from './routes/stripeCustomer';
+import stripeCustomerRoute from './routes/stripeCustomer';
 
 
 const port = 4000;
@@ -37,5 +38,6 @@ app.get('/api/', (req: Request, res: Response) => {
 });
 
 app.listen(port, () => {
+    subscribeCronJob()
     console.log(`Example app listening on port ${port}`)
 })

@@ -10,18 +10,22 @@ export const getCompanyByConditions = async (supabase:any,condition:any) => {
     return data;
 };
 
-export const getSubscriptionByConditions = async (supabase:any,model:string,condition:Object, removeFields = '') => {
-    const { data, error } = await supabase
-        .from(model)
-        .select(removeFields ? `*` : `*`, { count: 'exact' })
-        .match(condition)
-        .single();
+export const getSubscriptionByConditions = async (supabase: any, model: string, condition: Object, removeFields = '') => {
+  console.log(condition, 'condition');
+  const { data, error } = await supabase
+    .from(model)
+    .select(removeFields ? `*` : `*`, { count: 'exact' })
+    .match(condition)
+    .single();
 
-    if (error) {
-        throw new Error(error.message);
+  if (error) {
+    if (error.code === 'PGRST116') {
+      return null;
     }
-
-    return data;
+    console.log(error, 'error');
+    throw new Error(error.message);
+  }
+  return data;
 };
 
 export const createSubscription = async (supabase:any,model:string, data:Object) => {

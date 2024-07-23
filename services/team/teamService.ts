@@ -118,6 +118,7 @@ export const createInviteUser = async (
                 role: role
             },
         ])
+        .select()
         .single();
 
     if (error) {
@@ -259,7 +260,6 @@ export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNu
     if (search) {
         query = query.ilike('email', `%${search}%`);
     }
-
 
 
     const { data: allData, count, error } = await query;

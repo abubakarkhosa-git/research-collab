@@ -9,7 +9,7 @@ interface PortalSessionData {
 interface SubscriptionData {
   billingCycleStartDate: number;
   billingCycleEndDate: number;
-  stripeSubscriptionId: string;
+  stripesubscriptionid: string;
   planId: string;
 }
 
@@ -92,8 +92,8 @@ class SubscriptionValidator {
       this.error = true;
       this.msg = 'billingCycleEndDate is required and should be a number';
     } else if (
-      !this.data.stripeSubscriptionId || 
-      typeof this.data.stripeSubscriptionId !== 'string'
+      !this.data.stripesubscriptionid || 
+      typeof this.data.stripesubscriptionid !== 'string'
     ) {
       this.error = true;
       this.msg = 'stripeSubscriptionId is required and should be a string';

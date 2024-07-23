@@ -1,25 +1,38 @@
-import { MailerSend, EmailParams, Sender, Recipient } from 'mailersend';
-import { MESSEGES } from '../constants/index';
-import { generateEmailVerificationTemplate, generateForgotEmailTemplate, generateTeamEmailTemplate } from './templates/email';
+import axios from 'axios';
 import { AppError, handleError } from '../utils/erroHandler';
+import { MESSEGES } from '../constants/index';
+import {
+    generateEmailVerificationTemplate,
+    generateForgotEmailTemplate,
+    generateDailyTipsTemplate,
+    generateTrialExpirationReminderTemplate,
+    generateTrialExpiredTemplate,
+    generateTeamEmailTemplate
+} from './templates/email';
 
-const mailerSend = new MailerSend({
-    apiKey: 'mlsn.e274149d2abf31d0013a94de0f0e5d1cef2b28396b44cff962d5157a5b31cd8b',
-});
+const apiKey = '537653f3-72aa-4f2e-a960-af84e8c5cded';
+const userKey = 'cabca79b-d1d3-4a6a-a6e2-06431ff101cf';
+const apiUrl = 'https://api.enginemailer.com/RESTAPI/V2/Submission/SendEmail';
 
 const templates: Record<string, (token: string) => string> = {
     accountVerification: generateEmailVerificationTemplate,
     accountForgotPassword: generateForgotEmailTemplate,
     accountTeamEmailVerification: generateTeamEmailTemplate,
+    dailyTip: generateDailyTipsTemplate,
+    trialExpirationReminder: generateTrialExpirationReminderTemplate,
+    trialExpired: generateTrialExpiredTemplate
 };
 
 const subjects: Record<string, string> = {
     accountVerification: MESSEGES.VERIFICATION_EMAIL_SUBJECT,
     accountForgotPassword: MESSEGES.VERIFICATION_FORGOT_SUBJECT,
     accountTeamEmailVerification: MESSEGES.VERIFICATION_TEAM_SUBJECT,
+    dailyTip: MESSEGES.DAILY_TIPS_SUBJECT,
+    trialExpirationReminder: MESSEGES.TRIAL_EXPIRATION_REMAINDER_SUBJECT,
+    trialExpired: MESSEGES.TRIAL_EXPIRED_SUBJECT
 };
 
-type TemplateName = 'accountVerification' | 'accountForgotPassword' | 'accountTeamEmailVerification';
+type TemplateName = 'accountVerification' | 'dailyTip' | 'trialExpirationReminder' | 'trialExpired' | 'accountForgotPassword' | 'accountTeamEmailVerification';
 
 export const sendVerificationEmail = async (
     email: string,
@@ -30,25 +43,68 @@ export const sendVerificationEmail = async (
     try {
         const func = templates[templateName];
         const subject = subjects[templateName];
-        const sentFrom = new Sender('devteam001@researchcollab.ai', 'researchcollabb');
-        const recipients = [new Recipient(email)];
+        const html = func(resetToken);
 
-        const emailParams = new EmailParams()
-            .setFrom(sentFrom)
-            .setTo(recipients)
-            .setReplyTo(sentFrom)
-            .setSubject(subject)
-            .setHtml(func(resetToken));
+        const response = await axios.post(apiUrl, {
+            UserKey: userKey,
+            ToEmail: email,
+            Subject: subject,
+            SenderEmail:  "service@researchcollab.ai",
+            SenderName: 'Abubakar',
+            SubmittedContent: html,
+        }, {
+            headers: {
+                'ApiKey': apiKey,
+                'Content-Type': 'application/json'
+            }
+        });
 
-     const res = await mailerSend.email.send(emailParams);
-        console.log('Email sent successfully:', res);
-        return res;
-       
-    }  catch (err) {
+        console.log('Email sent successfully:', response.data);
+
+        return response.data;
+    } catch (err) {
         console.error('Error sending email:', err);
         if (err.response) {
-           
-            console.error('MailerSend response:', err.response.data);
+            console.error('Enginemailer response:', err.response.data);
+        }
+        const { statusCode, message } = handleError(err);
+        if (statusCode === 403) {
+            console.error('Authorization error. Please check your API key and permissions.');
+        }
+        throw new AppError(message, statusCode);
+    }
+};
+
+export const sendEmail = async (
+    email: string,
+    templateName: TemplateName,
+    timeDiff?: number
+): Promise<any> => {
+    try {
+        const func = templates[templateName];
+        const subject = subjects[templateName];
+        const html = func(timeDiff !== undefined ? timeDiff.toString() : '');
+
+        const response = await axios.post(apiUrl, {
+            UserKey: userKey,
+            ToEmail: email,
+            Subject: subject,
+            SenderEmail: 'service@researchcollab.ai',
+            SenderName: 'Abubakar',
+            SubmittedContent: html,
+        }, {
+            headers: {
+                'ApiKey': apiKey,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        console.log('Email sent successfully:', response.data);
+        return response.data;
+    } catch (err) {
+        console.error('Error sending email:', err);
+        if (err.response) {
+            console.error('Enginemailer response:', err.response.data);
         }
         const { statusCode, message } = handleError(err);
         if (statusCode === 403) {

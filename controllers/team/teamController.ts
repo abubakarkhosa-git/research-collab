@@ -142,12 +142,17 @@ class TeamController {
       const resetToken = nanoid(100);
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
 
-      //  let result= await sendVerificationEmail(email, resetToken, 'accountVerification', next);
 
-      //  return res.send(result)
+    const inivite =  await createInviteUser(this.supabase, team_id, email, resetToken, tokenExpiry, role);
 
-      await createInviteUser(this.supabase, team_id, email, resetToken, tokenExpiry, role);
-
+    if(inivite){
+      await sendVerificationEmail(email, resetToken, 'accountVerification', next);
+    }
+    return res.status(201).json({
+        isSuccess: true,
+        message: MESSEGES.INVITATION_SENT,
+        invite: inivite,
+    })
       return res.status(201).json({
         isSuccess: true,
         message: MESSEGES.INVITATION_SENT,
