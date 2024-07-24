@@ -287,7 +287,7 @@ export async function deactivateTeamMember(supabase: SupabaseClient, membership_
     if (fetchError || !membershipData) {
         throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 404);
     }
-
+ 
     const teamData = await fetchTeamById(supabase, membershipData.team_id);
 
     if (!teamData || userId !== teamData?.data.owner_id) {

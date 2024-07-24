@@ -31,7 +31,7 @@ export const updateUserSubscription = async (supabase: SupabaseClient, userId: s
     .eq('user_id', userId)
     .select();
 
-   if (error) {
+  if (error) {
     throw new AppError(error.message, 500);
   }
   return data;
@@ -83,6 +83,19 @@ export const getCurrentUserSubscription = async (supabase: SupabaseClient, userI
   }
 
   return data;
+};
+
+export const getSubscriptionLimits = (subscriptionPlan) => {
+  switch (subscriptionPlan) {
+    case 'free':
+      return { numberOfUploads: 10, numberOfAILimits: 5 };
+    case '6 month':
+      return { numberOfUploads: 100, numberOfAILimits: 50 };
+    case '1 year':
+      return { numberOfUploads: 200, numberOfAILimits: 100 };
+    default:
+      throw new Error('Invalid subscription plan');
+  }
 };
 
 

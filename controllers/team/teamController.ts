@@ -148,11 +148,7 @@ class TeamController {
     if(inivite){
       await sendVerificationEmail(email, resetToken, 'accountVerification', next);
     }
-    return res.status(201).json({
-        isSuccess: true,
-        message: MESSEGES.INVITATION_SENT,
-        invite: inivite,
-    })
+  
       return res.status(201).json({
         isSuccess: true,
         message: MESSEGES.INVITATION_SENT,

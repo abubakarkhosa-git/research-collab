@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { AppError, handleError } from "../../utils/erroHandler";
 import { createOrganizationSchema, updateOrganizationSchema, validateSubscriptionPlan } from "../../services/organization/organizationValidation";
-import { createOrganizationService, deleteOrganizationService, getAllOrganization, getCurrentUserSubscription, getOrganizationService, getUserById, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, setUserSubscriptionTime, updateOrganizationService, updateUserInUsersTable, updateUserSubscription } from "../../services/organization/organizationService";
+import { createOrganizationService, deleteOrganizationService,getSubscriptionLimits, getAllOrganization, getCurrentUserSubscription, getOrganizationService, getUserById, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, setUserSubscriptionTime, updateOrganizationService, updateUserInUsersTable, updateUserSubscription } from "../../services/organization/organizationService";
 import { MESSEGES } from "../../constants/index";
 import Joi from "joi";
 
@@ -24,25 +24,23 @@ class OrganizationController {
   async updateUserSubscriptionPlan(req: Request, res: Response, next: NextFunction) {
     try {
       this.validate(validateSubscriptionPlan, req.body);
-
+  
       const { userId, subscriptionPlan } = req.body;
   
-  
       const user = await getUserById(this.supabase, userId);
-
+  
       if (!user) {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
-   
   
+      const currentSubscription = await getCurrentUserSubscription(this.supabase, userId);
   
-    const currentSubscription = await getCurrentUserSubscription(this.supabase, userId);
-
-    if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
-      throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
-    }
-
+      if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
+        throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
+      }
+  
       const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
+      const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
   
       const updatedSubscription = await updateUserSubscription(this.supabase, userId, {
         subscription_plan: subscriptionPlan,
@@ -50,9 +48,11 @@ class OrganizationController {
         billingCycleStartDate: userSubscriptionTime.billingCycleStartDate,
         billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
         has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
+        numberOfUploads: numberOfUploads,
+        numberOfAILimits: numberOfAILimits,
       });
   
-     await updateUserInUsersTable(this.supabase, userId, {
+      await updateUserInUsersTable(this.supabase, userId, {
         subscription_plan: subscriptionPlan,
         is_user_plan_active: true,
       });
@@ -63,7 +63,6 @@ class OrganizationController {
         data: {
           userSubscriptionTime,
           updatedSubscription,
-        
         },
       });
     } catch (error) {
@@ -71,6 +70,7 @@ class OrganizationController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+  
   
   
   async createOrganization(req: any, res: Response) {
@@ -137,13 +137,20 @@ class OrganizationController {
     }
   }
   
-  async deleteOrganization(req: Request, res: Response) {
+  async deleteOrganization(req: any, res: Response) {
     try {
       const { organizationId } = req.params;
+      
+      const userId = req.user?.id;
+    
+      
 
       const organization = await getOrganizationService(this.supabase, "id", organizationId);
       if (!organization) {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
+      }
+      if (organization.owner_id !== userId) {
+        throw new AppError(MESSEGES.NOT_ORGANIZATION_OWNER, 403);
       }
 
       await deleteOrganizationService(this.supabase, organizationId);
