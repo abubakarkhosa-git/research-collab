@@ -221,32 +221,30 @@ export async function getTeamMembership(supabase: SupabaseClient, team_id: strin
 
 
 
-export const fetchAllTeams = async (supabase: any, pageNumber: number, limitNumber: number, search: string) => {
-
-
+export const fetchAllTeams = async (supabase: SupabaseClient, organizationId: string, pageNumber: number, limitNumber: number, search: string) => {
     let query = supabase
-        .from('teams')
-        .select('*', { count: 'exact' })
-        .order('created_at', { ascending: false });
-       
+      .from('teams')
+      .select('*', { count: 'exact' })
+      .eq('organization_id', organizationId)
+      .order('created_at', { ascending: false });
+  
     if (search) {
-        query = query.ilike('name', `%${search}%`);
+      query = query.ilike('name', `%${search}%`);
     }
-
+  
     const { data: allData, count, error } = await query;
-
+  
     if (error) {
-        throw new AppError(error.message, 500);
+      throw new AppError(error.message, 500);
     }
-   
-
+  
     const start = (pageNumber - 1) * limitNumber;
     const end = start + limitNumber;
     const paginatedData = allData.slice(start, end);
-
+  
     return { data: paginatedData, count };
-};
-
+  };
+  
 
 export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNumber: number, limitNumber: number, search: string) => {
 

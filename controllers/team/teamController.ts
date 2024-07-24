@@ -266,40 +266,37 @@ class TeamController {
 
   async getAllTeams(req: any, res: Response) {
     try {
-
       this.validate(getAllTeamSchema, { ...req.query });
-
+  
       const { pageNo = '1', limit = '10', search = '' }: any = req.query;
       const pageNumber = parseInt(pageNo, 10);
       const limitNumber = parseInt(limit, 10);
-
+  
       if (pageNumber < 1 || limitNumber < 5) {
-        throw new AppError(
-          MESSEGES.PAGE_LIMIT,  
-          400);
+        throw new AppError(MESSEGES.PAGE_LIMIT, 400);
       }
-
+  
       const user = req.user;
-
+  
       if (!user) {
-        throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-      const { data, count } = await fetchAllTeams(this.supabase, pageNumber, limitNumber, search);
-
-      const organization = await   getOrganizationService(this.supabase , "owner_id" ,user?.id)
-
-      if(!organization) {
+  
+      const organization = await getOrganizationService(this.supabase, "owner_id", user.id);
+  
+      if (!organization) {
         return res.status(200).json({
           isSuccess: true,
           message: MESSEGES.TEAM_MEMBERS,
-          members: [],
-          totalMembers: count,
-          totalPages: Math.ceil(count / limitNumber),
+          teams: [],
+          totalTeams: 0,
+          totalPages: 0,
           currentPage: pageNumber,
         });
       }
-
-
+  
+      const { data, count } = await fetchAllTeams(this.supabase, organization.id, pageNumber, limitNumber, search);
+  
       return res.status(200).json({
         isSuccess: true,
         message: MESSEGES.TEAM_MEMBERS,
@@ -309,11 +306,11 @@ class TeamController {
         currentPage: pageNumber,
       });
     } catch (error) {
-
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+  
 
   async getSingleTeam(req: Request, res: Response) {
     try {
