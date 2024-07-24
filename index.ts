@@ -8,7 +8,7 @@ import stipeRoute from './routes/subscription';
 import organizationRoute from "./routes/organizationRoutes"
 import { subscribeCronJob } from './utils/crone';
 
-import stripeCustomerRoute from './routes/stripeCustomer';
+// import stripeCustomerRoute from './routes/stripeCustomer';
 
 
 const port = 4000;
@@ -24,7 +24,7 @@ app.use(cors(corsOptions));
 app.use(bodyParser.json());
 app.use('/api/folders',folderRoutes);
 app.use('/api/files',fileRoutes);
-app.use('/api/team', teamRoutes);
+app.use('/api/v1/team', teamRoutes);
 app.use('/api/v1/stipe', stipeRoute);
 app.use('/api/v1/organization', organizationRoute);
 
