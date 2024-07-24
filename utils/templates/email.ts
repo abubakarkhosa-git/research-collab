@@ -260,7 +260,7 @@ export const generateTrialExpirationReminderTemplate = (timeDiff: string) => {
                                 <tr>
                                     <td style="padding:24px">
                                         <h3 style="text-align: center;font-size:20px;font-weight:600;line-height:1.25!important; color :#24292f !important">Reminder: Your Trial is Expiring Soon</h3>
-                                        <p style="margin-top:0;margin-bottom:10px">Dear [User], your trial will expire in ${timeDiff} day(s). Please consider upgrading to continue using our services without interruption.</p>
+                                        <p style="margin-top:0;margin-bottom:10px">Dear User, your trial will expire in ${timeDiff} day(s). Please consider upgrading to continue using our services without interruption.</p>
                                         <p style="margin-top:0;margin-bottom:10px">Click the button below to upgrade your plan:</p>
                                         <table border="0" cellspacing="0" cellpadding="0" align="center" style="margin-bottom: 33px; margin-top:20px;">
                                             <tbody>
@@ -318,7 +318,7 @@ export const generateTrialExpiredTemplate = () => {
                                 <tr>
                                     <td style="padding:24px">
                                         <h3 style="text-align: center;font-size:20px;font-weight:600;line-height:1.25!important; color :#24292f !important">Your Trial Has Expired</h3>
-                                        <p style="margin-top:0;margin-bottom:10px">Dear [User], your trial period has expired. To continue enjoying our services, please upgrade to a paid plan.</p>
+                                        <p style="margin-top:0;margin-bottom:10px">Dear User, your trial period has expired. To continue enjoying our services, please upgrade to a paid plan.</p>
                                         <p style="margin-top:0;margin-bottom:10px">Click the button below to choose a plan and continue:</p>
                                         <table border="0" cellspacing="0" cellpadding="0" align="center" style="margin-bottom: 33px; margin-top:20px;">
                                             <tbody>

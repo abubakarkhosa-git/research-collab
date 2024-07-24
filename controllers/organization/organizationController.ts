@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { AppError, handleError } from "../../utils/erroHandler";
 import { createOrganizationSchema, updateOrganizationSchema, validateSubscriptionPlan } from "../../services/organization/organizationValidation";
-import { createOrganizationService, deleteOrganizationService, getAllOrganization, getOrganizationService, getUserById, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, setUserSubscriptionTime, updateOrganizationService, updateUserSubscription } from "../../services/organization/organizationService";
+import { createOrganizationService, deleteOrganizationService, getAllOrganization, getCurrentUserSubscription, getOrganizationService, getUserById, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, setUserSubscriptionTime, updateOrganizationService, updateUserInUsersTable, updateUserSubscription } from "../../services/organization/organizationService";
 import { MESSEGES } from "../../constants/index";
 import Joi from "joi";
 
@@ -23,37 +23,47 @@ class OrganizationController {
 
   async updateUserSubscriptionPlan(req: Request, res: Response, next: NextFunction) {
     try {
-      const { userId, subscriptionPlan } = req.body;
+      this.validate(validateSubscriptionPlan, req.body);
 
-     
-      const validationResult = validateSubscriptionPlan(req.body);
-      if (validationResult?.error) {
-        return next(new AppError(validationResult.error.message, 400));
-      }
-            const user = await getUserById(this.supabase, userId);   
+      const { userId, subscriptionPlan } = req.body;
+  
+  
+      const user = await getUserById(this.supabase, userId);
+
       if (!user) {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
+   
+  
+  
+    const currentSubscription = await getCurrentUserSubscription(this.supabase, userId);
 
-      if (subscriptionPlan === 'free' && user.subscription_plan === 'free') {
-        throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
-      }
+    if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
+      throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
+    }
+
       const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
-
-    
-      const updatedUser = await updateUserSubscription(this.supabase, userId, {
+  
+      const updatedSubscription = await updateUserSubscription(this.supabase, userId, {
         subscription_plan: subscriptionPlan,
         is_user_plan_active: true,
-        subscription_start: userSubscriptionTime.subscriptionDate,
-      subscription_end: userSubscriptionTime.expirySubscriptionDate,
+        billingCycleStartDate: userSubscriptionTime.billingCycleStartDate,
+        billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
+        has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
       });
-
+  
+     await updateUserInUsersTable(this.supabase, userId, {
+        subscription_plan: subscriptionPlan,
+        is_user_plan_active: true,
+      });
+  
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SUBSCRIPTION_PLAN_SUCCESSFULL,
         data: {
           userSubscriptionTime,
-          updatedUser,
+          updatedSubscription,
+        
         },
       });
     } catch (error) {
@@ -61,7 +71,8 @@ class OrganizationController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-
+  
+  
   async createOrganization(req: any, res: Response) {
     try {
       this.validate(createOrganizationSchema, req.body);

@@ -50,7 +50,7 @@ export const sendVerificationEmail = async (
             ToEmail: email,
             Subject: subject,
             SenderEmail:  "service@researchcollab.ai",
-            SenderName: 'Abubakar',
+            SenderName: 'ResearchCollab',
             SubmittedContent: html,
         }, {
             headers: {
@@ -90,7 +90,7 @@ export const sendEmail = async (
             ToEmail: email,
             Subject: subject,
             SenderEmail: 'service@researchcollab.ai',
-            SenderName: 'Abubakar',
+            SenderName: 'ResearchCollab',
             SubmittedContent: html,
         }, {
             headers: {

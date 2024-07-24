@@ -40,12 +40,13 @@ class SubscriptionController {
         throw new AppError(validationResult.error.message, 400);
       }
       const user = req.user;
+    
+      
 
       const sessionURL = await checkoutSession(req.body.lookupKey, {
-        customer: "cus_QWhodsTTTYE3SG",
-        customer_email:   user?.email
-        // customer: {user?.stripeCustomerId},
-        // customer_email: {user?.email},
+        customer: user?.stripe_customer_id,
+        customer_email: user?.email,
+
       });
 
       return res.status(201).send({
@@ -61,7 +62,7 @@ class SubscriptionController {
     }
   }
 
-  
+
 
   async createPortalSession(req: Request, res: Response, next: NextFunction) {
     try {
@@ -90,25 +91,25 @@ class SubscriptionController {
       if (validationResult.error) {
         throw new AppError(validationResult.msg, 400);
       }
-
       const { address_1, address_2, city, postal_code, country, state } = req.body;
-
-      const customerData = await stirpeCustomerUpdate('cus_QSg3r3pgJxRnS9'
-        //user.stripeCustomerId
+      const user = req.user;
+      
+      const customerData = await stirpeCustomerUpdate(
+        user.stripe_customer_id
         , {
-        line1: address_1,
-        line2: address_2,
-        city,
-        postal_code: postal_code,
-        country,
-        state,
-      });
+          line1: address_1,
+          line2: address_2,
+          city,
+          postal_code: postal_code,
+          country,
+          state,
+        });
 
       if (!customerData) {
         throw new AppError(MESSEGES.COULD_NOT_UPDATE_CUSTOMER_DETAILS, 400);
       }
 
-   
+
       return res.status(201).send({
         isSuccess: true,
         message: MESSEGES.STIPE_CUSTOMER_UPDATE_SUCCESS,
@@ -122,13 +123,13 @@ class SubscriptionController {
   async subscriptions(req: any, res: Response, next: NextFunction) {
     try {
       const { previous_attributes, object } = req.body.data || {};
-      const user =req.user;
-     
+      const user = req.user;
+
       if (req.body.type === 'customer.subscription.created') {
 
         let requiredFields: any = {
-          billingCycleStartDate: previous_attributes.current_period_start ,
-          billingCycleEndDate: previous_attributes.current_period_end ,
+          billingCycleStartDate: previous_attributes.current_period_start,
+          billingCycleEndDate: previous_attributes.current_period_end,
           stripesubscriptionid: object.id,
           planId: object.plan.id,
           status: true,
@@ -141,14 +142,14 @@ class SubscriptionController {
           throw new AppError(validationResult.msg, 400);
         }
 
-        requiredFields.billingCycleStartDate =new Date(previous_attributes.current_period_start * 1000)
-        requiredFields.billingCycleEndDate =new Date(previous_attributes.current_period_end * 1000)
-        
+        requiredFields.billingCycleStartDate = new Date(previous_attributes.current_period_start * 1000)
+        requiredFields.billingCycleEndDate = new Date(previous_attributes.current_period_end * 1000)
+
 
         const subscriptionExists = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
           stripesubscriptionid: requiredFields.stripesubscriptionid,
         });
-        
+
 
         if (subscriptionExists) {
           throw new AppError(MESSEGES.SUBSCRIPTION_ALREADY_EXISTS, 400);
@@ -175,7 +176,7 @@ class SubscriptionController {
           throw new AppError(MESSEGES.SUBSCRIPTION_NOT_EXIST, 404);
         }
 
-      
+
         subscription.status = false;
 
         await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription?.id, false);
@@ -190,7 +191,7 @@ class SubscriptionController {
       return res.status(statusCode).send({ isSuccess: false, message });
     }
   }
- 
+
 }
 
 export default SubscriptionController;

@@ -117,8 +117,8 @@ const Messages = {
   ORGANIZATION_NOT_FOUND: "The organization you are trying to access does not exist.",
   ORGANIZATION_DELETED: "The organization has been deleted successfully.",
   ORGANIZATION_UPDATED: "The organization has been updated successfully.",
-  DAILY_TIPS_SUBJECT: "Daily Tips",
-  TRIAL_EXPIRATION_REMAINDER_SUBJECT: "Trial Expiration Reminder",
+  DAILY_TIPS_SUBJECT: "Daily Tips for you",
+  TRIAL_EXPIRATION_REMAINDER_SUBJECT: "Trial Expiration Reminder ",
   TRIAL_EXPIRED_SUBJECT: "Trial Expired",
   
 

@@ -7,7 +7,7 @@ interface User {
     id: string;
     email: string;
     subscription_plan: string;
-    subscription_end: string;
+    billingCycleEndDate: string;
 }
 
 async function sendDailyTips(): Promise<void> {
@@ -18,26 +18,29 @@ async function sendDailyTips(): Promise<void> {
             .eq('subscription_plan', 'free');
 
         if (error) {
-            console.error('Error fetching users:', error);
+            console.error('Error fetching users:', error.message);
             return;
         }
 
-        if (!users) {
+        if (!users || users.length === 0) {
             console.warn('No users found with free subscription plan.');
             return;
         }
+        console.log(users);
+        
 
         await Promise.all(users.map(async (user) => {
             try {
                 await sendEmail(user.email, 'dailyTip');
             } catch (err: unknown) {
-                console.error(`Error sending daily tips to ${user.email}:`, err);
+                console.error(`Error sending daily tips to ${user.email}:`, (err as Error).message);
             }
         }));
     } catch (err: unknown) {
-        console.error('Error in sendDailyTips function:', err);
+        console.error('Error in sendDailyTips function:', (err as Error).message);
     }
 }
+
 
 async function checkTrials(): Promise<void> {
     try {
@@ -55,7 +58,7 @@ async function checkTrials(): Promise<void> {
 
         const userPromises = users.map(async user => {
             try {
-                const trialEndDate: Date = new Date(user.subscription_end);
+                const trialEndDate: Date = new Date(user.billingCycleEndDate);
                 const timeDiff: number = Math.ceil((trialEndDate.getTime() - currentDate.getTime()) / (1000 * 3600 * 24));
 
                 if (timeDiff === 7 || timeDiff === 3 || timeDiff === 1) {

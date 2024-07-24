@@ -26,15 +26,14 @@ export const getUserById = async (supabase: SupabaseClient, userId: string) => {
 
 export const updateUserSubscription = async (supabase: SupabaseClient, userId: string, updateData: any) => {
   const { data, error } = await supabase
-    .from('users')
+    .from('Subscriptions')
     .update(updateData)
-    .eq('id', userId)
+    .eq('user_id', userId)
     .select();
 
    if (error) {
     throw new AppError(error.message, 500);
   }
-
   return data;
 };
 
@@ -52,13 +51,39 @@ export const setUserSubscriptionTime = async (subscriptionPlan: string) => {
     throw new Error('Invalid subscription plan');
   }
   return {
-    subscriptionDate: now.toISOString(),
-    expirySubscriptionDate: endDate.toISOString(),
+    billingCycleStartDate: now.toISOString(),
+    billingCycleEndDate: endDate.toISOString(),
   };
 };
+export const updateUserInUsersTable = async (supabase: SupabaseClient, userId: string, updateData: any) => {
+  const { data, error } = await supabase
+    .from('users')  
+    .update(updateData)
+    .eq('id', userId)
+    .select();
 
+  if (error) {
+    throw new AppError(error.message, 500);
+  }
 
+  return data;
+};
 
+export const getCurrentUserSubscription = async (supabase: SupabaseClient, userId: string) => {
+  const { data, error } = await supabase
+    .from('Subscriptions')
+    .select('*')
+    .eq('user_id', userId)
+    .single();  
+    if (error && error.code === 'PGRST116') {
+      throw new AppError('This user Dont Subscribe any plan', 404);
+    }
+  if (error) {
+    throw new AppError(error.message, 500);
+  }
+
+  return data;
+};
 
 
 export const createOrganizationService = async (supabase: SupabaseClient, organization: Organization) => {
