@@ -13,18 +13,16 @@ export const socketUse = (io: SocketIOServer) => {
     console.log("A user connected");
 
     client.on("send_message", (data) => {
-      console.log("send_message", data);
       io.emit("receive_message", data);
     });
     
     client.on("send_update_notes", (data) => {
-      const {room,notes}=JSON.parse(data)
-      updateNotes(io,client,{room,notes})
+      const {room,notes,shareLink}=JSON.parse(data)
+      updateNotes(io,client,{room,notes,shareLink})
     });
 
 
     client.on("joinRoom", room => {
-      console.log("joinRoom",room)
       joinRoom(io,client,{room})
     })
     

@@ -1,7 +1,7 @@
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import supabase from "../services/db/supabase";
 
-export const updateNotes = async (io: SocketIOServer, client: Socket, { room,notes }: { room: string,notes:any }) => {
+export const updateNotes = async (io: SocketIOServer, client: Socket, { room,notes ,shareLink}: { room: string,notes:any,shareLink:boolean }) => {
    try {
       const { data, error } = await supabase.getClient()
       .from('filedocs')
@@ -9,7 +9,11 @@ export const updateNotes = async (io: SocketIOServer, client: Socket, { room,not
       .eq('id', room).select();
 
       if (data) {
-         io.to(room).emit('receive_message', data[0].note);
+         if(shareLink){
+            io.to(room).emit('receive_message', data[0].note);
+         }else{
+            client.emit("receive_message", data[0].note);
+         }
       } else {
          console.log("error", error)
       }
