@@ -7,6 +7,7 @@ import teamRoutes from './routes/teamRoutes';
 import stipeRoute from './routes/subscription';
 import organizationRoute from "./routes/organizationRoutes"
 import { subscribeCronJob } from './utils/crone';
+import userRoutes from "./routes/userRoutes"
 
 // import stripeCustomerRoute from './routes/stripeCustomer';
 
@@ -22,6 +23,7 @@ const app = express();
 
 app.use(cors(corsOptions));
 app.use(bodyParser.json());
+app.use("/api/v1/users", userRoutes);
 app.use('/api/folders',folderRoutes);
 app.use('/api/files',fileRoutes);
 app.use('/api/v1/team', teamRoutes);

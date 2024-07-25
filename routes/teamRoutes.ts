@@ -50,54 +50,54 @@ router.delete("/delete_team_member/:id", isAuthorized, isAuthorizedTeamOwner, (r
 
 
 
-// import jwt from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 
-// import { AppError, handleError } from "../utils/erroHandler.js";
+import { AppError, handleError } from "../utils/erroHandler.js";
 
-// const secretKey = `aivoice$agent&*`;
-// ;
+const secretKey = `aivoice$agent&*`;
+;
 
-// const generateAccessToken = (user) => {
-//   return jwt.sign({ email: user.email, id: user.id }, secretKey, { expiresIn: '1y' });
-// };
+const generateAccessToken = (user) => {
+  return jwt.sign({ email: user.email, id: user.id }, secretKey, { expiresIn: '1y' });
+};
 
-// router.post("/generate-token", async (req, res) => {
-//   try {
-//     const { email } = req.body;
+router.post("/generate-token", async (req, res) => {
+  try {
+    const { email } = req.body;
 
-//     if (!email) {
-//       throw new AppError("Email is required", 400);
-//     }
+    if (!email) {
+      throw new AppError("Email is required", 400);
+    }
 
-//     const user = await getUserByEmail(email);
+    const user = await getUserByEmail(email);
 
-//     if (!user) {
-//       throw new AppError("User not found", 404);
-//     }
+    if (!user) {
+      throw new AppError("User not found", 404);
+    }
 
-//     const token = generateAccessToken(user);
+    const token = generateAccessToken(user);
 
-//     res.status(200).json({ accessToken: token });
-//   } catch (error) {
-//     const { statusCode, message } = handleError(error);
-//     res.status(statusCode).json({ message });
-//   }
-// });
+    res.status(200).json({ accessToken: token });
+  } catch (error) {
+    const { statusCode, message } = handleError(error);
+    res.status(statusCode).json({ message });
+  }
+});
 
-// const getUserByEmail = async (email) => {
-//   const { data, error } = await supabase
-//     .from("users")
-//     .select("*")
-//     .eq("email", email)
-//     .single();
+const getUserByEmail = async (email) => {
+  const { data, error } = await supabase
+    .from("users")
+    .select("*")
+    .eq("email", email)
+    .single();
 
-//   if (error) {
-//     console.error("Error fetching user:", error);
-//     throw new Error("Error fetching user");
-//   }
+  if (error) {
+    console.error("Error fetching user:", error);
+    throw new Error("Error fetching user");
+  }
 
-//   return data;
-// };
+  return data;
+};
 
 
 export default router;

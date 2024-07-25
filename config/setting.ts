@@ -37,9 +37,12 @@ export default {
         port: process.env.EMAIL_PORT,
         address: process.env.EMAIL_ADDRESS,
         password: process.env.EMAIL_PASSWORD,
+
     },
     sms: {
         accountSid: process.env.TWILIO_ACCOUNT_SID,
         authToken: process.env.TWILIO_AUTH_TOKEN,
     },
+    emailVerifyExpiry: 10 * 60 * 1000,    
+
 }

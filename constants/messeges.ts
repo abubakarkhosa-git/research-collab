@@ -121,10 +121,24 @@ const Messages = {
   TRIAL_EXPIRATION_REMAINDER_SUBJECT: "Trial Expiration Reminder ",
   TRIAL_EXPIRED_SUBJECT: "Trial Expired",
   NOT_ORGANIZATION_OWNER: "You do not have permission to delete this organization",
+  SUBSCRIPTION_DELETED_SUCCESS:"Subscription deleted successfully",
+  COMPARE_PASSWORD:"Password does not match",
+  USER_ALREADY_EXISTS: "User already exists",
+  VERIFICATION_EMAIL_SENT: "Verification email sent",
+  INVALID_TOKEN: "Invalid token",
+  INVALID_OR_EXPIRED_TOKEN: "Invalid or expired token",
+
+  EMAIL_VERIFIED: "Email verified successfully. Please proceed to choose a plan.",
+  INVALID_EMAIL_OR_PASSWORD: "Invalid email or password",
   
-
-
-
+  USER_PLAN_NOT_ACTIVE: "User plan is not active. Please activate your plan.",
+  SIGNIN_SUCCESSFUL: "Signin successful",
+  USER_NOT_FOUND: "User not found",
+  PASSWORD_RESET_EMAIL_SENT: "Password reset email sent",
+  PASSWORD_CHANGED_SUCCESSFULLY: "Password changed successfully",
+ 
+  INVALID_INPUT: "Invalid input",
+  UNEXPECTED_ERROR: "An unexpected error occurred"
   
 
 

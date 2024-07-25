@@ -31,7 +31,7 @@ export const getSubscriptionByConditions = async (supabase: any, model: string, 
 export const createSubscription = async (supabase:any,model:string, data:Object) => {
     const { data: subscriptionData, error } = await supabase
         .from(model)
-        .insert(data);
+        .insert(data).single();
 
     if (error) {
         throw new Error(error.message);
