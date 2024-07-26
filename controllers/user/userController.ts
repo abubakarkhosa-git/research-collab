@@ -43,7 +43,7 @@ class UserController {
     try {
       this.validate(signUpSchema, req.body);
 
-      const { firstName, lastName, email, password } = req.body;
+      const {  email, password,confirmPassword } = req.body;
       const existingUser = await findUser(email);
 
       
@@ -65,8 +65,6 @@ class UserController {
       const token_expiry = new Date(Date.now() + config.emailVerifyExpiry);
 
       await createUser({
-        firstName,
-        lastName,
         email,
         password: hashedPassword,
         resetToken,
@@ -275,7 +273,7 @@ class UserController {
   //     }
 
   //     return res.send(userObj)
-
+      
   //     if (!userObj || !userObj.uid) {
   //       throw new AppError('Invalid Oauth.', 400);
   //     }

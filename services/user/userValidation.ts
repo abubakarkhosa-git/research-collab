@@ -1,12 +1,14 @@
 import Joi from "joi";
 
 export const signUpSchema = Joi.object({
-  firstName: Joi.string().min(3).max(30).required().label('First Name'),
-  lastName: Joi.string().min(3).max(30).required().label('Last Name'),
   email: Joi.string().email().required().label('Email'),
   password: Joi.string().min(8).max(30).required().label('Password'),
+  confirmPassword: Joi.any()
+    .valid(Joi.ref('password'))
+    .required()
+    .label('Confirm Password')
+    .messages({ 'any.only': 'Password and Confirm Password do not match' }),
 });
-
 export const signInSchema = Joi.object({
   email: Joi.string().email().required().label('Email'),
   password: Joi.string().min(8).max(30).required().label('Password'),
