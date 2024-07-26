@@ -59,10 +59,10 @@ class UserController {
 
   
       const stripeResponse = await createStripeCustomer(email);
-      const token = await generateToken( {email});
 
-      // pending issue
-      // const refreshToken = await generateRefreshToken(email);
+ 
+      const token = await generateToken( {email});
+      const refreshToken = await generateRefreshToken({email});
 
 
       const resetToken = nanoid(100);
@@ -78,7 +78,7 @@ class UserController {
 
       await sendVerificationEmail(email, resetToken, "accountVerification", next);
 
-      return res.status(201).send({ isSuccess: true, message: MESSEGES.VERIFICATION_EMAIL_SENT, data: { token, refreshToken:token } });
+      return res.status(201).send({ isSuccess: true, message: MESSEGES.VERIFICATION_EMAIL_SENT, data: { token, refreshToken } });
     } catch (error) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
@@ -284,13 +284,14 @@ public socialLogin = async (req: Request, res: Response, next: NextFunction): Pr
       throw new AppError('Invalid Oauth.', 400);
     }
     
+   
     const { data: existingUser, error: userError } = userObj.email
       ? await supabase.from('users').select('*').eq('email', userObj.email).single()
       : await supabase.from('users').select('*').eq('uid', userObj.sub).eq('provider', provider).single();
     
 
     if (existingUser) {
-      const jwtToken = generateToken(existingUser);
+      const jwtToken =await generateToken(existingUser);
 
       
       return res.status(200).json({
@@ -300,17 +301,21 @@ public socialLogin = async (req: Request, res: Response, next: NextFunction): Pr
         message: 'Successfully signed in.',
       });
     } else {
+      const stripeResponse = await createStripeCustomer(userObj.email);
+
+
       const { data: newUser, error: newUserError } = await supabase
         .from('users')
         .insert({
           email: userObj.email,
           provider,
           uid: userObj.sub,
-          is_email_verified:true
+          is_email_verified:true,
+          stripe_customer_id: stripeResponse,
         })
         .single();
       
-      console.log('New User:', newUser);
+  
       console.error('New User Error:', newUserError);
       
       if (newUserError) {
@@ -318,7 +323,7 @@ public socialLogin = async (req: Request, res: Response, next: NextFunction): Pr
         throw new AppError('Something went wrong.', 500);
       }
       
-      const jwtToken = generateToken(newUser);
+      const jwtToken = await generateToken(newUser);
       console.log('New User Token:', jwtToken);
       return res.status(200).json({
         isSuccess: true,
