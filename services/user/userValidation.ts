@@ -27,12 +27,19 @@ export const resetPasswordSchema = Joi.object({
   newPassword: Joi.string().min(6).required().label('New Password'),
 });
 
+export const validateSubscriptionPlan = Joi.object({
+  userId: Joi.string().required(),
+  subscriptionPlan: Joi.string().valid("free", "6 month", "1 year"),
+})
+
+
+
+
+
 export const changePasswordSchema = Joi.object({
+  password: Joi.string().min(8).max(30).required(),
   newPassword: Joi.string().min(8).max(30).required(),
-password: Joi.string().min(8).max(30).required(),
 });
-
-
 
 export const ResendEmailSchema = Joi.object({
   email: Joi.string().email().required().label('Email'),

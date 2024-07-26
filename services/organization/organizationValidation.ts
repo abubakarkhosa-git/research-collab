@@ -1,13 +1,7 @@
 import Joi from "joi";
 
 
-export const validateSubscriptionPlan = Joi.object({
-      userId: Joi.string().required(),
-      subscriptionPlan: Joi.string().valid("free", "6 month", "1 year"),
-    })
-  
-   
- 
+
 
 export const createOrganizationSchema = Joi.object({
     name: Joi.string().min(3).max(100).required(),

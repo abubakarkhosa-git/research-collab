@@ -9,15 +9,21 @@ import {
   findUser,
   findUserByEmail,
   findUserByResetToken,
+  getCurrentUserSubscription,
+  getSubscriptionLimits,
   getUserById,
+  setUserSubscriptionTime,
   updateEmailVerificationStatus,
   updatePassword,
   updateResetToken,
+  updateUserInUsersTable,
   updateUserPassword,
-  verifyGoogleIdToken,
-//  verifyGoogleIdToken,
+  updateUserSubscription,
+  
+  //  verifyGoogleIdToken,
   // verifyGoogleIdToken,
 } from "../../services/user/userServices";
+
 import {
   resetPasswordSchema,
   forgotPasswordSchema,
@@ -25,15 +31,17 @@ import {
   signInSchema,
   ResendEmailSchema,
   changePasswordSchema,
+  validateSubscriptionPlan,
 } from "../../services/user/userValidation";
-import {  sendVerificationEmail } from "../../utils/email";
+import { sendVerificationEmail } from "../../utils/email";
 import { AppError, handleError } from "../../utils/erroHandler";
 import { createStripeCustomer } from "../../utils/stripe";
 import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
-import { log } from "console";
+
 import { supabase } from "../../config/db";
 import { getUserInfo } from "../../services/user/userSocialLogin";
+ 
 
 class UserController {
   private async validate(schema: any, data: any) {
@@ -42,27 +50,22 @@ class UserController {
       throw new AppError(error.details[0].message, 400);
     }
   }
+ 
 
   public signUp = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     try {
       this.validate(signUpSchema, req.body);
 
-      const {  email, password,confirmPassword } = req.body;
+      const { email, password, confirmPassword } = req.body;
       const existingUser = await findUser(email);
 
-      
-      
       if (existingUser) {
         throw new AppError(MESSEGES.USER_ALREADY_EXISTS, 400);
       }
       const hashedPassword = await encryptPassword(password);
 
-  
-      const stripeResponse = await createStripeCustomer(email);
 
- 
-      const token = await generateToken( {email});
-      const refreshToken = await generateRefreshToken({email});
+      const stripeResponse = await createStripeCustomer(email);
 
 
       const resetToken = nanoid(100);
@@ -78,7 +81,7 @@ class UserController {
 
       await sendVerificationEmail(email, resetToken, "accountVerification", next);
 
-      return res.status(201).send({ isSuccess: true, message: MESSEGES.VERIFICATION_EMAIL_SENT, data: { token, refreshToken } });
+      return res.status(201).send({ isSuccess: true, message: MESSEGES.VERIFICATION_EMAIL_SENT });
     } catch (error) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
@@ -102,13 +105,16 @@ class UserController {
       if (user?.token_expiry < new Date()) {
         throw new AppError(MESSEGES.INVITATION_EXPIRED, 400);
       }
+   
+      const accessToken = await generateToken(user);
+      const refreshToken = await generateRefreshToken(user);
 
       await updateEmailVerificationStatus(user.email);
-
-      return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_VERIFIED });
+     
+      return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_VERIFIED ,data:{refreshToken,accessToken}});
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+      return res.status(statusCode).json({ isSuccess: false, message} );
     }
   };
 
@@ -131,13 +137,14 @@ class UserController {
       if (!user.is_email_verified) {
         throw new AppError(MESSEGES.EMAIL_NOT_VERIFIED, 403);
       }
+   
 
       const [token, refreshToken] = await Promise.all([
         generateToken(user),
         generateRefreshToken(user)
       ]);
-    
-      
+
+
 
       delete user.password
       delete user.resetToken
@@ -153,7 +160,7 @@ class UserController {
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SIGNIN_SUCCESSFUL,
-        data: { token, refreshToken ,user},
+        data: { token, refreshToken, user },
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
@@ -163,9 +170,10 @@ class UserController {
 
   public forgotPassword = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     try {
+      
+      this.validate(forgotPasswordSchema,req.body);
       const { email } = req.body;
 
-      this.validate(forgotPasswordSchema, { email });
 
       const user = await ExistUser('users', email);
       if (!user) {
@@ -189,9 +197,12 @@ class UserController {
   public resetPassword = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     try {
       const { token } = req.params;
-      const { newPassword } = req.body;
 
       this.validate(resetPasswordSchema, req.body);
+
+      const { newPassword } = req.body;
+
+  
 
       const user = await findUserByResetToken(token);
       if (!user) {
@@ -213,21 +224,21 @@ class UserController {
       this.validate(ResendEmailSchema, req.body);
 
       const { email } = req.body;
-  
+
       const existingUser = await findUser(email);
-    
+
       if (!existingUser) {
         throw new AppError(MESSEGES.USER_ALREADY_EXISTS, 400);
-       
+
       }
 
       const resetToken = nanoid(100);
-      const token_expiry = new Date(Date.now() + 10 * 60 * 1000); 
+      const token_expiry = new Date(Date.now() + 10 * 60 * 1000);
 
       await updateResetToken(email, resetToken, token_expiry)
 
-      await sendVerificationEmail(email, resetToken, "accountVerification",next);   
-  
+      await sendVerificationEmail(email, resetToken, "accountVerification", next);
+
       return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_SENT, data: { email } });
     } catch (error) {
       const { statusCode, message } = handleError(error);
@@ -235,16 +246,16 @@ class UserController {
     }
   };
 
-  public async changePassword(req: any, res: Response, next: NextFunction) {
+  public changePassword = async (req: any, res: Response, next: NextFunction) => {
     try {
-     
-      // this.validate(changePasswordSchema, req.body);
-      
+      this.validate(changePasswordSchema, req.body);
 
       const { newPassword, password } = req.body;
-      const userId=req.userId;
+
+
+      const userId = req.userId;
       const user = await getUserById(userId);
-     
+
       if (!user) {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
@@ -265,79 +276,129 @@ class UserController {
 
 
 
-public socialLogin = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
-  const { provider, token } = req.body;
-  
-  try {
-  
-    
-    if (provider !== 'google') {
-      console.error('Invalid Social Provider');
-      throw new AppError('Invalid Social Provider', 400);
-    }
-    
-    const userObj: any = await getUserInfo(token);
-    
-    
-    if (!userObj || !userObj.sub) {
-   
-      throw new AppError('Invalid Oauth.', 400);
-    }
-    
-   
-    const { data: existingUser, error: userError } = userObj.email
-      ? await supabase.from('users').select('*').eq('email', userObj.email).single()
-      : await supabase.from('users').select('*').eq('uid', userObj.sub).eq('provider', provider).single();
-    
+  public socialLogin = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
+    const { provider, token } = req.body;
 
-    if (existingUser) {
-      const jwtToken =await generateToken(existingUser);
-
-      
-      return res.status(200).json({
-        isSuccess: true,
-        user: existingUser,
-        jwtToken,
-        message: 'Successfully signed in.',
-      });
-    } else {
-      const stripeResponse = await createStripeCustomer(userObj.email);
+    try {
 
 
-      const { data: newUser, error: newUserError } = await supabase
-        .from('users')
-        .insert({
-          email: userObj.email,
-          provider,
-          uid: userObj.sub,
-          is_email_verified:true,
-          stripe_customer_id: stripeResponse,
-        })
-        .single();
-      
-  
-      console.error('New User Error:', newUserError);
-      
-      if (newUserError) {
-        console.error('Something went wrong while creating new user:', newUserError);
-        throw new AppError('Something went wrong.', 500);
+      if (provider !== 'google') {
+        console.error('Invalid Social Provider');
+        throw new AppError('Invalid Social Provider', 400);
       }
-      
-      const jwtToken = await generateToken(newUser);
-      console.log('New User Token:', jwtToken);
-      return res.status(200).json({
-        isSuccess: true,
-        user: newUser,
-        jwtToken,
-        message: 'Successfully signed up.',
-      });
+
+      const userObj: any = await getUserInfo(token);
+
+
+      if (!userObj || !userObj.sub) {
+
+        throw new AppError('Invalid Oauth.', 400);
+      }
+
+
+      const { data: existingUser, error: userError } = userObj.email
+        ? await supabase.from('users').select('*').eq('email', userObj.email).single()
+        : await supabase.from('users').select('*').eq('uid', userObj.sub).eq('provider', provider).single();
+
+
+      if (existingUser) {
+        const jwtToken = await generateToken(existingUser);
+
+
+        return res.status(200).json({
+          isSuccess: true,
+          user: existingUser,
+          jwtToken,
+          message: 'Successfully signed in.',
+        });
+      } else {
+        const stripeResponse = await createStripeCustomer(userObj.email);
+
+
+        const { data: newUser, error: newUserError } = await supabase
+          .from('users')
+          .insert({
+            email: userObj.email,
+            provider,
+            uid: userObj.sub,
+            is_email_verified: true,
+            stripe_customer_id: stripeResponse,
+          })
+          .single();
+
+
+        console.error('New User Error:', newUserError);
+
+        if (newUserError) {
+          console.error('Something went wrong while creating new user:', newUserError);
+          throw new AppError('Something went wrong.', 500);
+        }
+
+        const jwtToken = await generateToken(newUser);
+        console.log('New User Token:', jwtToken);
+        return res.status(200).json({
+          isSuccess: true,
+          user: newUser,
+          jwtToken,
+          message: 'Successfully signed up.',
+        });
+      }
+    } catch (error) {
+      const { statusCode, message } = handleError(error);
+      console.error('Error:', error);
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
-  } catch (error) {
-    const { statusCode, message } = handleError(error);
-    console.error('Error:', error);
-    return res.status(statusCode).json({ isSuccess: false, message });
   }
-}
+  async updateUserSubscriptionPlan(req: Request, res: Response, next: NextFunction) {
+    
+    try {
+      this.validate(validateSubscriptionPlan, req.body);
+  
+      const { userId, subscriptionPlan } = req.body;
+  
+      const user = await getUserById( userId);
+  
+      if (!user) {
+        throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
+      }
+  
+      const currentSubscription = await getCurrentUserSubscription( userId);
+  
+      if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
+        throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
+      }
+  
+      const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
+      const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
+  
+      const updatedSubscription = await updateUserSubscription( userId, {
+        subscription_plan: subscriptionPlan,
+        is_user_plan_active: true,
+        billingCycleStartDate: userSubscriptionTime.billingCycleStartDate,
+        billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
+        has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
+        numberOfUploads: numberOfUploads,
+        numberOfAILimits: numberOfAILimits,
+      });
+  
+      await updateUserInUsersTable( userId, {
+        subscription_plan: subscriptionPlan,
+        is_user_plan_active: true,
+      });
+  
+      return res.status(200).send({
+        isSuccess: true,
+        message: MESSEGES.SUBSCRIPTION_PLAN_SUCCESSFULL,
+        data: {
+          userSubscriptionTime,
+          updatedSubscription,
+        },
+      });
+    } catch (error) {
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  }
 
 }
 
