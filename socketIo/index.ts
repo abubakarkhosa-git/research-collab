@@ -1,12 +1,5 @@
 import { Server as SocketIOServer } from 'socket.io';
-import{ createClient} from "@supabase/supabase-js"
-import dotenv from "dotenv";
 import {updateNotes,joinRoom} from "./getNotes"
-import {EnvConfig} from "../types/types";
-
-const {SUPABASE_URL, SUPABASE_KEY} = dotenv.configDotenv().parsed as unknown as EnvConfig;
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 export const socketUse = (io: SocketIOServer) => {
   io.on("connection", (client) => {
@@ -21,11 +14,15 @@ export const socketUse = (io: SocketIOServer) => {
       updateNotes(io,client,{room,notes,shareLink})
     });
 
-
     client.on("joinRoom", room => {
       joinRoom(io,client,{room})
     })
     
+    client.on("leaveRoom", (room) => {
+      client.leave(room);
+      console.log(`A user left room: ${room}`);
+    });
+
     client.on("disconnect", () => {
       console.log("User disconnected");
     });
