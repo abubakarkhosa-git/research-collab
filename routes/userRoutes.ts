@@ -12,7 +12,7 @@ router.post('/resend-verify-email', userController.resendEmailVerify)
 router.post('/change-password', isAuthorized,userController.changePassword)
 
 
-// router.post ("/google",userController.socialLogin)
+router.post ("/google",userController.socialLogin)
 router.post('/signin', userController.signIn);
 router.post('/forgot-password', userController.forgotPassword);
 router.post('/reset-password/:token', userController.resetPassword);

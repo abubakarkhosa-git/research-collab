@@ -14,6 +14,8 @@ import {
   updatePassword,
   updateResetToken,
   updateUserPassword,
+  verifyGoogleIdToken,
+//  verifyGoogleIdToken,
   // verifyGoogleIdToken,
 } from "../../services/user/userServices";
 import {
@@ -30,6 +32,7 @@ import { createStripeCustomer } from "../../utils/stripe";
 import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
 import { log } from "console";
+import { supabase } from "../../config/db";
 
 class UserController {
   private async validate(schema: any, data: any) {
@@ -260,74 +263,76 @@ class UserController {
   }
 
 
-  // public socialLogin = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
+  public socialLogin = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
 
-  //   const {  provider, token, } = req.body;
+    const {  provider, token, } = req.body;
     
-  //   let userObj :any= null;
-  //   try {
-  //     if (provider === 'google') {
-  //       userObj = await verifyGoogleIdToken(token);
-  //     }  else {
-  //       throw new AppError('Invalid Social Provider', 400);
-  //     }
+    let userObj :any= null;
+    try {
+      if (provider === 'google') {
+        userObj = await verifyGoogleIdToken(token);
+      }  else {
+        throw new AppError('Invalid Social Provider', 400);
+      }
 
-  //     return res.send(userObj)
+      // return res.send(userObj)
       
-  //     if (!userObj || !userObj.uid) {
-  //       throw new AppError('Invalid Oauth.', 400);
-  //     }
+      if (!userObj || !userObj.uid) {
+        throw new AppError('Invalid Oauth.', 400);
+      }
 
-  //     const { data: existingUser, error: userError } = userObj.email
-  //       ? await supabase.from('users').select('*').eq('email', userObj.email).single()
-  //       : await supabase.from('users').select('*').eq('uid', userObj.uid).eq('provider', provider).single();
+      const { data: existingUser, error: userError } = userObj.email
+        ? await supabase.from('users').select('*').eq('email', userObj.email).single()
+        : await supabase.from('users').select('*').eq('uid', userObj.uid).eq('provider', provider).single();
 
-  //     if (userError && userError.code !== 'PGRST100') {
-  //       throw new AppError('Something went wrong.', 500);
-  //     }
+      if (userError && userError.code !== 'PGRST100') {
+        throw new AppError('Something went wrong.', 500);
+      }
 
-  //     if (existingUser) {
-  //       const jwtToken = generateJwtToken(existingUser);
-  //       return res.status(200).json({
-  //         isSuccess: true,
-  //         user: existingUser,
-  //         jwtToken,
-  //         message: 'Successfully signed in.',
-  //       });
-  //     } else {
-  //       const username = await generateUniqueUsername(userObj.name || name);
-  //       const { data: newUser, error: newUserError } = await supabase
-  //         .from('users')
-  //         .insert({
-  //           name: userObj.name || name,
-  //           firstName: userObj.name || name,
-  //           username,
-  //           email: userObj.email,
-  //           provider,
-  //           uid: userObj.uid,
-  //           photoURL: userObj.photoURL,
-  //           password: token, 
-  //         })
-  //         .single();
+      if (existingUser) {
+        const jwtToken = generateToken(existingUser);
+        return res.status(200).json({
+          isSuccess: true,
+          user: existingUser,
+          jwtToken,
+          message: 'Successfully signed in.',
+        });
+      } else {
+     
+        const { data: newUser, error: newUserError } = await supabase
+          .from('users')
+          .insert({
+          
+            
+            email: userObj.email,
+            provider,
+            uid: userObj.uid,
+          
+            password: token, 
+          })
+          .single();
 
-  //       if (newUserError) {
-  //         throw new AppError('Something went wrong.', 500);
-  //       }
+        if (newUserError) {
+          throw new AppError('Something went wrong.', 500);
+        }
 
-  //       const jwtToken = generateJwtToken(newUser);
-  //       return res.status(200).json({
-  //         isSuccess: true,
-  //         user: newUser,
-  //         jwtToken,
-  //         message: 'Successfully signed up.',
-  //       });
-  //     }
-  //   } catch (error) {
-  //     const { statusCode, message } = handleError(error);
-  //     return res.status(statusCode).json({ isSuccess: false, message });
-  //   }
-  // };
+        // const jwtToken = generateJwtToken(newUser);
+        // return res.status(200).json({
+        //   isSuccess: true,
+        //   user: newUser,
+        //   jwtToken,
+        //   message: 'Successfully signed up.',
+        // });
+      }
+    } catch (error) {
+      console.log('catch me')
+      return res.send(error?.message)
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  };
+
+
 }
-
 
 export default UserController;
