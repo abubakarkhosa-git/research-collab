@@ -136,7 +136,7 @@ const Messages = {
   USER_NOT_FOUND: "User not found",
   PASSWORD_RESET_EMAIL_SENT: "Password reset email sent",
   PASSWORD_CHANGED_SUCCESSFULLY: "Password changed successfully",
- 
+  TOKEN_INVALID:"Invalid Token",
   INVALID_INPUT: "Invalid input",
   UNEXPECTED_ERROR: "An unexpected error occurred"
   
