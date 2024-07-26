@@ -62,6 +62,27 @@ export type FileUpdate = {
     created_at?: string | null;
 };
 
+export type FavoriteDB = {
+    id: string;
+    file_id: string;
+    user_id: string;
+    created_at: string | null;
+};
+
+export type TagDB = {
+    id: string;
+    tag_name: string;
+    color: string;
+    user_id: string;
+    file_id: string;
+    created_at: string | null;
+};
+
+export type TagDBUpdate = {
+    tag_name?: string;
+    color?: string;
+};
+
 export interface FileDataResponse {
     path: string;
     fullPath: string;
@@ -159,5 +180,5 @@ export interface BasicPDFInformation {
     publication_date: string | null;
     number_of_pages: number | null;
     upload_date: string | null;
-    file_size: string | null;
+    file_size: number | null;
 }

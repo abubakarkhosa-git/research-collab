@@ -7,8 +7,8 @@ import {createPrompt} from "./createPrompt";
 // TODO Replace with the correct types
 export async function getPDFMetadataAI(dataBuffer: Buffer): Promise<AIBasicPDFInformation> {
     try {
-        const pdfText = await getPdfBasicInfo(dataBuffer);
-        let data = await gemini.getModel().generateContent(createPrompt(metadataDefaultTemplate, pdfText));
+        const {text, pageNumbers} = await getPdfBasicInfo(dataBuffer);
+        let data = await gemini.getModel().generateContent(createPrompt(metadataDefaultTemplate, text));
 
         const response = data.response.text();
         const cleanedJsonString = response.trim().replace(/^```json/, '').replace(/```$/, '').trim();
@@ -19,6 +19,7 @@ export async function getPDFMetadataAI(dataBuffer: Buffer): Promise<AIBasicPDFIn
                 : cleanedJsonString
 
         const parsedDocument = JSON.parse(jsonString);
+        parsedDocument["Basic Information"]["Number Of Pages"] = pageNumbers;
 
         return parsedDocument["Basic Information"]; // TMP SOLUTION JUST TO CHECK
     } catch (error) {

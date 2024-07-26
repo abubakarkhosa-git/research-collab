@@ -95,8 +95,12 @@ class FileService {
 	}
 
 	async deleteFile(fromPath: string | string[], file_id: string) {
+		const addIdToPath = (path: string) => {
+			return `${path}/${file_id}`
+		}
 		try {
-			const pathToDelete = Array.isArray(fromPath) ? fromPath : [fromPath]
+			const pathToDelete = Array.isArray(fromPath) ? [addIdToPath(fromPath[0])] : [addIdToPath(fromPath)]
+			console.log('Path to delete:', pathToDelete)
 			const copyResult = await this.fileStorageService.deleteFile(pathToDelete)
 			if (isErrorResponse(copyResult)) {
 				return false

@@ -28,11 +28,11 @@ export default class FileStorageService {
 	): Promise<StorageApiUploadResponse> {
 		try {
 			if (req.file) {
-				const fileBuffer = req.file.buffer
-				const fileName = req.file.originalname
-				const userId = req.body.user_id
+				const fileBuffer = req.file.buffer;
+				const file_size = req.file.size;
+				const userId = req.body.user_idl;
 
-				const filePath = `${userId}/${fileName}`
+				const filePath = `${userId}/${file_id}`
 
 				const { data: folderData, error: folderError } = await supabase
 					.getClient()
@@ -72,8 +72,8 @@ export default class FileStorageService {
 				const pdfData = await getPDFMetadataAI(fileBuffer)
 				const { data: fileData, error: fileError } =
 					await this.pdfService.setBasicMetadata(
-						mapAIBasicToBasicPDFInformation(pdfData),
-						file_id
+						{...mapAIBasicToBasicPDFInformation(pdfData),file_size},
+						file_id,
 					)
 
 				if (fileError) {

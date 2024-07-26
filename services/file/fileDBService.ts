@@ -86,6 +86,7 @@ export default class FileDBService {
 
 	async deleteFile(file_id: string) {
 		try {
+			console.log('Deleting file from DB:', file_id)
 			const response = await supabase
 				.getClient()
 				.from('files')
