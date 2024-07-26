@@ -264,204 +264,6 @@ class UserController {
   }
 
 
-  // public socialLogin = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
-
-  //   const {  provider, token, } = req.body;
-    
-  //   let userObj :any= null;
-  //   try {
-  //     if (provider === 'google') {
-  //       userObj = await verifyGoogleIdToken(token);
-  //     }  else {
-  //       throw new AppError('Invalid Social Provider', 400);
-  //     }
-
-  //     // return res.send(userObj)
-      
-  //     if (!userObj || !userObj.uid) {
-  //       throw new AppError('Invalid Oauth.', 400);
-  //     }
-
-  //     const { data: existingUser, error: userError } = userObj.email
-  //       ? await supabase.from('users').select('*').eq('email', userObj.email).single()
-  //       : await supabase.from('users').select('*').eq('uid', userObj.uid).eq('provider', provider).single();
-
-  //     if (userError && userError.code !== 'PGRST100') {
-  //       throw new AppError('Something went wrong.', 500);
-  //     }
-
-  //     if (existingUser) {
-  //       const jwtToken = generateToken(existingUser);
-  //       return res.status(200).json({
-  //         isSuccess: true,
-  //         user: existingUser,
-  //         jwtToken,
-  //         message: 'Successfully signed in.',
-  //       });
-  //     } else {
-     
-  //       const { data: newUser, error: newUserError } = await supabase
-  //         .from('users')
-  //         .insert({
-          
-            
-  //           email: userObj.email,
-  //           provider,
-  //           uid: userObj.uid,
-          
-  //           password: token, 
-  //         })
-  //         .single();
-
-  //       if (newUserError) {
-  //         throw new AppError('Something went wrong.', 500);
-  //       }
-
-  //       // const jwtToken = generateJwtToken(newUser);
-  //       // return res.status(200).json({
-  //       //   isSuccess: true,
-  //       //   user: newUser,
-  //       //   jwtToken,
-  //       //   message: 'Successfully signed up.',
-  //       // });
-  //     }
-  //   } catch (error) {
-  //     console.log('catch me')
-  //     return res.send(error?.message)
-  //     const { statusCode, message } = handleError(error);
-  //     return res.status(statusCode).json({ isSuccess: false, message });
-  //   }
-  // };
-
-  
-
-  // public socialLogin = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
-  //   const { provider, token } = req.body;
-    
-  //   let userObj: any = null;
-  //   try {
-  //     if (provider === 'google') {
-  //       userObj = await getUserInfo(token);
-
-  //       return userObj
-  //     } else {
-  //       throw new AppError('Invalid Social Provider', 400);
-  //     }
-
-  //     if (!userObj || !userObj.sub) {
-  //       throw new AppError('Invalid Oauth.', 400);
-  //     }
-
-  //     const { data: existingUser, error: userError } = userObj.email
-  //       ? await supabase.from('users').select('*').eq('email', userObj.email).single()
-  //       : await supabase.from('users').select('*').eq('uid', userObj.sub).eq('provider', provider).single();
-
-  //     if (userError && userError.code !== 'PGRST100') {
-  //       throw new AppError('Something went wrong.', 500);
-  //     }
-
-  //     if (existingUser) {
-  //       const jwtToken = generateToken(existingUser);
-  //       return res.status(200).json({
-  //         isSuccess: true,
-  //         user: existingUser,
-  //         jwtToken,
-  //         message: 'Successfully signed in.',
-  //       });
-  //     } else {
-  //       const { data: newUser, error: newUserError } = await supabase
-  //         .from('users')
-  //         .insert({
-  //           email: userObj.email,
-  //           provider,
-  //           uid: userObj.sub,
-  //           name: userObj.name,
-  //         })
-  //         .single();
-
-  //       if (newUserError) {
-  //         throw new AppError('Something went wrong.', 500);
-  //       }
-
-  //       const jwtToken = generateToken(newUser);
-  //       return res.status(200).json({
-  //         isSuccess: true,
-  //         user: newUser,
-  //         jwtToken,
-  //         message: 'Successfully signed up.',
-  //       });
-  //     }
-  //   } catch (error) {
-  //     const { statusCode, message } = handleError(error);
-  //     return res.status(statusCode).json({ isSuccess: false, message });
-  //   }
-  // };
- 
- 
- 
-//   public socialLogin = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
-//     const { provider, token } = req.body;
-    
-//     try {
-//       if (provider !== 'google') {
-//         throw new AppError('Invalid Social Provider', 400);
-//       }
-      
-//       const userObj:any = await getUserInfo(token);
-//       // return userObj
-  
-    
-      
-//       if (!userObj || !userObj.sub) {
-//         throw new AppError('Invalid Oauth.', 400);
-//       }
-  
-//       const { data: existingUser, error: userError } = userObj.email
-//         ? await supabase.from('users').select('*').eq('email', userObj.email).single()
-//         : await supabase.from('users').select('*').eq('uid', userObj.sub).eq('provider', provider).single();
-  
-      
-        
-//       if (userError && userError.code !== 'PGRST100') {
-//         throw new AppError('Something went wrong.', 500);
-//       }
-  
-//       if (existingUser) {
-//         const jwtToken = generateToken(existingUser);
-//         return res.status(200).json({
-//           isSuccess: true,
-//           user: existingUser,
-//           jwtToken,
-//           message: 'Successfully signed in.',
-//         });
-//       } else {
-//         const { data: newUser, error: newUserError } = await supabase
-//           .from('users')
-//           .insert({
-//             email: userObj.email,
-//             provider,
-//             uid: userObj.sub,
-//             name: userObj.name,
-//           })
-//           .single();
-  
-//         if (newUserError) {
-//           throw new AppError('Something went wrong.', 500);
-//         }
-  
-//         const jwtToken = generateToken(newUser);
-//         return res.status(200).json({
-//           isSuccess: true,
-//           user: newUser,
-//           jwtToken,
-//           message: 'Successfully signed up.',
-//         });
-//       }
-//     } catch (error) {
-//       const { statusCode, message } = handleError(error);
-//       return res.status(statusCode).json({ isSuccess: false, message });
-//     }
-// }
 
 public socialLogin = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
   const { provider, token } = req.body;
@@ -489,8 +291,7 @@ public socialLogin = async (req: Request, res: Response, next: NextFunction): Pr
 
     if (existingUser) {
       const jwtToken = generateToken(existingUser);
-      
-      
+
       
       return res.status(200).json({
         isSuccess: true,
@@ -505,7 +306,7 @@ public socialLogin = async (req: Request, res: Response, next: NextFunction): Pr
           email: userObj.email,
           provider,
           uid: userObj.sub,
-       
+          is_email_verified:true
         })
         .single();
       
