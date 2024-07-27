@@ -146,6 +146,8 @@ class UserController {
      await this.validate(signInSchema, req.body);
 
       const user = await ExistUser('users', email);
+  
+      
       if (!user) {
         throw new AppError(MESSEGES.INVALID_EMAIL_OR_PASSWORD, 401);
       }
@@ -171,7 +173,7 @@ class UserController {
       delete user.updatedat
 
 
-      const userSubscriptionTime = await getUserSubscriptionTimeFromDB(user.id);
+      const userSubscriptionTime = await getUserSubscriptionTimeFromDB(user?.id);
 
       
 
