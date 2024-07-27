@@ -124,11 +124,10 @@ const Messages = {
   NOT_ORGANIZATION_OWNER: "You do not have permission to delete this organization",
   SUBSCRIPTION_DELETED_SUCCESS:"Subscription deleted successfully",
   COMPARE_PASSWORD:"Password does not match",
-  USER_ALREADY_EXISTS: "User already exists",
-  VERIFICATION_EMAIL_SENT: "Verification email sent",
+  USER_ALREADY_EXISTS: "User already exists please try with different email",
+  VERIFICATION_EMAIL_SENT: "Verification email sent Successfully to the registered email address",
   INVALID_TOKEN: "Invalid token",
-  INVALID_OR_EXPIRED_TOKEN: "Invalid or expired token",
-
+  INVALID_OR_EXPIRED_TOKEN: "Unauthorized access. Please contact with the administrator.",
   EMAIL_VERIFIED: "Email verified successfully. Please proceed to choose a plan.",
   INVALID_EMAIL_OR_PASSWORD: "Invalid email or password",
   

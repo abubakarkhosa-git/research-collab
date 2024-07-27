@@ -40,6 +40,7 @@ import { config } from "../../config";
 
 import { supabase } from "../../config/db";
 import { getMicrosoftUserInfo, getUserInfo } from "../../services/user/userSocialLogin";
+import { userInfo } from "os";
 
  
 
@@ -123,10 +124,10 @@ class UserController {
 
       await updateEmailVerificationStatus(user.email);
      
-      return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_VERIFIED ,data:{refreshToken,accessToken}});
+      return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_VERIFIED ,data:{refreshToken,accessToken},user});
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message} );
+      return res.status(statusCode).json({ isSuccess: false, message});
     }
   };
 
@@ -134,7 +135,7 @@ class UserController {
     try {
       const { email, password } = req.body;
 
-      this.validate(signInSchema, req.body);
+     await this.validate(signInSchema, req.body);
 
       const user = await ExistUser('users', email);
       if (!user) {
@@ -214,11 +215,10 @@ class UserController {
       const { newPassword } = req.body;
 
       const user = await findUserByResetToken(token);
+      
       if (!user) {
         throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 400);
       }
-
-      
       const hashedPassword = await bcrypt.hash(newPassword, 10);
       await updatePassword(user.email, hashedPassword);
 
