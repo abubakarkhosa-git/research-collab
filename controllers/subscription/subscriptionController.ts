@@ -177,7 +177,7 @@ class SubscriptionController {
 
  async  createSubscription(req: any, res: Response, next: NextFunction)  {
     try {
-
+      
       this.validate(createSubscriptionSchema, req.body);
 
       const stripeUserData = await getStripeOrderDetails(req?.body?.sessionId)
@@ -186,10 +186,16 @@ class SubscriptionController {
         throw new AppError(MESSEGES.SUBSCRIPTION_RETRIVED_FAILED, 400);
       }
     
+      const formatDataAndTime = (unixTimestamp:number) => {
+        const date = new Date(unixTimestamp * 1000); 
+        const formattedDate = date.toISOString();
+        return formattedDate
+      }
+
       let subscriptionObj = {
-        billingCycleStartDate: stripeUserData.current_period_start,
-        billingCycleEndDate: stripeUserData.current_period_end,
-        stripeSubscriptionId: stripeUserData.id,
+        billingCycleStartDate: formatDataAndTime(stripeUserData.current_period_start),
+        billingCycleEndDate: formatDataAndTime(stripeUserData.current_period_end),
+        stripesubscriptionid: stripeUserData.id,
         planId: stripeUserData.plan.id,
       }
 
@@ -206,9 +212,8 @@ class SubscriptionController {
           .send({ isSuccess: true, messsage: MESSEGES.COMPANY_DATA_CREATED })
   
       } else if (stripeUserData?.status === 'active') {
-        subscription.status = true
-        await subscription.save()
-  
+        await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, true);
+
         return res
           .status(201)
           .send({ isSuccess: true,  message: MESSEGES.COMPANY_DATA_UPDATED })

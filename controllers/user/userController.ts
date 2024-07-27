@@ -165,13 +165,15 @@ class UserController {
       delete user.createdat
       delete user.updatedat
 
-      
+
       const userSubscriptionTime = await setUserSubscriptionTime(user.subscription_plan);
 
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SIGNIN_SUCCESSFUL,
-        data: { userSubscriptionTime,token, refreshToken, user },
+        data: { token, refreshToken  ,user: {...user, userSubscriptionTime}
+        }
+        ,
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
