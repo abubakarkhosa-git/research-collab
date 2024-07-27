@@ -18,6 +18,7 @@ import {
 } from '../../utils/stripe'
 import { MESSEGES } from '../../constants/index'
 import { SupabaseClient } from '@supabase/supabase-js';
+import { log } from 'console';
 
 class SubscriptionController {
   private supabase: SupabaseClient;
@@ -111,30 +112,25 @@ class SubscriptionController {
   async subscriptions(req: any, res: Response, next: NextFunction) {
     try {
       const { object } = req.body.data || {};
+     
       const user = req.user;
       const  userId = user?.id;
-    
-      console.log(userId);
-      
-  
+
       if (req.body.type === 'customer.subscription.created') {
         let requiredFields: any = {
           billingCycleStartDate: object.current_period_start,
           billingCycleEndDate: object.current_period_end,
           stripesubscriptionid: object.id,
           planId: object.plan.id,
-          subscription_plan:object.plan.interval,
+          subscription_plan:object.items?.data[1]?.price?.lookup_key,
           status: true,
           price: object.items.data[0].price.id,
-         user_id: userId,
+          user_id: userId,
         };
         requiredFields.billingCycleStartDate = new Date(object.current_period_start * 1000);
         requiredFields.billingCycleEndDate = new Date(object.current_period_end * 1000);
   
-        console.log('Converted billing cycle dates:', {
-          billingCycleStartDate: requiredFields.billingCycleStartDate,
-          billingCycleEndDate: requiredFields.billingCycleEndDate,
-        });
+         
   
         const subscriptionExists = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
           stripesubscriptionid: requiredFields.stripesubscriptionid,
@@ -213,7 +209,7 @@ class SubscriptionController {
 
         return res
           .status(201)
-          .send({ isSuccess: true, messsage: MESSEGES.COMPANY_DATA_CREATED , subscription2})
+          .send({ isSuccess: true, messsage: MESSEGES.PAYMENT_DATA_CREATED , subscription2})
   
       } else if (stripeUserData?.status === 'active') {
 
@@ -223,10 +219,10 @@ class SubscriptionController {
         stripesubscriptionid: stripeUserData.id 
       });
 
-
+    
         return res
           .status(201)
-          .send({ isSuccess: true,  message: MESSEGES.COMPANY_DATA_UPDATED ,updatedSubscription})
+          .send({ isSuccess: true,  message: MESSEGES.PAYMENT_DATA_UPDATED ,updatedSubscription})
       }
   
   

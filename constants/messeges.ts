@@ -143,6 +143,7 @@ const Messages = {
   USER_SIGN_IN:"User Sign In Successfully!",
   SUBSCRIPTION_PLAN_SUCCESSFULY:"Subscription plan created successfully",
   
+  _PAYMENT_DATA_CREATED:"Payment data created successfully",
 
 
 };
