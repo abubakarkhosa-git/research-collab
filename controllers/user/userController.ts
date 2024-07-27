@@ -40,10 +40,8 @@ import { AppError, handleError } from "../../utils/erroHandler.ts";
 import { createStripeCustomer } from "../../utils/stripe";
 import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
-
-import { supabase } from "../../config/db";
 import { getMicrosoftUserInfo, getUserInfo } from "../../services/user/userSocialLogin";
-import { userInfo } from "os";
+
 
  
 
@@ -358,7 +356,7 @@ class UserController {
       } else if (provider === 'microsoft') {
         userObj = await getMicrosoftUserInfo(token);
       } else {
-        console.error('Invalid Social Provider');
+
         throw new AppError('Invalid Social Provider', 400);
       }
   
@@ -378,7 +376,7 @@ class UserController {
             user: existingUser,
             jwtToken,
             refreshToken,
-            message: 'Successfully signed in.',
+            message:MESSEGES.USER_SIGN_IN,
           });
         } else {
           throw new AppError('User not found.', 404);
@@ -411,7 +409,8 @@ class UserController {
           isSuccess: true,
           user: userToSend,
           jwtToken,
-          message: 'Successfully signed up.',
+          refreshToken,
+          message:MESSEGES.USER_SIGN_IN,
         });
       }
     } catch (error) {
