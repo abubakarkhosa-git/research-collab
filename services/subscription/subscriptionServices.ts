@@ -39,18 +39,7 @@ export const createSubscription = async (supabase:any,model:string, data:Object)
 
     return subscriptionData;
 };
-export const updateCompanyStatus = async (supabase:any,model:string, companyId:string, status:Object) => {
-    const { data, error } = await supabase
-      .from(model) 
-      .update({ status }) 
-      .eq('id', companyId);
-  
-    if (error) {
-      throw new Error(error.message);
-    }
-  
-    return data;
-  };
+
   export const updateSubscriptionStatus = async (supabase:any,model:string, subscriptionId:string, status:Object) => {
     const { data, error } = await supabase
       .from(model)

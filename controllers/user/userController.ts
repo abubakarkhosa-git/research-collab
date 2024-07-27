@@ -314,15 +314,15 @@ class UserController {
       const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
       const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
   
-      // const updatedSubscription = await updateUserSubscription( userId, {
-      //   subscription_plan: subscriptionPlan,
-      //   is_user_plan_active: true,
-      //   billingCycleStartDate: userSubscriptionTime.billingCycleStartDate,
-      //   billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
-      // //  has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
-      //   numberOfUploads: numberOfUploads,
-      //   numberOfAILimits: numberOfAILimits,
-      // });
+      const updatedSubscription = await updateUserSubscription( userId, {
+        subscription_plan: subscriptionPlan,
+        is_user_plan_active: true,
+        billingCycleStartDate: userSubscriptionTime.billingCycleStartDate,
+        billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
+       has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
+        numberOfUploads: numberOfUploads,
+        numberOfAILimits: numberOfAILimits,
+      });
   
    const updatedUser=   await updateUserInUsersTable( userId, {
         subscription_plan: subscriptionPlan,
