@@ -122,6 +122,8 @@ class UserController {
       const accessToken = await generateToken(user);
       const refreshToken = await generateRefreshToken(user);
 
+    
+
       await updateEmailVerificationStatus(user.email);
      
       return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_VERIFIED ,data:{refreshToken,accessToken},user});
@@ -146,16 +148,11 @@ class UserController {
       if (!isMatch) {
         throw new AppError(MESSEGES.INVALID_EMAIL_OR_PASSWORD, 401);
       }
-
       if (!user.is_email_verified) {
         throw new AppError(MESSEGES.EMAIL_NOT_VERIFIED, 403);
       }
-   
-
       const token = await generateToken(user);
       const refreshToken = await generateRefreshToken(user);
-
-
 
       delete user.password
       delete user.resetToken
@@ -215,7 +212,7 @@ class UserController {
       const { newPassword } = req.body;
 
       const user = await findUserByResetToken(token);
-      
+
       if (!user) {
         throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 400);
       }
@@ -357,12 +354,14 @@ class UserController {
     }
   }
 
-  async updateUserSubscriptionPlan(req: Request, res: Response, next: NextFunction) {
+  async updateUserSubscriptionPlan(req: any, res: Response, next: NextFunction) {
     
     try {
       this.validate(validateSubscriptionPlan, req.body);
   
-      const { userId, subscriptionPlan } = req.body;
+      const userId=req.user.id;
+
+      const {  subscriptionPlan } = req.body;
   
       const user = await getUserById( userId);
   
@@ -370,26 +369,30 @@ class UserController {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
   
-      const currentSubscription = await getCurrentUserSubscription( userId);
+      // const currentSubscription = await getCurrentUserSubscription( userId);
+
+
   
-      if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
-        throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
-      }
+      // if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
+      //   throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
+      // }
   
       const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
-      const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
+      // const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
   
-      const updatedSubscription = await updateUserSubscription( userId, {
-        subscription_plan: subscriptionPlan,
-        is_user_plan_active: true,
-        billingCycleStartDate: userSubscriptionTime.billingCycleStartDate,
-        billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
-        has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
-        numberOfUploads: numberOfUploads,
-        numberOfAILimits: numberOfAILimits,
-      });
+
+   
+      // const updatedSubscription = await updateUserSubscription( userId, {
+      //   subscription_plan: subscriptionPlan,
+      //   is_user_plan_active: true,
+      //   billingCycleStartDate: userSubscriptionTime.billingCycleStartDate,
+      //   billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
+      // //  has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
+      //   numberOfUploads: numberOfUploads,
+      //   numberOfAILimits: numberOfAILimits,
+      // });
   
-      await updateUserInUsersTable( userId, {
+   const updatedUser=   await updateUserInUsersTable( userId, {
         subscription_plan: subscriptionPlan,
         is_user_plan_active: true,
       });
@@ -399,7 +402,8 @@ class UserController {
         message: MESSEGES.SUBSCRIPTION_PLAN_SUCCESSFULL,
         data: {
           userSubscriptionTime,
-          updatedSubscription,
+          updatedUser
+        //  updatedSubscription,
         },
       });
     } catch (error) {

@@ -10,7 +10,7 @@ router.post('/signup', userController.signUp);
 router.get('/verify-email/:token', userController.verifyEmail);
 router.post('/resend-verify-email', userController.resendEmailVerify)
 router.post('/change-password', isAuthorized,userController.changePassword)
-router.patch("/updateSubscriptionPlan", (req, res,next) =>
+router.patch("/updateSubscriptionPlan", isAuthorized,(req, res,next) =>
     userController.updateUserSubscriptionPlan(req, res,next)
   );
   
