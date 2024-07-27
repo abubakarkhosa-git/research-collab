@@ -305,17 +305,15 @@ class UserController {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
   
-      // const currentSubscription = await getCurrentUserSubscription( userId);
+      const currentSubscription = await getCurrentUserSubscription( userId);
   
-      // if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
-      //   throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
-      // }
+      if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
+        throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
+      }
   
       const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
-      // const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
+      const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
   
-
-   
       // const updatedSubscription = await updateUserSubscription( userId, {
       //   subscription_plan: subscriptionPlan,
       //   is_user_plan_active: true,
@@ -337,9 +335,10 @@ class UserController {
         message: MESSEGES.SUBSCRIPTION_PLAN_SUCCESSFULL,
         data: {
           userSubscriptionTime,
-          updatedUser
-        //  updatedSubscription,
-        },
+          updatedUser,
+          numberOfUploads,
+          numberOfAILimits
+                  },
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);

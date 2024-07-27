@@ -6,7 +6,7 @@ import {
   getCompanyByConditions,
   getSubscriptionByConditions,
   createSubscription,
-  updateCompanyStatus,
+ 
   updateSubscriptionStatus,
   updateCompany
 } from '../../services/subscription/subscriptionServices';
@@ -108,69 +108,6 @@ class SubscriptionController {
   }
 
 
-  // async subscriptions(req: any, res: Response, next: NextFunction) {
-  //   try {
-  //     const { object } = req.body.data || {};
-  //     const user = req.user;
-  
-  //     if (req.body.type === 'customer.subscription.created') {
-  //       let requiredFields: any = {
-  //         billingCycleStartDate: object.current_period_start,
-  //         billingCycleEndDate: object.current_period_end,
-  //         stripesubscriptionid: object.id,
-  //         planId: object.plan.id,
-  //         status: true,
-  //       };
-  //       this.validate(subscriptionSchema, req.body);
-
-  //       requiredFields.billingCycleStartDate = new Date(object.current_period_start * 1000);
-  //       requiredFields.billingCycleEndDate = new Date(object.current_period_end * 1000);
-  
-  //       const subscriptionExists = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
-  //         stripesubscriptionid: requiredFields.stripesubscriptionid,
-  //       });
-  
-  //       if (subscriptionExists) {
-  //         throw new AppError(MESSEGES.SUBSCRIPTION_ALREADY_EXISTS, 400);
-  //       }
-  
-  //       const subscription = await createSubscription(this.supabase, 'Subscriptions', requiredFields);
-  
-  //       return res.status(201).send({
-  //         isSuccess: true,
-  //         message: MESSEGES.SUBSCRIPTION_CREATED_SUCCESS,
-  //         subscription,
-  //       });
-  //     } else if (req.body.type === 'customer.subscription.deleted') {
-  //       const subscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', { userId: user.id });
-  
-      
-        
-  //       if (!subscription) {
-  //         throw new AppError(MESSEGES.SUBSCRIPTION_NOT_EXIST, 404);
-  //       }
-  
-  //       await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, false);
-  
-  //       return res.status(201).send({
-  //         isSuccess: true,
-  //         message: MESSEGES.SUBSCRIPTION_DELETED_SUCCESS,
-  //       });
-  //     } else {
-  //       // Handle other types of subscription events if necessary
-  //       console.warn(`Unhandled subscription event type: ${req.body.type}`);
-  //       return res.status(400).send({
-  //         isSuccess: false,
-  //         message: `Unhandled subscription event type: ${req.body.type}`,
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.log('Error in subscriptions handler:', error);
-  //     const { statusCode, message } = handleError(error);
-  //     return res.status(statusCode).send({ isSuccess: false, message });
-  //   }
-  // }
-  
   async subscriptions(req: any, res: Response, next: NextFunction) {
     try {
       const { object } = req.body.data || {};
@@ -182,12 +119,10 @@ class SubscriptionController {
           billingCycleEndDate: object.current_period_end,
           stripesubscriptionid: object.id,
           planId: object.plan.id,
+          subscription_plan:object.plan.interval,
           status: true,
+          price: object.items.data[0].price.id,
         };
-  
-  
-        // this.validate(subscriptionSchema, req.body);
-  
         requiredFields.billingCycleStartDate = new Date(object.current_period_start * 1000);
         requiredFields.billingCycleEndDate = new Date(object.current_period_end * 1000);
   
@@ -209,7 +144,6 @@ class SubscriptionController {
         return res.status(201).send({
           isSuccess: true,
           message: MESSEGES.SUBSCRIPTION_CREATED_SUCCESS,
-          subscription,
         });
       } else if (req.body.type === 'customer.subscription.deleted') {
         const subscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', { userId: user.id });
