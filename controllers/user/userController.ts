@@ -336,15 +336,11 @@ class UserController {
         billingCycleStartDate: userSubscriptionTime.billingCycleStartDate,
         billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
         numberOfUploads: numberOfUploads,
-        numberOfAILimits: numberOfAILimits,
-        
-        
+        numberOfAILimits: numberOfAILimits, 
 
       });
  
       
-      
-  
     
       const updatedUser = await updateUserInUsersTable(userId, {
         subscription_plan: subscriptionPlan,
