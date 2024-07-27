@@ -25,16 +25,18 @@ export const forgotPasswordSchema = Joi.object({
 });
 
 export const resetPasswordSchema = Joi.object({
-  newPassword: Joi.string().min(6).required().label('New Password'),
+  password: Joi.string().min(8).max(30).required().label('New Password'),
+ 
+  confirmPassword: Joi.any()
+  .valid(Joi.ref('password'))
+  .required()
+  .label('Confirm Password')
+  .messages({ 'any.only': 'Password and Confirm Password do not match' }),
 });
 
 export const validateSubscriptionPlan = Joi.object({
   subscriptionPlan: Joi.string().valid("free", "monthly", " yearly"),
 })
-
-
-
-
 
 export const changePasswordSchema = Joi.object({
   password: Joi.string().min(8).max(30).required(),

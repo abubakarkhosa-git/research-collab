@@ -3,11 +3,14 @@ import { nanoid } from "nanoid";
 import bcrypt from "bcrypt";
 import { MESSEGES } from "../../constants";
 import {
+  createSocialLogin,
   createUser,
   encryptPassword,
   ExistUser,
+  findSocialLoginByUidAndProvider,
   findUser,
   findUserByEmail,
+  findUserById,
   findUserByResetToken,
   getCurrentUserSubscription,
   getSubscriptionLimits,
@@ -172,14 +175,15 @@ class UserController {
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+      return res.status(statusCode).json({ isSuccess: false, message});
+
     }
   };
 
   public forgotPassword = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     try {
       
-      this.validate(forgotPasswordSchema,req.body);
+     await this.validate(forgotPasswordSchema,req.body);
       const { email } = req.body;
 
 
@@ -199,7 +203,7 @@ class UserController {
       return res.status(200).send({ isSuccess: true, message: MESSEGES.PASSWORD_RESET_EMAIL_SENT });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+      return res.status(statusCode).json({ isSuccess: false, message});
     }
   };
 
@@ -207,28 +211,29 @@ class UserController {
     try {
       const { token } = req.params;
 
-      this.validate(resetPasswordSchema, req.body);
+      await  this.validate(resetPasswordSchema, req.body);
 
-      const { newPassword } = req.body;
+      const { password ,confirmPassword} = req.body;
 
       const user = await findUserByResetToken(token);
 
       if (!user) {
         throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 400);
       }
-      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      const hashedPassword = await bcrypt.hash(password, 10);
       await updatePassword(user.email, hashedPassword);
 
       return res.status(200).send({ isSuccess: true, message: MESSEGES.PASSWORD_CHANGED_SUCCESSFULLY });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+      return res.status(statusCode).json({ isSuccess: false, message});
+
     }
   };
   public resendEmailVerify = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
-      this.validate(ResendEmailSchema, req.body);
+      await this.validate(ResendEmailSchema, req.body);
 
       const { email } = req.body;
       
@@ -248,7 +253,8 @@ class UserController {
       return res.status(201).json({ isSuccess: true, message: MESSEGES.EMAIL_SENT, data: { email } });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+      return res.status(statusCode).json({ isSuccess: false, message});
+
     }
   };
 
@@ -273,91 +279,23 @@ class UserController {
       await updateUserPassword(user.id, hashedPassword);
 
       return res.status(201).send({ isSuccess: true, message: MESSEGES.PASSWORD_RESET_SUCCESS });
-    } catch (error) {
+    }catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+      return res.status(statusCode).json({ isSuccess: false, message});
+
     }
   }
 
   
-  public socialLogin = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
-    const { provider, token } = req.body;
-    try {
 
-      let userObj: any;
-      if (provider === 'google') {
-        userObj = await getUserInfo(token);
-      } else if (provider === 'microsoft') {
-        userObj = await getMicrosoftUserInfo(token);
-      } else {
-        console.error('Invalid Social Provider');
-        throw new AppError('Invalid Social Provider', 400);
-      }
-
-       userObj = await getUserInfo(token);
-
-
-      if (!userObj || !userObj.sub) {
-
-        throw new AppError('Invalid Oauth.', 400);
-      }
-
-      const { data: existingUser, error: userError } = userObj.email
-        ? await supabase.from('users').select('*').eq('email', userObj.email).single()
-        : await supabase.from('users').select('*').eq('uid', userObj.sub).eq('provider', provider).single();
-
-
-      if (existingUser) {
-        const jwtToken = await generateToken(existingUser);
-
-
-        return res.status(200).json({
-          isSuccess: true,
-          user: existingUser,
-          jwtToken,
-          message: 'Successfully signed in.',
-        });
-      } else {
-        const stripeResponse = await createStripeCustomer(userObj.email);
-
-
-        const { data: newUser, error: newUserError } = await supabase
-          .from('users')
-          .insert({
-            email: userObj.email,
-            provider,
-            uid: userObj.sub,
-            is_email_verified: true,
-            stripe_customer_id: stripeResponse,
-          })
-          .single();
-
-
-        if (newUserError) {
-          console.error('Something went wrong while creating new user:', newUserError);
-          throw new AppError('Something went wrong.', 500);
-        }
-
-        const jwtToken = await generateToken(newUser);
-        console.log('New User Token:', jwtToken);
-        return res.status(200).json({
-          isSuccess: true,
-          user: newUser,
-          jwtToken,
-          message: 'Successfully signed up.',
-        });
-      }
-    } catch (error) {
-      const { statusCode, message } = handleError(error);
-      console.error('Error:', error);
-      return res.status(statusCode).json({ isSuccess: false, message });
-    }
-  }
-
-  async updateUserSubscriptionPlan(req: any, res: Response, next: NextFunction) {
+ 
+ 
+  
+  
+  public updateUserSubscriptionPlan=async(req: any, res: Response, next: NextFunction) =>{
     
     try {
-      this.validate(validateSubscriptionPlan, req.body);
+      await   this.validate(validateSubscriptionPlan, req.body);
   
       const userId=req.user.id;
 
@@ -370,8 +308,6 @@ class UserController {
       }
   
       // const currentSubscription = await getCurrentUserSubscription( userId);
-
-
   
       // if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
       //   throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
@@ -396,6 +332,7 @@ class UserController {
         subscription_plan: subscriptionPlan,
         is_user_plan_active: true,
       });
+
   
       return res.status(200).send({
         isSuccess: true,
@@ -408,10 +345,80 @@ class UserController {
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+      return res.status(statusCode).json({ isSuccess: false, message});
     }
   }
 
+  public socialLogin =  async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
+    const { provider, token } = req.body;
+    try {
+      let userObj: any;
+      if (provider === 'google') {
+        userObj = await getUserInfo(token);
+      } else if (provider === 'microsoft') {
+        userObj = await getMicrosoftUserInfo(token);
+      } else {
+        console.error('Invalid Social Provider');
+        throw new AppError('Invalid Social Provider', 400);
+      }
+  
+      if (!userObj || !userObj.sub) {
+        throw new AppError('Invalid OAuth.', 400);
+      }
+  
+      const existSocialLogin = await findSocialLoginByUidAndProvider(userObj.sub, provider);
+  
+      if (existSocialLogin) {
+        const existingUser = await findUserById(existSocialLogin.user_id);
+        if (existingUser) {
+          const jwtToken = await generateToken(existingUser);
+          const refreshToken = await generateRefreshToken(existingUser);
+          return res.status(200).json({
+            isSuccess: true,
+            user: existingUser,
+            jwtToken,
+            refreshToken,
+            message: 'Successfully signed in.',
+          });
+        } else {
+          throw new AppError('User not found.', 404);
+        }
+      } else {
+        let userId;
+        const existingEmailUser = await findUserByEmail(userObj.email);
+        if (existingEmailUser) {
+          userId = existingEmailUser.id;
+        } else {
+          const stripeResponse = await createStripeCustomer(userObj.email);
+  
+          const newUser = await createUser({
+            email: userObj.email,
+            is_email_verified: true,
+            stripe_customer_id: stripeResponse,
+          });
+          userId = newUser.id;
+        }
+        await createSocialLogin({
+          uid: userObj.sub,
+          provider,
+          user_id: userId,
+        });
+  
+        const userToSend = await findUserById(userId);
+        const jwtToken = await generateToken(userToSend);
+        const refreshToken = await generateRefreshToken(userToSend);
+        return res.status(200).json({
+          isSuccess: true,
+          user: userToSend,
+          jwtToken,
+          message: 'Successfully signed up.',
+        });
+      }
+    } catch (error) {
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  };
 }
 
 export default UserController;
