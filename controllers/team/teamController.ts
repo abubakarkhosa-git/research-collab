@@ -19,6 +19,7 @@ import {
   isTeamNameUnique,
   getTeamMembership,
   updateTeamMemberRole,
+  validateTeamOwnerRole,
 } from "../../services/team/teamService";
 
 import {
@@ -139,6 +140,11 @@ class TeamController {
           400);
       }
 
+ 
+      if (role === 'team_owner') {
+       await validateTeamOwnerRole(this.supabase, team_id);      
+      }
+  
       const resetToken = nanoid(100);
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
 
@@ -146,7 +152,7 @@ class TeamController {
     const inivite =  await createInviteUser(this.supabase, team_id, email, resetToken, tokenExpiry, role);
 
     if(inivite){
-      await sendVerificationEmail(email, resetToken, 'accountVerification', next);
+      await sendVerificationEmail(email, resetToken, 'accountTeamEmailVerification', next);
     }
   
       return res.status(201).json({
@@ -160,29 +166,31 @@ class TeamController {
     }
   }
 
-  async verifyInvitation(req: Request, res: Response) {
-    try {
-      this.validate(verifyInvitationSchema, req.params);
+  // async verifyInvitation(req: Request, res: Response) {
+  //   try {
+  //     this.validate(verifyInvitationSchema, req.params);
 
-      const token: any = req.params;
+  //     const token: any = req.params;
 
-      const invitationData = await verifyInvitation(this.supabase, token);
+  //     const invitationData = await verifyInvitation(this.supabase, token);
 
-      if (invitationData.token_expiry < new Date()) {
-        throw new AppError(MESSEGES.INVITATION_EXPIRED,  400);
-      }
+  //     if (invitationData?.token_expiry < new Date()) {
+  //       throw new AppError(MESSEGES.INVITATION_EXPIRED,  400);
+  //     }
 
-      await updateInvitationStatus(this.supabase, invitationData.id);
+  //     await updateInvitationStatus(this.supabase, invitationData?.id);
+          
 
-      return res.status(200).json({
-        isSuccess: true,
-        message: MESSEGES.INVITATION_VERIFIED,  
-      });
-    } catch (error) {
-      const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
-    }
-  }
+  //     return res.status(200).json({
+  //       isSuccess: true,
+  //       message: MESSEGES.INVITATION_VERIFIED,  
+  //       token
+  //     });
+  //   } catch (error) {
+  //     const { statusCode, message } = handleError(error);
+  //     return res.status(statusCode).json({ isSuccess: false, message });
+  //   }
+  // }
 
   async  updateTeamMemberRoleHandler(req: any, res: Response, next: NextFunction) {
     try {
@@ -344,54 +352,106 @@ class TeamController {
   }
   
 
+  // async deactivateTeamMember(req: any, res: Response) {
+  //   try {
+
+  //     const membership_id: any = req.params
+
+  //     if (!membership_id) {
+  //       throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 401);
+  //     }
+
+  //     const user = req.user;
+
+  //     if (!user) {
+  //       throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
+  //     }
+  //      await deactivateTeamMember(this.supabase, membership_id, user.id);
+
+  //     return res.status(200).json({
+  //       isSuccess: true,
+  //       message: MESSEGES.TEAM_MEMBER_DELETED,
+  //     });
+  //   } catch (error) {
+     
+  //     const { statusCode, message } = handleError(error);
+  //     return res.status(statusCode).json({ isSuccess: false, message });
+  //   }
+  // }
+
+  // async deactivateTeam(req: any, res: Response) {
+  //   try {
+  //     const team_id = req.params?.id;
+  //     const user = req.user;
+
+  //     if (!user) {
+  //       throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
+  //     }
+  //      await deactivateTeam(this.supabase, team_id, user.id);
+
+  //     return res.status(200).json({
+  //       isSuccess: true,
+  //       message:MESSEGES.TEAM_DELETED,
+    
+  //     });
+  //   } catch (error) {
+  
+  //     const { statusCode, message } = handleError(error);
+  //     return res.status(statusCode).json({ isSuccess: false, message });
+  //   }
+  // }
+
+
+
   async deactivateTeamMember(req: any, res: Response) {
     try {
+        const membership_id = req.params?.id;
 
-      const membership_id: any = req.params
+        if (!membership_id) {
+            throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 401);
+        }
 
-      if (!membership_id) {
-        throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 401);
-      }
+        const user = req.user;
 
-      const user = req.user;
+        if (!user) {
+            throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
+        }
 
-      if (!user) {
-        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
-      }
-       await deactivateTeamMember(this.supabase, membership_id, user.id);
+        const result = await deactivateTeamMember(this.supabase, membership_id, user.id);
 
-      return res.status(200).json({
-        isSuccess: true,
-        message: MESSEGES.TEAM_MEMBER_DELETED,
-      });
+        return res.status(200).json({
+            isSuccess: true,
+            message: result.message,
+        });
     } catch (error) {
-     
-      const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+        const { statusCode, message } = handleError(error);
+        return res.status(statusCode).json({ isSuccess: false, message });
     }
-  }
-
-  async deactivateTeam(req: any, res: Response) {
-    try {
+}
+async deactivateTeam(req: any, res: Response) {
+  try {
       const team_id = req.params?.id;
       const user = req.user;
 
       if (!user) {
-        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
+          throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-       await deactivateTeam(this.supabase, team_id, user.id);
+   
+      
+      
+
+      const result = await deactivateTeam(this.supabase, team_id, user.id);
 
       return res.status(200).json({
-        isSuccess: true,
-        message:MESSEGES.TEAM_DELETED,
-    
+          isSuccess: true,
+          message: result.message,
       });
-    } catch (error) {
-  
+  } catch (error) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
-    }
   }
+}
+
 }
 
 export default TeamController;

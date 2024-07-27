@@ -79,6 +79,7 @@ export const fetchTeamById = async (
     return await supabase
         .from("teams")
         .select("*")
+       .eq("is_team_active", true)
         .eq("id", team_id)
         .single()
 };
@@ -132,24 +133,55 @@ export const verifyInvitation = async (
     supabase: SupabaseClient,
     token: any
 ) => {
-
+    
     const { data, error, status } = await supabase
         .from("invitations")
         .select("*")
         .eq("reset_token", token?.token)
         .single();
 
+        
     if (data?.reset_token === null) {
-        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 404);
+        throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 404);
     }
 
     if (!data) {
-        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 404);
+        throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 404);
     }
     return data;
 
 };
+export const updateInvitationStatus = async (
+    supabase: SupabaseClient,
+    invitationId: string
+) => {
+    const { data, error } = await supabase
+        .from("invitations")
+        .update({ reset_token: null, status: 'active', accepted_at: new Date() })
+        .eq("id", invitationId)
+        .single();
 
+    if (error) {
+        throw new AppError(error.message, 500);
+    }
+
+    return data;
+};
+
+
+export const  validateTeamOwnerRole = async (supabase: SupabaseClient, teamId: string) => {
+    const { data: teamMembers, error } = await supabase
+      .from('invitations')
+      .select('*')
+      .eq('team_id', teamId)
+      .eq('role', 'team_owner');
+
+   console.log();
+   
+    if (teamMembers.length > 0) {
+      throw new AppError(MESSEGES.OWNER_EXISTS, 400);
+    }
+  }
 
 export const updateTeamMemberRole = async (
     supabase: SupabaseClient,
@@ -164,6 +196,7 @@ export const updateTeamMemberRole = async (
         .from('invitations')
         .select('*')
         .eq('team_id', team_id)
+        .eq('is_team_member_active', true) 
         .eq('id', member_id)
         .single();
 
@@ -187,22 +220,7 @@ export const updateTeamMemberRole = async (
     return data;
 };
 
-export const updateInvitationStatus = async (
-    supabase: SupabaseClient,
-    invitationId: string
-) => {
-    const { data, error } = await supabase
-        .from("invitations")
-        .update({ reset_token: null, status: 'active', accepted_at: new Date() })
-        .eq("id", invitationId)
-        .single();
 
-    if (error) {
-        throw new AppError(error.message, 500);
-    }
-
-    return data;
-};
 
 export async function getTeamMembership(supabase: SupabaseClient, team_id: string, email: string) {
     const { data, error } = await supabase
@@ -226,6 +244,7 @@ export const fetchAllTeams = async (supabase: SupabaseClient, organizationId: st
       .from('teams')
       .select('*', { count: 'exact' })
       .eq('organization_id', organizationId)
+     .eq('is_team_active', true)
       .order('created_at', { ascending: false });
   
     if (search) {
@@ -252,6 +271,7 @@ export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNu
         .from('invitations')
         .select('id, email, team_id, role, status, created_at', { count: 'exact' })
         .eq('team_id', team_id)
+        .eq('is_team_member_active', true)
         .order('created_at', { ascending: false });
 
 
@@ -274,42 +294,118 @@ export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNu
 };
 
 
-export async function deactivateTeamMember(supabase: SupabaseClient, membership_id: any, userId: string) {
+// export async function deactivateTeamMember(supabase: SupabaseClient, membership_id: any, userId: string) {
 
+//     const { data: membershipData, error: fetchError } = await supabase
+//         .from("invitations")
+//         .select("*")
+//         .eq("id", membership_id?.id)
+//         .single();
+
+//     if (fetchError || !membershipData) {
+//         throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 404);
+//     }
+ 
+//     const teamData = await fetchTeamById(supabase, membershipData.team_id);
+
+//     if (!teamData || userId !== teamData?.data.owner_id) {
+//         throw new AppError(
+//             MESSEGES.PERMISSION_DENIED
+//             , 403);
+//     }
+
+
+//     const { data, error: deleteError } = await supabase
+//         .from("invitations")
+//         .delete()
+//         .eq("id", membership_id?.id)
+//         .single();
+
+//     if (deleteError) {
+//         throw new AppError(deleteError.message, 500);
+//     }
+
+//     return data;
+// }
+
+// export async function deactivateTeam(supabase: SupabaseClient, team_id: string, userId: string) {
+
+//     const { data: teamData, error: fetchTeamError } = await supabase
+//         .from("teams")
+//         .select("*")
+//         .eq("id", team_id)
+//         .single();
+
+//     if (fetchTeamError || !teamData) {
+//         throw new AppError(
+
+//             MESSEGES.TEAM_NOT_FOUND, 404);
+//     }
+
+
+//     const { error: deleteTeamMembersError } = await supabase
+//         .from("invitations")
+//         .delete()
+//         .eq("team_id", team_id);
+
+//     if (deleteTeamMembersError) {
+//         throw new AppError(MESSEGES.ERROR, 500);
+//     }
+
+//     const { error: deleteTeamError } = await supabase
+//         .from("teams")
+//         .delete()
+//         .eq("id", team_id);
+
+//     if (deleteTeamError) {
+//         throw new AppError(deleteTeamError.message, 500);
+//     }
+
+//     return {
+//         message:
+//             MESSEGES.SUCCESS
+
+//     };
+// }
+
+
+export async function deactivateTeamMember(supabase: SupabaseClient, membership_id: string, userId: string) {
+    // Fetch membership data
     const { data: membershipData, error: fetchError } = await supabase
         .from("invitations")
         .select("*")
-        .eq("id", membership_id?.id)
+        .eq("id", membership_id)
         .single();
 
     if (fetchError || !membershipData) {
         throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 404);
     }
- 
+
+    // Fetch team data
     const teamData = await fetchTeamById(supabase, membershipData.team_id);
 
-    if (!teamData || userId !== teamData?.data.owner_id) {
-        throw new AppError(
-            MESSEGES.PERMISSION_DENIED
-            , 403);
-    }
+    // if (!teamData || userId !== teamData.data.owner_id) {
+    //     throw new AppError(MESSEGES.PERMISSION_DENIED, 403);
+    // }
 
-
-    const { data, error: deleteError } = await supabase
+    // Update team member status
+    const { data: updateData, error: updateError } = await supabase
         .from("invitations")
-        .delete()
-        .eq("id", membership_id?.id)
-        .single();
+        .update({ is_team_member_active: false })
+        .eq("id", membership_id);
 
-    if (deleteError) {
-        throw new AppError(deleteError.message, 500);
+    if (updateError) {
+        throw new AppError(updateError.message, 500);
     }
 
-    return data;
+    return {
+        message: MESSEGES.TEAM_MEMBER_DELETED
+    };
 }
 
-export async function deactivateTeam(supabase: SupabaseClient, team_id: string, userId: string) {
 
+export async function deactivateTeam(supabase: SupabaseClient, team_id: string, userId: string) {
+    // Fetch team data
     const { data: teamData, error: fetchTeamError } = await supabase
         .from("teams")
         .select("*")
@@ -317,33 +413,34 @@ export async function deactivateTeam(supabase: SupabaseClient, team_id: string, 
         .single();
 
     if (fetchTeamError || !teamData) {
-        throw new AppError(
-
-            MESSEGES.TEAM_NOT_FOUND, 404);
+        throw new AppError(MESSEGES.TEAM_NOT_FOUND, 404);
     }
 
+    // if (userId !== teamData.owner_id) {
+    //     throw new AppError(MESSEGES.PERMISSION_DENIED, 403);
+    // }
 
-    const { error: deleteTeamMembersError } = await supabase
+    // Update all team members' status
+    const { error: updateMembersError } = await supabase
         .from("invitations")
-        .delete()
+        .update({ is_team_member_active: false })
         .eq("team_id", team_id);
 
-    if (deleteTeamMembersError) {
-        throw new AppError(MESSEGES.ERROR, 500);
+    if (updateMembersError) {
+        throw new AppError(updateMembersError.message, 500);
     }
 
-    const { error: deleteTeamError } = await supabase
+    // Update team status
+    const { error: updateTeamError } = await supabase
         .from("teams")
-        .delete()
+        .update({ is_team_active: false })
         .eq("id", team_id);
 
-    if (deleteTeamError) {
-        throw new AppError(deleteTeamError.message, 500);
+    if (updateTeamError) {
+        throw new AppError(updateTeamError.message, 500);
     }
 
     return {
-        message:
-            MESSEGES.SUCCESS
-
+        message: MESSEGES.TEAM_DELETED
     };
 }

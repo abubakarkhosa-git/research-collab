@@ -1,49 +1,48 @@
 import { Router } from "express";
 import TeamController from "../controllers/team/teamController";
 import { supabase } from "../config/db";
-import { isAuthorized, isAuthorizedTeamOwner } from "../middleware/auth";
-
+import  {isAuthorized}  from "../middleware/auth.ts";
 const router = Router();
 const teamController = new TeamController(supabase);
 
-router.post("/createTeam", isAuthorized, isAuthorizedTeamOwner, (req, res) =>
+router.post("/createTeam", isAuthorized, (req, res) =>
   teamController.createTeam(req, res)
 );
 
-router.patch("/updateTeam", isAuthorized, isAuthorizedTeamOwner, (req, res) =>
+router.patch("/updateTeam", isAuthorized, (req, res) =>
   teamController.updateTeam(req, res)
 );
 
-router.post("/invitations", isAuthorized ,isAuthorizedTeamOwner,(req, res,next) =>
+router.post("/invitations", isAuthorized ,(req, res,next) =>
   teamController.sendInvitation(req, res,next)
 );
 
-router.get("/invitations/verify/:token", (req, res) =>
-  teamController.verifyInvitation(req, res)
-);
+// router.get("/invitations/verify/:token", (req, res) =>
+//   teamController.verifyInvitation(req, res)
+// );
 
 router.put('/members/role', isAuthorized, (req, res, next) =>
   teamController.updateTeamMemberRoleHandler(req, res, next)
 );
 
-router.get('/get_team_members', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
+router.get('/get_team_members', isAuthorized, (req, res) =>
   teamController.getAllTeamMembers(req, res)
 );
 
-router.get('/getTeams', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
+router.get('/getTeams', isAuthorized, (req, res) =>
   teamController.getAllTeams(req, res)
 );
 
-router.get('/:id', isAuthorized, isAuthorizedTeamOwner, (req, res) =>
+router.get('/:id', isAuthorized, (req, res) =>
   teamController.getSingleTeam(req, res)
 );
 
 
-router.delete("/delete_team/:id", isAuthorized, isAuthorizedTeamOwner, (req, res) =>
+router.delete("/delete_team/:id", isAuthorized, (req, res) =>
   teamController.deactivateTeam(req, res)
 );
 
-router.delete("/delete_team_member/:id", isAuthorized, isAuthorizedTeamOwner, (req, res) =>
+router.delete("/delete_team_member/:id", isAuthorized, (req, res) =>
   teamController.deactivateTeamMember(req, res)
 );
 

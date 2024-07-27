@@ -32,7 +32,7 @@ const Messages = {
   OLD_PASSWORD_INVALID: "Oops! The old password you entered is invalid. Please try again.",
   ALREADY_USED_PASSWORD: "Sorry, but you have already used this password. Please choose a new one.",
   NOT_AUTORIZED: "Oops! You are not authorized to perform this action. Please contact support for assistance.",
-  EMAIL_SENT: "Email successfully send in your account",
+  EMAIL_SENT: "Email successfully send in your registered account",
   EMAIL_NOT_VERIFIED: 'Email not Verified',
   VERIFICATION_EMAIL_SUBJECT: 'Please verify your account',
   VERIFICATION_FORGOT_SUBJECT: 'Please reset your account',
@@ -111,12 +111,13 @@ const Messages = {
   TEAM_ALREADY_DELETED: "Team is already deleted.",
   ERROR: "An error occurred while deleting the team.",
   SUCCESS: "Team and all associated members deleted successfully.",
-  ORGANIZATION_ALREADY_EXISTS:"Organization already exists",
+  ORGANIZATION_ALREADY_EXISTS:"Your Organization is already exists ",
   ORGANIZATION_CREATED: "The organization has been created successfully.",
   ALREADY_ORGANIZATION_NAME:"Organization Name Should be Unique",
   ORGANIZATION_NOT_FOUND: "The organization you are trying to access does not exist.",
   ORGANIZATION_DELETED: "The organization has been deleted successfully.",
   ORGANIZATION_UPDATED: "The organization has been updated successfully.",
+  ORGANIZATION_ALREADY_DELETED:"The organization is already deleted",
   DAILY_TIPS_SUBJECT: "Daily Tips for you",
   TRIAL_EXPIRATION_REMAINDER_SUBJECT: "Trial Expiration Reminder ",
   TRIAL_EXPIRED_SUBJECT: "Trial Expired",
@@ -137,8 +138,9 @@ const Messages = {
   PASSWORD_RESET_EMAIL_SENT: "Password reset email sent",
   PASSWORD_CHANGED_SUCCESSFULLY: "Password changed successfully",
   TOKEN_INVALID:"Invalid Token",
-  INVALID_INPUT: "Invalid input",
-  UNEXPECTED_ERROR: "An unexpected error occurred"
+  INVALID_INPUT: "Invalid input", 
+  UNEXPECTED_ERROR: "An unexpected error occurred",
+  OWNER_EXISTS: "Team owner is already exists in this Team Please choose a different Role.",
   
 
 

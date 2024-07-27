@@ -16,12 +16,11 @@ import {
   updateEmailVerificationStatus,
   updatePassword,
   updateResetToken,
+  updateStatus,
   updateUserInUsersTable,
   updateUserPassword,
   updateUserSubscription,
-  
-  //  verifyGoogleIdToken,
-  // verifyGoogleIdToken,
+  verifyToken,
 } from "../../services/user/userServices";
 
 import {
@@ -34,13 +33,14 @@ import {
   validateSubscriptionPlan,
 } from "../../services/user/userValidation";
 import { sendVerificationEmail } from "../../utils/email";
-import { AppError, handleError } from "../../utils/erroHandler";
+import { AppError, handleError } from "../../utils/erroHandler.ts";
 import { createStripeCustomer } from "../../utils/stripe";
 import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
 
 import { supabase } from "../../config/db";
-import { getUserInfo } from "../../services/user/userSocialLogin";
+import { getMicrosoftUserInfo, getUserInfo } from "../../services/user/userSocialLogin";
+
  
 
 class UserController {
@@ -50,13 +50,14 @@ class UserController {
       throw new AppError(error.details[0].message, 400);
     }
   }
+  
  
 
   public signUp = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     try {
-      this.validate(signUpSchema, req.body);
-
-      const { email, password, confirmPassword } = req.body;
+      await this.validate(signUpSchema, req.body);
+    
+      const { email, password ,token} = req.body;
       const existingUser = await findUser(email);
 
       if (existingUser) {
@@ -71,12 +72,22 @@ class UserController {
       const resetToken = nanoid(100);
       const token_expiry = new Date(Date.now() + config.emailVerifyExpiry);
 
-      await createUser({
+      let account_type = 'owner';
+      if (token) {
+        const invitationData = await verifyToken( token);
+        if (invitationData.token_expiry < new Date()) {
+          throw new AppError(MESSEGES.INVITATION_EXPIRED, 400);
+        }
+        account_type = 'member';
+        await updateStatus(invitationData.id);
+      }
+         await createUser({
         email,
         password: hashedPassword,
         resetToken,
         token_expiry,
         stripe_customer_id: stripeResponse,
+        account_type
       });
 
       await sendVerificationEmail(email, resetToken, "accountVerification", next);
@@ -84,7 +95,8 @@ class UserController {
       return res.status(201).send({ isSuccess: true, message: MESSEGES.VERIFICATION_EMAIL_SENT });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+      return res.status(statusCode).json({ isSuccess: false, message});
+
     }
   };
 
@@ -139,10 +151,8 @@ class UserController {
       }
    
 
-      const [token, refreshToken] = await Promise.all([
-        generateToken(user),
-        generateRefreshToken(user)
-      ]);
+      const token = await generateToken(user);
+      const refreshToken = await generateRefreshToken(user);
 
 
 
@@ -176,6 +186,7 @@ class UserController {
 
 
       const user = await ExistUser('users', email);
+
       if (!user) {
         throw new AppError(MESSEGES.USER_NOT_FOUND, 404);
       }
@@ -202,13 +213,12 @@ class UserController {
 
       const { newPassword } = req.body;
 
-  
-
       const user = await findUserByResetToken(token);
       if (!user) {
         throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 400);
       }
 
+      
       const hashedPassword = await bcrypt.hash(newPassword, 10);
       await updatePassword(user.email, hashedPassword);
 
@@ -224,12 +234,11 @@ class UserController {
       this.validate(ResendEmailSchema, req.body);
 
       const { email } = req.body;
+      
+      const user = await ExistUser('users', email);
 
-      const existingUser = await findUser(email);
-
-      if (!existingUser) {
-        throw new AppError(MESSEGES.USER_ALREADY_EXISTS, 400);
-
+      if (!user) {
+        throw new AppError(MESSEGES.USER_NOT_FOUND, 404);
       }
 
       const resetToken = nanoid(100);
@@ -239,19 +248,18 @@ class UserController {
 
       await sendVerificationEmail(email, resetToken, "accountVerification", next);
 
-      return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_SENT, data: { email } });
+      return res.status(201).json({ isSuccess: true, message: MESSEGES.EMAIL_SENT, data: { email } });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return next(new AppError(message, statusCode));
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
   };
 
   public changePassword = async (req: any, res: Response, next: NextFunction) => {
     try {
-      this.validate(changePasswordSchema, req.body);
+      await this.validate(changePasswordSchema, req.body);
 
       const { newPassword, password } = req.body;
-
 
       const userId = req.userId;
       const user = await getUserById(userId);
@@ -270,31 +278,32 @@ class UserController {
       return res.status(201).send({ isSuccess: true, message: MESSEGES.PASSWORD_RESET_SUCCESS });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return next(new AppError(message, statusCode));
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
 
-
-
+  
   public socialLogin = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     const { provider, token } = req.body;
-
     try {
 
-
-      if (provider !== 'google') {
+      let userObj: any;
+      if (provider === 'google') {
+        userObj = await getUserInfo(token);
+      } else if (provider === 'microsoft') {
+        userObj = await getMicrosoftUserInfo(token);
+      } else {
         console.error('Invalid Social Provider');
         throw new AppError('Invalid Social Provider', 400);
       }
 
-      const userObj: any = await getUserInfo(token);
+       userObj = await getUserInfo(token);
 
 
       if (!userObj || !userObj.sub) {
 
         throw new AppError('Invalid Oauth.', 400);
       }
-
 
       const { data: existingUser, error: userError } = userObj.email
         ? await supabase.from('users').select('*').eq('email', userObj.email).single()
@@ -327,8 +336,6 @@ class UserController {
           .single();
 
 
-        console.error('New User Error:', newUserError);
-
         if (newUserError) {
           console.error('Something went wrong while creating new user:', newUserError);
           throw new AppError('Something went wrong.', 500);
@@ -349,6 +356,7 @@ class UserController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+
   async updateUserSubscriptionPlan(req: Request, res: Response, next: NextFunction) {
     
     try {

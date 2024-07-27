@@ -8,6 +8,7 @@ export const signUpSchema = Joi.object({
     .required()
     .label('Confirm Password')
     .messages({ 'any.only': 'Password and Confirm Password do not match' }),
+    token:Joi.string().optional().allow(""),
 });
 export const signInSchema = Joi.object({
   email: Joi.string().email().required().label('Email'),

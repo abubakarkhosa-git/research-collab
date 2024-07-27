@@ -21,9 +21,6 @@ class OrganizationController {
   }
 
 
-
-  
-  
   
   async createOrganization(req: any, res: Response) {
     try {
@@ -105,11 +102,11 @@ class OrganizationController {
         throw new AppError(MESSEGES.NOT_ORGANIZATION_OWNER, 403);
       }
 
-      await deleteOrganizationService(this.supabase, organizationId);
+     const respone= await deleteOrganizationService(this.supabase, organizationId);
 
       return res.status(200).json({
         isSuccess: true,
-        message: MESSEGES.ORGANIZATION_DELETED,
+        message: respone?.message, 
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
