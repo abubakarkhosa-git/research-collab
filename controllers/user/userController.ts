@@ -164,6 +164,8 @@ class UserController {
       delete user.recovery_token
       delete user.createdat
       delete user.updatedat
+
+      
       const userSubscriptionTime = await setUserSubscriptionTime(user.subscription_plan);
 
       return res.status(200).send({
