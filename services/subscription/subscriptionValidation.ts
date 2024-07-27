@@ -208,6 +208,12 @@ export const stripeCustomerUpdateSchema = Joi.object({
   state: Joi.string().required(),
 });
 
+export const createSubscriptionSchema = Joi.object({
+  sessionId: Joi.string().required(),
+});
+
+
+
 
 // const validateCheckoutSession = (data) => {
 //   return checkoutSessionSchema.validate(data, { abortEarly: false });

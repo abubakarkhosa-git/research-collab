@@ -164,12 +164,12 @@ class UserController {
       delete user.recovery_token
       delete user.createdat
       delete user.updatedat
-
+      const userSubscriptionTime = await setUserSubscriptionTime(user.subscription_plan);
 
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SIGNIN_SUCCESSFUL,
-        data: { token, refreshToken, user },
+        data: { userSubscriptionTime,token, refreshToken, user },
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);

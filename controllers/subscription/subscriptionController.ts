@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { AppError, handleError } from '../../utils/erroHandler';
-import { checkoutSessionSchema, portalSessionSchema, stripeCustomerUpdateSchema, subscriptionSchema } from '../../services/subscription/subscriptionValidation';
+import { checkoutSessionSchema, createSubscriptionSchema, portalSessionSchema, stripeCustomerUpdateSchema, subscriptionSchema } from '../../services/subscription/subscriptionValidation';
 import Joi from "joi";
 import {
   getCompanyByConditions,
@@ -13,6 +13,7 @@ import {
 
 import {
   checkoutSession,
+  getStripeOrderDetails,
   portalSession,
   stirpeCustomerUpdate
 } from '../../utils/stripe'
@@ -173,6 +174,53 @@ class SubscriptionController {
     }
   }
   
+
+ async  createSubscription(req: any, res: Response, next: NextFunction)  {
+    try {
+
+      this.validate(createSubscriptionSchema, req.body);
+
+      const stripeUserData = await getStripeOrderDetails(req?.body?.sessionId)
+  
+      if (!stripeUserData){
+        throw new AppError(MESSEGES.SUBSCRIPTION_RETRIVED_FAILED, 400);
+      }
+    
+      let subscriptionObj = {
+        billingCycleStartDate: stripeUserData.current_period_start,
+        billingCycleEndDate: stripeUserData.current_period_end,
+        stripeSubscriptionId: stripeUserData.id,
+        planId: stripeUserData.plan.id,
+      }
+
+      const subscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
+        stripesubscriptionid: stripeUserData.id 
+      });
+
+
+      if (!subscription && stripeUserData?.status === 'active') {
+        await createSubscription(this.supabase, 'Subscriptions', {...subscriptionObj , status:true} );
+
+        return res
+          .status(201)
+          .send({ isSuccess: true, messsage: MESSEGES.COMPANY_DATA_CREATED })
+  
+      } else if (stripeUserData?.status === 'active') {
+        subscription.status = true
+        await subscription.save()
+  
+        return res
+          .status(201)
+          .send({ isSuccess: true,  message: MESSEGES.COMPANY_DATA_UPDATED })
+      }
+  
+  
+    } catch (error) {
+      console.log('Error in subscriptions handler:', error);
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).send({ isSuccess: false, message });
+    }
+  }
 }
 
 export default SubscriptionController;
