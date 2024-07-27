@@ -141,6 +141,7 @@ const Messages = {
   UNEXPECTED_ERROR: "An unexpected error occurred",
   OWNER_EXISTS: "Team owner is already exists in this Team Please choose a different Role.",
   USER_SIGN_IN:"User Sign In Successfully!",
+  SUBSCRIPTION_PLAN_SUCCESSFULY:"Subscription plan created successfully",
   
 
 

@@ -3,7 +3,6 @@ import { AppError, handleError } from '../../utils/erroHandler';
 import { checkoutSessionSchema, createSubscriptionSchema, portalSessionSchema, stripeCustomerUpdateSchema, subscriptionSchema } from '../../services/subscription/subscriptionValidation';
 import Joi from "joi";
 import {
-  getCompanyByConditions,
   getSubscriptionByConditions,
   createSubscription,
  
@@ -113,6 +112,10 @@ class SubscriptionController {
     try {
       const { object } = req.body.data || {};
       const user = req.user;
+      const  userId = user?.id;
+    
+      console.log(userId);
+      
   
       if (req.body.type === 'customer.subscription.created') {
         let requiredFields: any = {
@@ -123,6 +126,7 @@ class SubscriptionController {
           subscription_plan:object.plan.interval,
           status: true,
           price: object.items.data[0].price.id,
+         user_id: userId,
         };
         requiredFields.billingCycleStartDate = new Date(object.current_period_start * 1000);
         requiredFields.billingCycleEndDate = new Date(object.current_period_end * 1000);
@@ -181,8 +185,7 @@ class SubscriptionController {
       this.validate(createSubscriptionSchema, req.body);
 
       const stripeUserData = await getStripeOrderDetails(req?.body?.sessionId)
-  
-      if (!stripeUserData){
+        if (!stripeUserData){
         throw new AppError(MESSEGES.SUBSCRIPTION_RETRIVED_FAILED, 400);
       }
     
@@ -197,6 +200,7 @@ class SubscriptionController {
         billingCycleEndDate: formatDataAndTime(stripeUserData.current_period_end),
         stripesubscriptionid: stripeUserData.id,
         planId: stripeUserData.plan.id,
+        subscription_plan:stripeUserData?.items?.data[0]?.price?.lookup_key,
       }
 
       const subscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
@@ -205,18 +209,24 @@ class SubscriptionController {
 
 
       if (!subscription && stripeUserData?.status === 'active') {
-        await createSubscription(this.supabase, 'Subscriptions', {...subscriptionObj , status:true} );
+       const subscription2 = await createSubscription(this.supabase, 'Subscriptions', {...subscriptionObj , status:true} );
 
         return res
           .status(201)
-          .send({ isSuccess: true, messsage: MESSEGES.COMPANY_DATA_CREATED })
+          .send({ isSuccess: true, messsage: MESSEGES.COMPANY_DATA_CREATED , subscription2})
   
       } else if (stripeUserData?.status === 'active') {
-        await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, true);
+
+      await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, true);
+
+       const updatedSubscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
+        stripesubscriptionid: stripeUserData.id 
+      });
+
 
         return res
           .status(201)
-          .send({ isSuccess: true,  message: MESSEGES.COMPANY_DATA_UPDATED })
+          .send({ isSuccess: true,  message: MESSEGES.COMPANY_DATA_UPDATED ,updatedSubscription})
       }
   
   

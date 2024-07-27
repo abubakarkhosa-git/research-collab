@@ -35,7 +35,7 @@ export const resetPasswordSchema = Joi.object({
 });
 
 export const validateSubscriptionPlan = Joi.object({
-  subscriptionPlan: Joi.string().valid("free", "monthly", " yearly"),
+  subscriptionPlan: Joi.string().valid("free"),
 })
 
 export const changePasswordSchema = Joi.object({

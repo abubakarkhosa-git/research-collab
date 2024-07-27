@@ -1,14 +1,5 @@
 
-export const getCompanyByConditions = async (supabase:any,condition:any) => {
-    const { data, error } = await supabase
-        .from('company')
-        .select('*')
-        .match(condition)
-        .single();
 
-    if (error) throw new Error(error.message);
-    return data;
-};
 
 export const getSubscriptionByConditions = async (supabase: any, model: string, condition: Object, removeFields = '') => {
   console.log(condition, 'condition');
@@ -31,7 +22,8 @@ export const getSubscriptionByConditions = async (supabase: any, model: string, 
 export const createSubscription = async (supabase:any,model:string, data:Object) => {
     const { data: subscriptionData, error } = await supabase
         .from(model)
-        .insert(data).single();
+        .insert(data)
+        .single();
 
     if (error) {
         throw new Error(error.message);
@@ -44,7 +36,7 @@ export const createSubscription = async (supabase:any,model:string, data:Object)
     const { data, error } = await supabase
       .from(model)
       .update({ status }) 
-      .eq('id', subscriptionId); 
+      .eq('id', subscriptionId).single(); 
   
     if (error) {
       throw new Error(error.message);

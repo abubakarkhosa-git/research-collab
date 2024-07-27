@@ -12,9 +12,12 @@ import {
   findUserByEmail,
   findUserById,
   findUserByResetToken,
+  getCurrentSubscription,
+
   getCurrentUserSubscription,
   getSubscriptionLimits,
   getUserById,
+  getUserSubscriptionTimeFromDB,
   setUserSubscriptionTime,
   updateEmailVerificationStatus,
   updatePassword,
@@ -41,6 +44,8 @@ import { createStripeCustomer } from "../../utils/stripe";
 import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
 import { getMicrosoftUserInfo, getUserInfo } from "../../services/user/userSocialLogin";
+import { createSubscription } from "../../services/subscription/subscriptionServices.ts";
+import { supabase } from "../../config/db.ts";
 
 
  
@@ -166,12 +171,14 @@ class UserController {
       delete user.updatedat
 
 
-      const userSubscriptionTime = await setUserSubscriptionTime(user.subscription_plan);
+      const userSubscriptionTime = await getUserSubscriptionTimeFromDB(user.id);
+
+      
 
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SIGNIN_SUCCESSFUL,
-        data: { token, refreshToken  ,user: {...user, userSubscriptionTime}
+        data: { token, refreshToken  ,user: {...user,userSubscriptionTime}
         }
         ,
       });
@@ -181,6 +188,8 @@ class UserController {
 
     }
   };
+
+ 
 
   public forgotPassword = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     try {
@@ -293,46 +302,52 @@ class UserController {
  
  
   
-  
-  public updateUserSubscriptionPlan=async(req: any, res: Response, next: NextFunction) =>{
-    
+  public updateUserSubscriptionPlan = async (req: any, res: Response, next: NextFunction) => {
     try {
-      await   this.validate(validateSubscriptionPlan, req.body);
+      await this.validate(validateSubscriptionPlan, req.body);
   
-      const userId=req.user.id;
-
-      const {  subscriptionPlan } = req.body;
+      const userId = req.user.id;
+      const { subscriptionPlan } = req.body;
   
-      const user = await getUserById( userId);
+      const user = await getUserById(userId);
   
       if (!user) {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
   
-      const currentSubscription = await getCurrentUserSubscription( userId);
+      const currentSubscription = await getCurrentSubscription(userId);
   
+
       if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
         throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
       }
   
+      
       const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
       const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
-  
-      const updatedSubscription = await updateUserSubscription( userId, {
+
+
+         await createSubscription(supabase, 'Subscriptions', {
+        user_id: userId,
         subscription_plan: subscriptionPlan,
-        is_user_plan_active: true,
+        has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
         billingCycleStartDate: userSubscriptionTime.billingCycleStartDate,
         billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
-       has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
         numberOfUploads: numberOfUploads,
         numberOfAILimits: numberOfAILimits,
+        
+        
+
       });
+ 
+      
+      
   
-   const updatedUser=   await updateUserInUsersTable( userId, {
+    
+      const updatedUser = await updateUserInUsersTable(userId, {
         subscription_plan: subscriptionPlan,
         is_user_plan_active: true,
       });
-
   
       return res.status(200).send({
         isSuccess: true,
@@ -341,14 +356,15 @@ class UserController {
           userSubscriptionTime,
           updatedUser,
           numberOfUploads,
-          numberOfAILimits
-                  },
+          numberOfAILimits,
+        },
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message});
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+  
 
   public socialLogin =  async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     const { provider, token } = req.body;
