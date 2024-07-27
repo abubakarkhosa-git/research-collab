@@ -2,7 +2,7 @@
 
 
 export const getSubscriptionByConditions = async (supabase: any, model: string, condition: Object, removeFields = '') => {
-  console.log(condition, 'condition');
+
   const { data, error } = await supabase
     .from(model)
     .select(removeFields ? `*` : `*`, { count: 'exact' })
@@ -23,6 +23,7 @@ export const createSubscription = async (supabase:any,model:string, data:Object)
     const { data: subscriptionData, error } = await supabase
         .from(model)
         .insert(data)
+        .select('*')  
         .single();
 
     if (error) {
@@ -36,6 +37,7 @@ export const createSubscription = async (supabase:any,model:string, data:Object)
     const { data, error } = await supabase
       .from(model)
       .update({ status }) 
+      .select('*')
       .eq('id', subscriptionId).single(); 
   
     if (error) {

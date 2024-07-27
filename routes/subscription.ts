@@ -11,7 +11,7 @@ const router = express.Router();
 router.post('/create-checkout-session',  (req, res ,next) => stripeController.createCheckoutSession(req, res ,next))
 router.post('/create-portal-session', (req, res ,next) => stripeController.createPortalSession(req, res ,next))
 router.post('/webhook/subscription',isAuthorized, (req, res ,next) => stripeController.subscriptions(req, res ,next))
-router.post('/create-subscription',(req, res ,next) => stripeController.createSubscription(req, res ,next))
+router.post('/create-subscription',isAuthorized,(req, res ,next) => stripeController.createSubscription(req, res ,next))
 // router.post('/stripe-customer-details-update',isAuthorized,(req, res ,next) => stripeController.stripeCustomerDetailsUpdate(req, res ,next))
 
 

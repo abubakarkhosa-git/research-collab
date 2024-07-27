@@ -19,6 +19,7 @@ import {
 import { MESSEGES } from '../../constants/index'
 import { SupabaseClient } from '@supabase/supabase-js';
 import { log } from 'console';
+import { updateUserInUsersTable } from '../../services/user/userServices';
 
 class SubscriptionController {
   private supabase: SupabaseClient;
@@ -179,6 +180,8 @@ class SubscriptionController {
     try {
       
       this.validate(createSubscriptionSchema, req.body);
+      const user = req.user;
+      const  userId = user?.id;
 
       const stripeUserData = await getStripeOrderDetails(req?.body?.sessionId)
         if (!stripeUserData){
@@ -197,6 +200,9 @@ class SubscriptionController {
         stripesubscriptionid: stripeUserData.id,
         planId: stripeUserData.plan.id,
         subscription_plan:stripeUserData?.items?.data[0]?.price?.lookup_key,
+        is_user_plan_active: true,
+        price: stripeUserData?.items?.data[0]?.price?.id,
+        user_id: req.user?.id
       }
 
       const subscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
@@ -205,24 +211,25 @@ class SubscriptionController {
 
 
       if (!subscription && stripeUserData?.status === 'active') {
-       const subscription2 = await createSubscription(this.supabase, 'Subscriptions', {...subscriptionObj , status:true} );
+       const subscription= await createSubscription(this.supabase, 'Subscriptions', {...subscriptionObj , status:true} );
 
         return res
           .status(201)
-          .send({ isSuccess: true, messsage: MESSEGES.PAYMENT_DATA_CREATED , subscription2})
+          .send({ isSuccess: true, messsage: MESSEGES.PAYMENT_DATA_CREATED , subscription})
   
       } else if (stripeUserData?.status === 'active') {
 
-      await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, true);
+        const updatedSubscription  =await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, true);
 
-       const updatedSubscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
-        stripesubscriptionid: stripeUserData.id 
-      });
+        const updatedUser = await updateUserInUsersTable(userId, {
+          subscription_plan: subscriptionObj.subscription_plan,
+          is_user_plan_active: true,
 
-    
+        });
+          
         return res
           .status(201)
-          .send({ isSuccess: true,  message: MESSEGES.PAYMENT_DATA_UPDATED ,updatedSubscription})
+          .send({ isSuccess: true,  message: MESSEGES.PAYMENT_DATA_UPDATED ,updatedSubscription,updatedUser})
       }
   
   
