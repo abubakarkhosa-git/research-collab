@@ -179,7 +179,7 @@ class UserController {
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SIGNIN_SUCCESSFUL,
-        data: { token, refreshToken  ,user: {...user,userSubscriptionTime}
+        data: { token, refreshToken  ,user: {...user,subscription:userSubscriptionTime}
         }
         ,
       });
