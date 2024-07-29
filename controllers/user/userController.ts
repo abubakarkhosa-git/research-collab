@@ -138,7 +138,7 @@ class UserController {
       return res.status(statusCode).json({ isSuccess: false, message});
     }
   };
-
+ 
   public signIn = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     try {
       const { email, password } = req.body;
@@ -146,7 +146,6 @@ class UserController {
      await this.validate(signInSchema, req.body);
 
       const user = await ExistUser('users', email);
-  
       
       if (!user) {
         throw new AppError(MESSEGES.INVALID_EMAIL_OR_PASSWORD, 401);

@@ -4,7 +4,7 @@ const Messages = {
   SIGNIN_SUCCESSFULL: 'Signed in successfull',
   SIGNUP_SUCCESSFULL: 'Signed up successfull, Please select your description plan',
   SUBSCRIPTION_PLAN_SUCCESSFULL: 'Subscription plan submit successfull',
-  USER_SUBSCRIPTION_PLAN: "Since you are already using the free subscription plan, continuing will require upgrading to the paid version",
+  USER_SUBSCRIPTION_PLAN: "Since you are already using the free subscription plan",
   USER_SUBSCRIPTION_PLAN_EXPIRED: "Oh no! Your subscription plan has expired. Please choose a new plan to continue using our services",
   USER_DOES_NOT_EXIST: 'User does not Exist',
   USER_CREATION_FAILED: 'User Creation Failed',
