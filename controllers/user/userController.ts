@@ -158,8 +158,8 @@ class UserController {
       if (!user.is_email_verified) {
         throw new AppError(MESSEGES.EMAIL_NOT_VERIFIED, 403);
       }
-      const token = await generateToken({user});
-      const refreshToken = await generateRefreshToken({user});
+      const token = await generateToken(user);
+      const refreshToken = await generateRefreshToken(user);
 
       delete user.password
       delete user.resetToken
@@ -397,7 +397,7 @@ class UserController {
           const refreshToken = await generateRefreshToken({existingUser});
           return res.status(200).json({
             isSuccess: true,
-            user: existingUser,
+            user: existingUser ,
             jwtToken,
             refreshToken,
             message:MESSEGES.USER_SIGN_IN,

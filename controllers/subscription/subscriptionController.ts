@@ -199,7 +199,8 @@ class SubscriptionController {
         subscription_plan:stripeUserData?.items?.data[0]?.price?.lookup_key,
         is_user_plan_active: true,
         price: stripeUserData?.items?.data[0]?.price?.id,
-        user_id: userId
+        user_id: userId,
+        has_used_free_plan:true
       }
 
       const subscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
@@ -207,22 +208,30 @@ class SubscriptionController {
       });
 
 
+      
       if (!subscription && stripeUserData?.status === 'active') {
        const subscription= await createSubscription(this.supabase, 'Subscriptions', {...subscriptionObj , status:true} );
        const updatedUser = await updateUserInUsersTable(userId, {
         subscription_plan: subscriptionObj.subscription_plan,
         is_user_plan_active: true,
       });
+
         return res
           .status(201)
-          .send({ isSuccess: true, messsage: MESSEGES.PAYMENT_DATA_CREATED , subscription,updatedUser})
+          .send({ isSuccess: true, messsage: MESSEGES.PAYMENT_DATA_CREATED ,
+            updatedUser: {...updatedUser,subscription}
+         })
   
       } else if (stripeUserData?.status === 'active') {
 
-        const updatedSubscription  =await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, true);
+        const billingCycleStartDate = new Date(subscription?.billingCycleEndDate)
+  
+        
+        const updatedSubscription = await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, {
+          status: true,
+          billingCycleStartDate: billingCycleStartDate.toISOString()
+        });
 
-    
-       
         const updatedUser = await updateUserInUsersTable(userId, {
           subscription_plan: subscriptionObj.subscription_plan,
           is_user_plan_active: true,
@@ -231,7 +240,9 @@ class SubscriptionController {
           
         return res
           .status(201)
-          .send({ isSuccess: true,  message: MESSEGES.PAYMENT_DATA_UPDATED ,updatedSubscription,updatedUser})
+          .send({ isSuccess: true,  message: MESSEGES.PAYMENT_DATA_UPDATED ,
+            updatedUser: {...updatedUser,subscription:updatedSubscription}
+            })
       }
   
   

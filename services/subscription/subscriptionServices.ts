@@ -7,6 +7,8 @@ export const getSubscriptionByConditions = async (supabase: any, model: string, 
     .from(model)
     .select(removeFields ? `*` : `*`, { count: 'exact' })
     .match(condition)
+    .order('billingCycleEndDate', { ascending: false })
+    .limit(1)
     .single();
 
   if (error) {
@@ -33,12 +35,13 @@ export const createSubscription = async (supabase:any,model:string, data:Object)
     return subscriptionData;
 };
 
-  export const updateSubscriptionStatus = async (supabase:any,model:string, subscriptionId:string, status:Object) => {
+  export const updateSubscriptionStatus = async (supabase:any,model:string, subscriptionId:string, dataUpdated:Object) => {
     const { data, error } = await supabase
       .from(model)
-      .update({ status }) 
+      .update( dataUpdated ) 
       .select('*')
-      .eq('id', subscriptionId).single(); 
+      .eq('id', subscriptionId)
+      .single(); 
   
     if (error) {
       throw new Error(error.message);

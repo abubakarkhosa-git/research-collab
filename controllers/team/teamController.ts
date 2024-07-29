@@ -57,6 +57,9 @@ class TeamController {
 
       const user = req.user;
 
+      console.log(user);
+      
+      
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
       }

@@ -1,5 +1,6 @@
 import dotenv from 'dotenv'
 import path from 'path'
+import { supabase } from './db'
 
 const envPath = path.resolve(process.cwd(), '.env')
 dotenv.config({ path: envPath })
@@ -17,7 +18,10 @@ export default {
         password: process.env.MONGODB_PASSWORD,
     },
     supabaseDB: {
-        connectionstring: process.env.SUPABASE_CONNECTION_STRING
+        connectionstring: process.env.SUPABASE_CONNECTION_STRING,
+        supabaseUrl: process.env.SUPABASE_URL,
+        supabaseKey: process.env.SUPABASE_KEY,
+
     },
     secrets: {
         jwtSecretKey: process.env.JWT_SECRET,

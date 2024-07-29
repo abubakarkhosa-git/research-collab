@@ -9,12 +9,13 @@ import { AppError, handleError } from "../utils/erroHandler.ts";
   export const isAuthorized = async (req: any, res: any, next: any) => {
     try {
     
+     
         const bearer = req?.headers?.authorization;
        
         if (!bearer) {
           throw new AppError(MESSEGES.AUTHORIZATION_INVALID, 401);
         }
-
+      
 
         const token = bearer.split(' ')[1] || '';
 
@@ -23,18 +24,18 @@ import { AppError, handleError } from "../utils/erroHandler.ts";
         }
         
         const decodeUser = await verifyJwtToken(token);
-
-
+        
         
         if (!decodeUser) {
-          throw new AppError(MESSEGES.TOKEN_NOT_VERIFIED, 401);
-          
+          throw new AppError(MESSEGES.TOKEN_NOT_VERIFIED, 401);  
         }
+    
+        
 
     const { email } = decodeUser || {};
-
+   
     if (!email) {
-      throw new AppError("Unauthorized access", 401);
+      throw new AppError("Unauthorized access please Contact with the Administrator", 401);
     }
 
     const user = await getUserByEmail(email);
@@ -53,6 +54,7 @@ import { AppError, handleError } from "../utils/erroHandler.ts";
        
         req.user = user;
 
+
   
         
         next();
@@ -61,6 +63,7 @@ import { AppError, handleError } from "../utils/erroHandler.ts";
           res.status(statusCode).json({ message });
         }
 };
+
 
 export default isAuthorized
 
@@ -72,7 +75,7 @@ export const isAuthorizedTeamOwner = async (req: any, res: any, next: any) => {
       throw new AppError("User not authenticated", 401);
     }
 
-    if (user.accounttype === 'owner') {
+    if (user.account_type === 'owner') {
       return next();
     }
 
