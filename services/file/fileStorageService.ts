@@ -139,12 +139,14 @@ export default class FileStorageService {
 
 	async deleteFile(fromPath: string[]) {
 		try {
+			console.log('Paths to delete from storage:', fromPath)
 			const { data, error } = await supabase
 				.getClient()
 				.storage.from(this.bucketName)
 				.remove(fromPath)
 
 			if (error) {
+				console.error('Error deleting file from storage:', error)
 				throw error
 			}
 
@@ -152,8 +154,8 @@ export default class FileStorageService {
 		} catch (error) {
 			const errorResponse: ErrorStorageUploadResponse = {
 				statusCode: '500',
-				error: 'error', // TODO Change to error code
-				message: 'Unexpected error occurred during file move',
+				error: 'error',
+				message: 'Unexpected error occurred during file deletion',
 			}
 			return errorResponse
 		}

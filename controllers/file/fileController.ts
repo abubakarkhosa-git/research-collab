@@ -90,13 +90,16 @@ class FileController {
 			const { fromPath } = req.query
 			const { fileId } = req.params
 
+			console.log('Request query fromPath:', fromPath)
+			console.log('Request params fileId:', fileId)
+
 			const result = await fileService.deleteFile(fromPath, fileId)
 			if (result) {
 				res
 					.status(200)
-					.json({ success: true, message: 'File delete successfully' })
+					.json({ success: true, message: 'File deleted successfully' })
 			} else {
-				res.status(404).json({ message: 'Error delete file' })
+				res.status(404).json({ message: 'Error deleting file' })
 			}
 		} catch (error) {
 			const { statusCode, message } = handleError(error)

@@ -1,10 +1,6 @@
 import { Request, Response } from 'express'
 import { SuccessStorageResponse } from '../../types/types'
-import {
-	isErrorMoveResponse,
-	isErrorResponse,
-	isErrorUploadResponse,
-} from '../../utils/erroHandler'
+import { isErrorResponse, isErrorUploadResponse } from '../../utils/erroHandler'
 import { generateUuid } from '../../utils/uuid'
 import FolderService from '../folder/folderService'
 import FileDBService from './fileDBService'
@@ -106,19 +102,25 @@ class FileService {
 		const addIdToPath = (path: string) => {
 			return `${path}/${file_id}`
 		}
+
 		try {
 			const pathToDelete = Array.isArray(fromPath)
-				? [addIdToPath(fromPath[0])]
+				? fromPath.map(p => addIdToPath(p))
 				: [addIdToPath(fromPath)]
 			console.log('Path to delete:', pathToDelete)
-			const copyResult = await this.fileStorageService.deleteFile(pathToDelete)
-			if (isErrorResponse(copyResult)) {
+
+			const storageResult = await this.fileStorageService.deleteFile(
+				pathToDelete
+			)
+			if (isErrorResponse(storageResult)) {
+				console.error('Error response from storage service:', storageResult)
 				return false
 			}
 
 			const dbDelete = await this.fileDBService.deleteFile(file_id)
 			return dbDelete.success
 		} catch (error) {
+			console.error('Error during file deletion process:', error)
 			return false
 		}
 	}
