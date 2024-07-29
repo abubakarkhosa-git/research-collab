@@ -188,9 +188,7 @@ class UserController {
       return res.status(statusCode).json({ isSuccess: false, message});
 
     }
-  };
-
- 
+  }; 
 
   public forgotPassword = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     try {
@@ -389,16 +387,16 @@ class UserController {
       const existSocialLogin = await findSocialLoginByUidAndProvider(userObj.sub ||userObj.id, provider);
   
 
-
       if (existSocialLogin) {
         const existingUser = await findUserById(existSocialLogin.user_id);        
-      
-          const jwtToken = await generateToken({existingUser});
+        const userSubscriptionTime = await getUserSubscriptionTimeFromDB(existingUser?.id);
+
+          const token = await generateToken({existingUser});
           const refreshToken = await generateRefreshToken({existingUser});
           return res.status(200).json({
             isSuccess: true,
-            user: existingUser ,
-            jwtToken,
+            user:{...existingUser,subscription:userSubscriptionTime},
+            token,
             refreshToken,
             message:MESSEGES.USER_SIGN_IN,
           }); 
@@ -425,7 +423,7 @@ class UserController {
           });
           userId = newUser.id;
         }
-        
+        const userSubscriptionTime = await getUserSubscriptionTimeFromDB(userId);
         await createSocialLogin({
           uid: userObj.id ||userObj.sub,
           provider,
@@ -433,12 +431,13 @@ class UserController {
         });
 
         const userToSend = await findUserById(userId);
-        const jwtToken = await generateToken(userToSend.email);
+        const token = await generateToken(userToSend.email);
         const refreshToken = await generateRefreshToken(userToSend);
         return res.status(200).json({
           isSuccess: true,
-          user: userToSend,
-          jwtToken,
+         
+          user:{...userToSend,subscription:userSubscriptionTime},
+          token,
           refreshToken,
           message:MESSEGES.USER_SIGN_IN,
         });
