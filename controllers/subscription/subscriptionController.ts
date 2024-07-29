@@ -45,7 +45,6 @@ class SubscriptionController {
         customer_email: user?.email,
 
       });
-
       return res.status(201).send({
         isSuccess: true,
         message: MESSEGES.STRIPE_PAYMENT_SUCCESS,
@@ -180,10 +179,7 @@ class SubscriptionController {
       
    this.validate(createSubscriptionSchema, req.body);
       const userId = req?.user?.id;
-   
-
   
-
       const stripeUserData = await getStripeOrderDetails(req?.body?.sessionId)
         if (!stripeUserData){
         throw new AppError(MESSEGES.SUBSCRIPTION_RETRIVED_FAILED, 400);

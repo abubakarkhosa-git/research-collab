@@ -1,9 +1,8 @@
 import axios from "axios";
 import { AppError } from "../../utils/erroHandler";
 
-export async function getUserInfo(accessToken: string) {
+export async function verifyGoogleIdToken(accessToken: string) {
   try {
-    console.log(accessToken,"accessToken");
     
     const response = await axios.get('https://www.googleapis.com/oauth2/v3/userinfo', {
       headers: {
@@ -31,3 +30,22 @@ export async function getMicrosoftUserInfo(accessToken: string) {
     throw new AppError('Failed to fetch user info', 400);
   }
 }
+
+
+
+export const getFacebookUserinfo = async (accessToken:string) => {
+  try {
+  const response = await axios.get('https://graph.facebook.com/me', {
+      params: {
+          access_token: accessToken
+      }
+  });
+  return response.data;
+}
+catch (error) {
+  console.error('Error fetching user info:', error.response ? error.response.data : error.message);
+  throw new AppError('Failed to fetch user info', 400);
+}
+
+ 
+};

@@ -43,7 +43,7 @@ import { AppError, handleError } from "../../utils/erroHandler.ts";
 import { createStripeCustomer } from "../../utils/stripe";
 import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
-import { getMicrosoftUserInfo, getUserInfo } from "../../services/user/userSocialLogin";
+import {  getFacebookUserinfo, getMicrosoftUserInfo, verifyGoogleIdToken } from "../../services/user/userSocialLogin";
 import { createSubscription } from "../../services/subscription/subscriptionServices.ts";
 import { supabase } from "../../config/db.ts";
 
@@ -368,23 +368,28 @@ class UserController {
     try {
       let userObj: any;
       if (provider === 'google') {
-        userObj = await getUserInfo(token);
+        userObj = await verifyGoogleIdToken(token);
       } else if (provider === 'microsoft') {
         userObj = await getMicrosoftUserInfo(token);
-      } else {
+      }else if(provider === 'facebook')
+        userObj = await getFacebookUserinfo(token)
+        
+      else {
 
         throw new AppError('Invalid Social Provider', 400);
       }
-  
+         
       if (!userObj || !userObj.sub) {
         throw new AppError('Invalid OAuth.', 400);
       }
   
       const existSocialLogin = await findSocialLoginByUidAndProvider(userObj.sub, provider);
   
+
+
       if (existSocialLogin) {
-        const existingUser = await findUserById(existSocialLogin.user_id);
-        if (existingUser) {
+        const existingUser = await findUserById(existSocialLogin.user_id);        
+      
           const jwtToken = await generateToken(existingUser);
           const refreshToken = await generateRefreshToken(existingUser);
           return res.status(200).json({
@@ -393,18 +398,23 @@ class UserController {
             jwtToken,
             refreshToken,
             message:MESSEGES.USER_SIGN_IN,
-          });
-        } else {
-          throw new AppError('User not found.', 404);
-        }
+          }); 
+        
       } else {
-        let userId;
+
+        let userId;  
+
         const existingEmailUser = await findUserByEmail(userObj.email);
+       
+        
+        
         if (existingEmailUser) {
+          
           userId = existingEmailUser.id;
         } else {
           const stripeResponse = await createStripeCustomer(userObj.email);
-  
+          
+
           const newUser = await createUser({
             email: userObj.email,
             is_email_verified: true,
@@ -412,14 +422,15 @@ class UserController {
           });
           userId = newUser.id;
         }
+        
         await createSocialLogin({
           uid: userObj.sub,
           provider,
           user_id: userId,
         });
-  
+
         const userToSend = await findUserById(userId);
-        const jwtToken = await generateToken(userToSend);
+        const jwtToken = await generateToken(userToSend.email);
         const refreshToken = await generateRefreshToken(userToSend);
         return res.status(200).json({
           isSuccess: true,
@@ -430,10 +441,14 @@ class UserController {
         });
       }
     } catch (error) {
+      console.log(error);
+      
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   };
+
+  
 }
 
 export default UserController;

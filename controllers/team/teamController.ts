@@ -352,105 +352,56 @@ class TeamController {
   }
   
 
-  // async deactivateTeamMember(req: any, res: Response) {
-  //   try {
-
-  //     const membership_id: any = req.params
-
-  //     if (!membership_id) {
-  //       throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 401);
-  //     }
-
-  //     const user = req.user;
-
-  //     if (!user) {
-  //       throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
-  //     }
-  //      await deactivateTeamMember(this.supabase, membership_id, user.id);
-
-  //     return res.status(200).json({
-  //       isSuccess: true,
-  //       message: MESSEGES.TEAM_MEMBER_DELETED,
-  //     });
-  //   } catch (error) {
-     
-  //     const { statusCode, message } = handleError(error);
-  //     return res.status(statusCode).json({ isSuccess: false, message });
-  //   }
-  // }
-
-  // async deactivateTeam(req: any, res: Response) {
-  //   try {
-  //     const team_id = req.params?.id;
-  //     const user = req.user;
-
-  //     if (!user) {
-  //       throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
-  //     }
-  //      await deactivateTeam(this.supabase, team_id, user.id);
-
-  //     return res.status(200).json({
-  //       isSuccess: true,
-  //       message:MESSEGES.TEAM_DELETED,
-    
-  //     });
-  //   } catch (error) {
-  
-  //     const { statusCode, message } = handleError(error);
-  //     return res.status(statusCode).json({ isSuccess: false, message });
-  //   }
-  // }
-
-
-
   async deactivateTeamMember(req: any, res: Response) {
     try {
-        const membership_id = req.params?.id;
 
-        if (!membership_id) {
-            throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 401);
-        }
+      const membership_id: any = req.params
 
-        const user = req.user;
+      if (!membership_id) {
+        throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 401);
+      }
 
-        if (!user) {
-            throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
-        }
+      const user = req.user;
 
-        const result = await deactivateTeamMember(this.supabase, membership_id, user.id);
+      if (!user) {
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
+      }
+       await deactivateTeamMember(this.supabase, membership_id, user.id);
 
-        return res.status(200).json({
-            isSuccess: true,
-            message: result.message,
-        });
+      return res.status(200).json({
+        isSuccess: true,
+        message: MESSEGES.TEAM_MEMBER_DELETED,
+      });
     } catch (error) {
-        const { statusCode, message } = handleError(error);
-        return res.status(statusCode).json({ isSuccess: false, message });
+     
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
-}
-async deactivateTeam(req: any, res: Response) {
-  try {
+  }
+
+  async deactivateTeam(req: any, res: Response) {
+    try {
       const team_id = req.params?.id;
       const user = req.user;
 
       if (!user) {
-          throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-   
-      
-      
-
-      const result = await deactivateTeam(this.supabase, team_id, user.id);
+       await deactivateTeam(this.supabase, team_id, user.id);
 
       return res.status(200).json({
-          isSuccess: true,
-          message: result.message,
+        isSuccess: true,
+        message:MESSEGES.TEAM_DELETED,
+    
       });
-  } catch (error) {
+    } catch (error) {
+  
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
+    }
   }
-}
+
+
 
 }
 

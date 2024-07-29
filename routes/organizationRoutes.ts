@@ -6,11 +6,6 @@ import { isAuthorized, isAuthorizedTeamOwner } from "../middleware/auth";
 const router = Router();
 const organizationController = new OrganizationController(supabase);
 
-
-
-
-
-
 router.post("/createOrganization", isAuthorized, (req, res) =>
   organizationController.createOrganization(req, res,)
 );

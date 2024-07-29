@@ -16,7 +16,7 @@ router.patch("/updateSubscriptionPlan", isAuthorized,(req, res,next) =>
   
 
 
-router.post ("/google",userController.socialLogin)
+router.post ("/social_login",userController.socialLogin)
 
 router.post('/signin', userController.signIn);
 router.post('/forgot-password', userController.forgotPassword);
