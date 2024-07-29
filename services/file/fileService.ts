@@ -67,21 +67,22 @@ class FileService {
 		}
 	}
 
-	async moveFile(
-		fromPath: string,
-		toPath: string,
-		file_id: string,
-		folder_id: string
-	) {
+	async moveFile(fileId: string, folderId: string) {
 		try {
-			const dbMove = await this.fileDBService.moveFile(
-				toPath,
-				file_id,
-				folder_id
+			const { data, error } = await this.fileDBService.updateFileFolder(
+				fileId,
+				folderId
 			)
-			return dbMove.success
+
+			if (error) {
+				console.log('Error moving file:', error)
+				throw error
+			}
+
+			return { success: true, data }
 		} catch (error) {
-			return false
+			console.log('Exception during file move:', error)
+			return { success: false, error: error.message }
 		}
 	}
 

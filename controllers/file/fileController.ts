@@ -33,19 +33,20 @@ class FileController {
 	}
 
 	async moveFile(
-		req: Request<FileParams, {}, {}, FileMoveParams>,
+		req: Request<{ fileId: string }, {}, {}, { toFolderId: string }>,
 		res: Response
 	) {
 		try {
-			const { fromPath, toPath, folderId } = req.query
 			const { fileId } = req.params
+			const { toFolderId } = req.query
 
-			const result = await fileService.moveFile(
-				fromPath,
-				toPath,
-				fileId,
-				folderId
-			)
+			if (!toFolderId) {
+				return res
+					.status(400)
+					.json({ message: 'Missing required field: toFolderId' })
+			}
+
+			const result = await fileService.moveFile(fileId, toFolderId)
 			if (result) {
 				res
 					.status(200)

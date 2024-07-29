@@ -136,4 +136,22 @@ export default class FileDBService {
 			return { success: false, error: error.message }
 		}
 	}
+	async updateFileFolder(fileId: string, folderId: string) {
+		try {
+			const { data, error } = await supabase
+				.getClient()
+				.from('files')
+				.update({ folder_id: folderId })
+				.eq('id', fileId)
+
+			if (error) {
+				throw error
+			}
+
+			return { success: true, data }
+		} catch (error) {
+			console.error('Error updating file folder:', error)
+			return { success: false, error }
+		}
+	}
 }
