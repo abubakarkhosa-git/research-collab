@@ -18,7 +18,6 @@ import {
 } from '../../utils/stripe'
 import { MESSEGES } from '../../constants/index'
 import { SupabaseClient } from '@supabase/supabase-js';
-import { log } from 'console';
 import { updateUserInUsersTable } from '../../services/user/userServices';
 
 class SubscriptionController {

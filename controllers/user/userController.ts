@@ -138,7 +138,7 @@ class UserController {
       return res.status(statusCode).json({ isSuccess: false, message});
     }
   };
- 
+
   public signIn = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     try {
       const { email, password } = req.body;
