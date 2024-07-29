@@ -158,8 +158,8 @@ class UserController {
       if (!user.is_email_verified) {
         throw new AppError(MESSEGES.EMAIL_NOT_VERIFIED, 403);
       }
-      const token = await generateToken(user);
-      const refreshToken = await generateRefreshToken(user);
+      const token = await generateToken({user});
+      const refreshToken = await generateRefreshToken({user});
 
       delete user.password
       delete user.resetToken
@@ -379,7 +379,9 @@ class UserController {
         throw new AppError('Invalid Social Provider', 400);
       }
          
-      if (!userObj || !userObj.sub) {
+    
+      
+      if (!userObj) {
         throw new AppError('Invalid OAuth.', 400);
       }
   
@@ -390,8 +392,8 @@ class UserController {
       if (existSocialLogin) {
         const existingUser = await findUserById(existSocialLogin.user_id);        
       
-          const jwtToken = await generateToken(existingUser);
-          const refreshToken = await generateRefreshToken(existingUser);
+          const jwtToken = await generateToken({existingUser});
+          const refreshToken = await generateRefreshToken({existingUser});
           return res.status(200).json({
             isSuccess: true,
             user: existingUser,
@@ -404,15 +406,15 @@ class UserController {
 
         let userId;  
 
-        const existingEmailUser = await findUserByEmail(userObj.email);
+        const existingEmailUser = await findUserByEmail({userObj});
        
         
         
         if (existingEmailUser) {
-          
+
           userId = existingEmailUser.id;
         } else {
-          const stripeResponse = await createStripeCustomer(userObj.email);
+          const stripeResponse = await createStripeCustomer({userObj});
           
 
           const newUser = await createUser({

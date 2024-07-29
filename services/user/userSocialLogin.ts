@@ -46,6 +46,4 @@ catch (error) {
   console.error('Error fetching user info:', error.response ? error.response.data : error.message);
   throw new AppError('Failed to fetch user info', 400);
 }
-
- 
 };
