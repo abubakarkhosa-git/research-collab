@@ -1,8 +1,14 @@
 import { FolderInsert } from '../../types/types'
 import { generateUuid } from '../../utils/uuid'
 import supabase from '../db/supabase'
+import FolderDBService from './folderDBService'
 
 export default class FolderService {
+	private folderDBService: FolderDBService
+
+	constructor() {
+		this.folderDBService = new FolderDBService()
+	}
 	async getOrCreateRootFolder(userId: string) {
 		try {
 			const response = await this.getRootFolder(userId)
@@ -92,7 +98,7 @@ export default class FolderService {
 				throw folderError
 			}
 
-			return { success: true, data: folderData } // Вернуть объект с данными папки
+			return { success: true, data: folderData }
 		} catch (error) {
 			throw new Error(`Error creating folder: ${error.message}`)
 		}
@@ -145,5 +151,16 @@ export default class FolderService {
 		}
 
 		return path.reverse()
+	}
+
+	async moveFolder(folderId: string, newParentId: string) {
+		try {
+			const dbMove = await this.folderDBService.updateFolder(folderId, {
+				parent_id: newParentId,
+			})
+			return dbMove.success
+		} catch (error) {
+			return false
+		}
 	}
 }

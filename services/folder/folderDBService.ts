@@ -26,7 +26,7 @@ export default class FolderDBService {
 			}
 
 			console.log('Folder created in DB successfully:', data)
-			return { success: true, data } // Вернуть объект с данными папки
+			return { success: true, data }
 		} catch (error) {
 			console.log('Exception during folder creation:', error)
 			return { success: false, error: error.message }
@@ -56,14 +56,14 @@ export default class FolderDBService {
 		}
 	}
 
-	async updateFolder(folder_id: string, updates: Partial<FolderInsert>) {
+	async updateFolder(folderId: string, updates: Partial<FolderInsert>) {
 		try {
-			console.log('Updating folder in DB:', folder_id, updates)
+			console.log('Updating folder in DB:', folderId, updates)
 			const { data, error } = await supabase
 				.getClient()
 				.from('folders')
 				.update(updates)
-				.eq('id', folder_id)
+				.eq('id', folderId)
 				.single()
 
 			if (error) {

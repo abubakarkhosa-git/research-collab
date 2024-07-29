@@ -88,6 +88,34 @@ class FolderController {
 			return res.status(statusCode).json({ message })
 		}
 	}
+
+	async moveFolder(
+		req: Request<{ folderId: string }, {}, {}, { toParentId: string }>,
+		res: Response
+	) {
+		try {
+			const { folderId } = req.params
+			const { toParentId } = req.query
+
+			if (!toParentId) {
+				return res
+					.status(400)
+					.json({ message: 'Missing required field: toParentId' })
+			}
+
+			const result = await folderService.moveFolder(folderId, toParentId)
+			if (result) {
+				res
+					.status(200)
+					.json({ success: true, message: 'Folder moved successfully' })
+			} else {
+				res.status(404).json({ message: 'Error moving folder' })
+			}
+		} catch (error) {
+			const { statusCode, message } = handleError(error)
+			res.status(statusCode).json({ message })
+		}
+	}
 }
 
 export default new FolderController()
