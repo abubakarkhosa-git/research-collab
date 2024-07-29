@@ -9,15 +9,12 @@ interface FileParams {
 	fileId: string
 }
 
-// Define interface for query parameters
-interface FileQuery {
-	version?: string
-	format?: string
-}
 class FileController {
 	async uploadFile(req: Request, res: Response) {
 		try {
 			console.log('Upload file request received')
+			const userId = req.body.user_id
+			console.log('User ID in controller:', userId)
 			const result = await fileService.uploadFile(req, res)
 			if (result) {
 				console.log('File uploaded successfully')
@@ -40,10 +37,15 @@ class FileController {
 		res: Response
 	) {
 		try {
-			const { fromPath, toPath,folderId } = req.query
+			const { fromPath, toPath, folderId } = req.query
 			const { fileId } = req.params
 
-			const result = await fileService.moveFile(fromPath, toPath, fileId, folderId)
+			const result = await fileService.moveFile(
+				fromPath,
+				toPath,
+				fileId,
+				folderId
+			)
 			if (result) {
 				res
 					.status(200)
@@ -118,7 +120,7 @@ class FileController {
 	}
 
 	async getFileInfo(
-		req: Request<FileParams, {}, {}, { 'file_id': string }>,
+		req: Request<FileParams, {}, {}, { file_id: string }>,
 		res: Response
 	) {
 		try {

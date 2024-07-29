@@ -13,7 +13,7 @@ import FileStorageService from './fileStorageService'
 class FileService {
 	private fileStorageService: FileStorageService
 	private fileDBService: FileDBService
-	private folderService: FolderService // Создаем экземпляр FolderService
+	private folderService: FolderService
 
 	constructor() {
 		this.fileStorageService = new FileStorageService()
@@ -26,9 +26,8 @@ class FileService {
 			const id = generateUuid()
 			const file_name = req.file ? req.file.originalname : req.body.file_name
 			const user_id = req.body.user_id
-			console.log('User ID:', user_id)
+			console.log('User ID in service:', user_id)
 
-			// Получение или создание рутовой папки
 			const folderResponse = await this.folderService.getOrCreateRootFolder(
 				user_id
 			)
@@ -55,7 +54,6 @@ class FileService {
 				return false
 			}
 
-			// TODO add transaction implementation here to rollback if one of the operations fails
 			const uploadResult = await this.fileStorageService.uploadFile(
 				req,
 				res,
@@ -69,9 +67,18 @@ class FileService {
 		}
 	}
 
-	async moveFile(fromPath: string, toPath: string, file_id: string, folder_id: string) {
+	async moveFile(
+		fromPath: string,
+		toPath: string,
+		file_id: string,
+		folder_id: string
+	) {
 		try {
-			const dbMove = await this.fileDBService.moveFile(toPath, file_id,folder_id)
+			const dbMove = await this.fileDBService.moveFile(
+				toPath,
+				file_id,
+				folder_id
+			)
 			return dbMove.success
 		} catch (error) {
 			return false
@@ -99,7 +106,9 @@ class FileService {
 			return `${path}/${file_id}`
 		}
 		try {
-			const pathToDelete = Array.isArray(fromPath) ? [addIdToPath(fromPath[0])] : [addIdToPath(fromPath)]
+			const pathToDelete = Array.isArray(fromPath)
+				? [addIdToPath(fromPath[0])]
+				: [addIdToPath(fromPath)]
 			console.log('Path to delete:', pathToDelete)
 			const copyResult = await this.fileStorageService.deleteFile(pathToDelete)
 			if (isErrorResponse(copyResult)) {

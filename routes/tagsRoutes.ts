@@ -1,14 +1,18 @@
-import tagsController from '@controllers/tags/tagsController'
-import express from "express";
-
+import express from 'express'
+import tagsController from '../controllers/tags/tagsController'
 
 const router = express.Router()
 
+// Get all user tags
+router.get('/user/:userId', tagsController.getTags)
 
-router.get('/user/:userId', tagsController.getAllTags)
+// Create tag
 router.post('/', tagsController.createTag)
-router.put('/:tagId', tagsController.updateTag)
-router.delete('/:tagId', tagsController.deleteTag)
 
+// Update tag
+router.put('/:tagId', tagsController.updateTag)
+
+// Delete tag
+router.delete('/:tagId', tagsController.deleteTag)
 
 export default router

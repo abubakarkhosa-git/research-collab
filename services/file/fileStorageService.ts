@@ -28,9 +28,9 @@ export default class FileStorageService {
 	): Promise<StorageApiUploadResponse> {
 		try {
 			if (req.file) {
-				const fileBuffer = req.file.buffer;
-				const file_size = req.file.size;
-				const userId = req.body.user_idl;
+				const fileBuffer = req.file.buffer
+				const file_size = req.file.size
+				const userId = req.body.user_id
 
 				const filePath = `${userId}/${file_id}`
 
@@ -72,8 +72,8 @@ export default class FileStorageService {
 				const pdfData = await getPDFMetadataAI(fileBuffer)
 				const { data: fileData, error: fileError } =
 					await this.pdfService.setBasicMetadata(
-						{...mapAIBasicToBasicPDFInformation(pdfData),file_size},
-						file_id,
+						{ ...mapAIBasicToBasicPDFInformation(pdfData), file_size },
+						file_id
 					)
 
 				if (fileError) {
