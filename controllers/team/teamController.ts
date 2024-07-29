@@ -166,31 +166,31 @@ class TeamController {
     }
   }
 
-  // async verifyInvitation(req: Request, res: Response) {
-  //   try {
-  //     this.validate(verifyInvitationSchema, req.params);
+  async verifyInvitation(req: Request, res: Response) {
+    try {
+      this.validate(verifyInvitationSchema, req.params);
 
-  //     const token: any = req.params;
+      const token: any = req.params;
 
-  //     const invitationData = await verifyInvitation(this.supabase, token);
+      const invitationData = await verifyInvitation(this.supabase, token);
 
-  //     if (invitationData?.token_expiry < new Date()) {
-  //       throw new AppError(MESSEGES.INVITATION_EXPIRED,  400);
-  //     }
+      if (invitationData?.token_expiry < new Date()) {
+        throw new AppError(MESSEGES.INVITATION_EXPIRED,  400);
+      }
 
-  //     await updateInvitationStatus(this.supabase, invitationData?.id);
+      await updateInvitationStatus(this.supabase, invitationData?.id);
           
 
-  //     return res.status(200).json({
-  //       isSuccess: true,
-  //       message: MESSEGES.INVITATION_VERIFIED,  
-  //       token
-  //     });
-  //   } catch (error) {
-  //     const { statusCode, message } = handleError(error);
-  //     return res.status(statusCode).json({ isSuccess: false, message });
-  //   }
-  // }
+      return res.status(200).json({
+        isSuccess: true,
+        message: MESSEGES.INVITATION_VERIFIED,  
+        token
+      });
+    } catch (error) {
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  }
 
   async  updateTeamMemberRoleHandler(req: any, res: Response, next: NextFunction) {
     try {

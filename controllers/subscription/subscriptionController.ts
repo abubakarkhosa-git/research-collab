@@ -178,9 +178,11 @@ class SubscriptionController {
  async  createSubscription(req: any, res: Response, next: NextFunction)  {
     try {
       
-      this.validate(createSubscriptionSchema, req.body);
-      const user = req.user;
-      const  userId = user?.id;
+   this.validate(createSubscriptionSchema, req.body);
+      const userId = req?.user?.id;
+   
+
+  
 
       const stripeUserData = await getStripeOrderDetails(req?.body?.sessionId)
         if (!stripeUserData){
@@ -201,30 +203,35 @@ class SubscriptionController {
         subscription_plan:stripeUserData?.items?.data[0]?.price?.lookup_key,
         is_user_plan_active: true,
         price: stripeUserData?.items?.data[0]?.price?.id,
-        user_id: req.user?.id
+        user_id: userId
       }
 
       const subscription = await getSubscriptionByConditions(this.supabase, 'Subscriptions', {
-        stripesubscriptionid: stripeUserData.id 
+        stripesubscriptionid: stripeUserData?.id 
       });
 
 
       if (!subscription && stripeUserData?.status === 'active') {
        const subscription= await createSubscription(this.supabase, 'Subscriptions', {...subscriptionObj , status:true} );
-
+       const updatedUser = await updateUserInUsersTable(userId, {
+        subscription_plan: subscriptionObj.subscription_plan,
+        is_user_plan_active: true,
+      });
         return res
           .status(201)
-          .send({ isSuccess: true, messsage: MESSEGES.PAYMENT_DATA_CREATED , subscription})
+          .send({ isSuccess: true, messsage: MESSEGES.PAYMENT_DATA_CREATED , subscription,updatedUser})
   
       } else if (stripeUserData?.status === 'active') {
 
         const updatedSubscription  =await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, true);
 
+    
+       
         const updatedUser = await updateUserInUsersTable(userId, {
           subscription_plan: subscriptionObj.subscription_plan,
           is_user_plan_active: true,
-
         });
+        
           
         return res
           .status(201)

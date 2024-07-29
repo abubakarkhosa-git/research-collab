@@ -17,9 +17,9 @@ router.post("/invitations", isAuthorized ,(req, res,next) =>
   teamController.sendInvitation(req, res,next)
 );
 
-// router.get("/invitations/verify/:token", (req, res) =>
-//   teamController.verifyInvitation(req, res)
-// );
+router.get("/invitations/verify/:token", (req, res) =>
+  teamController.verifyInvitation(req, res)
+);
 
 router.put('/members/role', isAuthorized, (req, res, next) =>
   teamController.updateTeamMemberRoleHandler(req, res, next)

@@ -106,7 +106,7 @@ class OrganizationController {
 
       return res.status(200).json({
         isSuccess: true,
-        message: respone?.message, 
+        message: MESSEGES.ORGANIZATION_DELETED, 
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
@@ -114,16 +114,20 @@ class OrganizationController {
     }
   }
 
-  async updateOrganization(req: Request, res: Response) {
+  async updateOrganization(req: any, res: Response) {
     try {
       this.validate(updateOrganizationSchema, req.body);
 
       const {organizationId , name, description } = req.body;
+      const userId = req.user?.id;
 
       if(!organizationId){
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
       }
       const organization = await getOrganizationService(this.supabase, "id", organizationId);
+      if (organization.owner_id !== userId) {
+        throw new AppError(MESSEGES.NOT_ORGANIZATION_OWNER, 403);
+      }
 
       if (!organization) {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
