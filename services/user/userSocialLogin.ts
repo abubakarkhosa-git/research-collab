@@ -37,7 +37,8 @@ export const getFacebookUserinfo = async (accessToken:string) => {
   try {
   const response = await axios.get('https://graph.facebook.com/me', {
       params: {
-          access_token: accessToken
+          access_token: accessToken,
+            fields: 'email, id, name'
       }
   });
   return response.data;

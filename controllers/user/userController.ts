@@ -378,6 +378,7 @@ class UserController {
 
         throw new AppError('Invalid Social Provider', 400);
       }
+
          
     
       
@@ -385,7 +386,7 @@ class UserController {
         throw new AppError('Invalid OAuth.', 400);
       }
   
-      const existSocialLogin = await findSocialLoginByUidAndProvider(userObj.sub, provider);
+      const existSocialLogin = await findSocialLoginByUidAndProvider(userObj.sub ||userObj.id, provider);
   
 
 
@@ -406,7 +407,7 @@ class UserController {
 
         let userId;  
 
-        const existingEmailUser = await findUserByEmail({userObj});
+        const existingEmailUser = await findUserByEmail(userObj?.email);
        
         
         
@@ -414,7 +415,7 @@ class UserController {
 
           userId = existingEmailUser.id;
         } else {
-          const stripeResponse = await createStripeCustomer({userObj});
+          const stripeResponse = await createStripeCustomer(userObj?.email);
           
 
           const newUser = await createUser({
@@ -426,7 +427,7 @@ class UserController {
         }
         
         await createSocialLogin({
-          uid: userObj.sub,
+          uid: userObj.id ||userObj.sub,
           provider,
           user_id: userId,
         });
