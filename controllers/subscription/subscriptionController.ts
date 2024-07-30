@@ -18,7 +18,7 @@ import {
 } from '../../utils/stripe'
 import { MESSEGES } from '../../constants/index'
 import { SupabaseClient } from '@supabase/supabase-js';
-import { updateUserInUsersTable } from '../../services/user/userServices';
+import { findUserById, updateUserInUsersTable } from '../../services/user/userServices';
 
 class SubscriptionController {
   private supabase: SupabaseClient;
@@ -38,11 +38,11 @@ class SubscriptionController {
 
       this.validate(checkoutSessionSchema, req.body);
       const user = req.user;
-      
+      const customer = await findUserById(user?.id);
 
       const sessionURL = await checkoutSession(req.body.lookupKey, {
-        customer: user?.stripe_customer_id,
-        customer_email: user?.email,
+        customer: customer?.stripe_customer_id,
+        customer_email: customer?.email,
 
       });
       return res.status(201).send({
@@ -224,12 +224,17 @@ class SubscriptionController {
   
       } else if (stripeUserData?.status === 'active') {
 
-        const billingCycleStartDate = new Date(subscription?.billingCycleEndDate)
+        const updatedBillingCycleStartDate = new Date(subscription.billingCycleEndDate);
+        updatedBillingCycleStartDate.setDate(updatedBillingCycleStartDate.getDate() + 1); 
+        
+
+
+        // const billingCycleStartDate = new Date(subscription?.billingCycleEndDate)
   
         
         const updatedSubscription = await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, {
           status: true,
-          billingCycleStartDate: billingCycleStartDate.toISOString()
+          billingCycleStartDate: updatedBillingCycleStartDate.toISOString()
         });
 
         const updatedUser = await updateUserInUsersTable(userId, {

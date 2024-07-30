@@ -43,12 +43,12 @@ import { AppError, handleError } from "../../utils/erroHandler.ts";
 import { createStripeCustomer } from "../../utils/stripe";
 import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
-import {  getFacebookUserinfo, getMicrosoftUserInfo, verifyGoogleIdToken } from "../../services/user/userSocialLogin";
+import { getFacebookUserinfo, getMicrosoftUserInfo, verifyGoogleIdToken } from "../../services/user/userSocialLogin";
 import { createSubscription } from "../../services/subscription/subscriptionServices.ts";
 import { supabase } from "../../config/db.ts";
 
 
- 
+
 
 class UserController {
   private async validate(schema: any, data: any) {
@@ -57,14 +57,14 @@ class UserController {
       throw new AppError(error.details[0].message, 400);
     }
   }
-  
- 
 
-  public signUp = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
+
+  async signUp(req: any, res: Response, next: NextFunction) {
+
     try {
       await this.validate(signUpSchema, req.body);
-    
-      const { email, password ,token} = req.body;
+
+      const { email, password, token } = req.body;
       const existingUser = await findUser(email);
 
       if (existingUser) {
@@ -81,14 +81,14 @@ class UserController {
 
       let account_type = 'owner';
       if (token) {
-        const invitationData = await verifyToken( token);
+        const invitationData = await verifyToken(token);
         if (invitationData.token_expiry < new Date()) {
           throw new AppError(MESSEGES.INVITATION_EXPIRED, 400);
         }
         account_type = 'member';
         await updateStatus(invitationData.id);
       }
-         await createUser({
+      await createUser({
         email,
         password: hashedPassword,
         resetToken,
@@ -102,12 +102,11 @@ class UserController {
       return res.status(201).send({ isSuccess: true, message: MESSEGES.VERIFICATION_EMAIL_SENT });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message});
+      return res.status(statusCode).json({ isSuccess: false, message });
 
     }
   };
-
-  public verifyEmail = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
+  async verifyEmail(req: any, res: Response, next: NextFunction) {
     try {
       const { token } = req.params;
 
@@ -124,29 +123,29 @@ class UserController {
       if (user?.token_expiry < new Date()) {
         throw new AppError(MESSEGES.INVITATION_EXPIRED, 400);
       }
-   
-      const accessToken = await generateToken(user);
-      const refreshToken = await generateRefreshToken(user);
 
-    
+      const accessToken = await generateToken({userId:user?.id,email:user?.email});
+      const refreshToken = await generateRefreshToken({userId:user?.id,email:user?.email});
+
+
 
       await updateEmailVerificationStatus(user.email);
-     
-      return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_VERIFIED ,data:{refreshToken,accessToken},user});
+
+      return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_VERIFIED, data: { refreshToken, accessToken }, user });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message});
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
   };
+  async signIn(req: any, res: Response, next: NextFunction) {
 
-  public signIn = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
     try {
       const { email, password } = req.body;
 
-     await this.validate(signInSchema, req.body);
+      await this.validate(signInSchema, req.body);
 
       const user = await ExistUser('users', email);
-      
+
       if (!user) {
         throw new AppError(MESSEGES.INVALID_EMAIL_OR_PASSWORD, 401);
       }
@@ -158,53 +157,58 @@ class UserController {
       if (!user.is_email_verified) {
         throw new AppError(MESSEGES.EMAIL_NOT_VERIFIED, 403);
       }
-      const token = await generateToken(user);
-      const refreshToken = await generateRefreshToken(user);
+      const token = await generateToken({userId:user.id,email:user.email});
+      const refreshToken = await generateRefreshToken({userId:user.id,email:user.email});
 
-      delete user.password
-      delete user.resetToken
-      delete user.token_expiry
-      delete user.is_email_verified
-      delete user.stripe_customer_id
-      delete user.account_type
-      delete user.recovery_token
-      delete user.createdat
-      delete user.updatedat
-
+      // delete user.password
+      // delete user.resetToken
+      // delete user.token_expiry
+      // delete user.is_email_verified
+      // delete user.stripe_customer_id
+      // delete user.account_type
+      // delete user.recovery_token
+      // delete user.createdat
+      // delete user.updatedat
+      const userToSend = await findUserById(user?.id);
 
       const userSubscriptionTime = await getUserSubscriptionTimeFromDB(user?.id);
 
-      
+
 
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SIGNIN_SUCCESSFUL,
-        data: { token, refreshToken  ,user: {...user,subscription:userSubscriptionTime}
+        data: {
+          token, refreshToken, user: { ...userToSend, subscription: userSubscriptionTime }
         }
         ,
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message});
+      return res.status(statusCode).json({ isSuccess: false, message });
 
     }
-  }; 
+  };
 
-  public forgotPassword = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
+  async forgotPassword(req: any, res: Response, next: NextFunction) {
+
+  
+
     try {
-      
-     await this.validate(forgotPasswordSchema,req.body);
+
+      await this.validate(forgotPasswordSchema, req.body);
       const { email } = req.body;
 
 
       const user = await ExistUser('users', email);
+      
 
       if (!user) {
         throw new AppError(MESSEGES.USER_NOT_FOUND, 404);
       }
 
       const resetToken = nanoid(100);
-      const token_expiry = new Date(Date.now() + 10 * 60 * 1000); // expire in 10 minutes
+      const token_expiry = new Date(Date.now() + 10 * 60 * 1000); 
 
       await updateResetToken(email, resetToken, token_expiry);
 
@@ -213,17 +217,17 @@ class UserController {
       return res.status(200).send({ isSuccess: true, message: MESSEGES.PASSWORD_RESET_EMAIL_SENT });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message});
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
   };
 
-  public resetPassword = async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
+  async resetPassword(req: any, res: Response, next: NextFunction) {
     try {
       const { token } = req.params;
 
-      await  this.validate(resetPasswordSchema, req.body);
+      await this.validate(resetPasswordSchema, req.body);
 
-      const { password ,confirmPassword} = req.body;
+      const { password } = req.body;
 
       const user = await findUserByResetToken(token);
 
@@ -236,17 +240,19 @@ class UserController {
       return res.status(200).send({ isSuccess: true, message: MESSEGES.PASSWORD_CHANGED_SUCCESSFULLY });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message});
+      return res.status(statusCode).json({ isSuccess: false, message });
 
     }
   };
-  public resendEmailVerify = async (req: Request, res: Response, next: NextFunction) => {
+  async resendEmailVerify(req: any, res: Response, next: NextFunction) {
+
+
     try {
 
       await this.validate(ResendEmailSchema, req.body);
 
       const { email } = req.body;
-      
+
       const user = await ExistUser('users', email);
 
       if (!user) {
@@ -263,12 +269,12 @@ class UserController {
       return res.status(201).json({ isSuccess: true, message: MESSEGES.EMAIL_SENT, data: { email } });
     } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message});
+      return res.status(statusCode).json({ isSuccess: false, message });
 
     }
   };
+  async changePassword(req: any, res: Response, next: NextFunction) {
 
-  public changePassword = async (req: any, res: Response, next: NextFunction) => {
     try {
       await this.validate(changePasswordSchema, req.body);
 
@@ -289,61 +295,63 @@ class UserController {
       await updateUserPassword(user.id, hashedPassword);
 
       return res.status(201).send({ isSuccess: true, message: MESSEGES.PASSWORD_RESET_SUCCESS });
-    }catch (error) {
+    } catch (error) {
       const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message});
+      return res.status(statusCode).json({ isSuccess: false, message });
 
     }
   }
 
-  
 
- 
- 
-  
-  public updateUserSubscriptionPlan = async (req: any, res: Response, next: NextFunction) => {
+
+
+  async updateUserSubscriptionPlan(req: any, res: Response, next: NextFunction) {
+
+
     try {
       await this.validate(validateSubscriptionPlan, req.body);
-  
+
       const userId = req.user.id;
       const { subscriptionPlan } = req.body;
-  
+
       const user = await getUserById(userId);
-  
+
       if (!user) {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
-  
-      const currentSubscription = await getCurrentSubscription(userId);
-  
 
+      const currentSubscription = await getCurrentSubscription(userId);
+
+      if (!currentSubscription) {
+        throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
+      }
       if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
         throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
       }
-  
-      
+
+
       const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
       const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
 
 
-         await createSubscription(supabase, 'Subscriptions', {
+      await createSubscription(supabase, 'Subscriptions', {
         user_id: userId,
         subscription_plan: subscriptionPlan,
         has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
         billingCycleStartDate: userSubscriptionTime.billingCycleStartDate,
         billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
         numberOfUploads: numberOfUploads,
-        numberOfAILimits: numberOfAILimits, 
+        numberOfAILimits: numberOfAILimits,
 
       });
- 
-      
-    
+
+
+
       const updatedUser = await updateUserInUsersTable(userId, {
         subscription_plan: subscriptionPlan,
         is_user_plan_active: true,
       });
-  
+
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SUBSCRIPTION_PLAN_SUCCESSFULL,
@@ -359,9 +367,11 @@ class UserController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-  
 
-  public socialLogin =  async (req: Request, res: Response, next: NextFunction): Promise<Response> => {
+
+  async socialLogin(req: any, res: Response, next: NextFunction) {
+
+
     const { provider, token } = req.body;
     try {
       let userObj: any;
@@ -369,52 +379,50 @@ class UserController {
         userObj = await verifyGoogleIdToken(token);
       } else if (provider === 'microsoft') {
         userObj = await getMicrosoftUserInfo(token);
-      }else if(provider === 'facebook')
+      } else if (provider === 'facebook')
         userObj = await getFacebookUserinfo(token)
-        
+
       else {
 
         throw new AppError('Invalid Social Provider', 400);
       }
 
-         
-    
-      
+
+
+
       if (!userObj) {
         throw new AppError('Invalid OAuth.', 400);
       }
-  
-      const existSocialLogin = await findSocialLoginByUidAndProvider(userObj.sub ||userObj.id, provider);
-  
+
+      const existSocialLogin = await findSocialLoginByUidAndProvider(userObj.sub || userObj.id, provider);
+
 
       if (existSocialLogin) {
-        const existingUser = await findUserById(existSocialLogin.user_id);        
+        const existingUser = await findUserById(existSocialLogin.user_id);
         const userSubscriptionTime = await getUserSubscriptionTimeFromDB(existingUser?.id);
 
-          const token = await generateToken({existingUser});
-          const refreshToken = await generateRefreshToken({existingUser});
-          return res.status(200).json({
-            isSuccess: true,
-            user:{...existingUser,subscription:userSubscriptionTime},
-            token,
-            refreshToken,
-            message:MESSEGES.USER_SIGN_IN,
-          }); 
-        
+        const token = await generateToken({  userId: existingUser?.id ,email:existingUser?.email});
+        const refreshToken = await generateRefreshToken({  userId: existingUser?.id ,email:existingUser?.email});
+        return res.status(200).json({
+          isSuccess: true,
+          user: { ...existingUser, subscription: userSubscriptionTime },
+          token,
+          refreshToken,
+          message: MESSEGES.USER_SIGN_IN,
+        });
+
       } else {
 
-        let userId;  
+        let userId;
 
         const existingEmailUser = await findUserByEmail(userObj?.email);
-       
-        
-        
+
         if (existingEmailUser) {
 
           userId = existingEmailUser.id;
         } else {
           const stripeResponse = await createStripeCustomer(userObj?.email);
-          
+
 
           const newUser = await createUser({
             email: userObj.email,
@@ -425,32 +433,32 @@ class UserController {
         }
         const userSubscriptionTime = await getUserSubscriptionTimeFromDB(userId);
         await createSocialLogin({
-          uid: userObj.id ||userObj.sub,
+          uid: userObj.id || userObj.sub,
           provider,
           user_id: userId,
         });
 
         const userToSend = await findUserById(userId);
-        const token = await generateToken(userToSend.email);
-        const refreshToken = await generateRefreshToken(userToSend);
+        const token = await generateToken({userId:userToSend.id,email:userToSend.email});
+        const refreshToken = await generateRefreshToken({userId:userToSend.id,email:userToSend.email});
         return res.status(200).json({
           isSuccess: true,
-         
-          user:{...userToSend,subscription:userSubscriptionTime},
+
+          user: { ...userToSend, subscription: userSubscriptionTime },
           token,
           refreshToken,
-          message:MESSEGES.USER_SIGN_IN,
+          message: MESSEGES.USER_SIGN_IN,
         });
       }
     } catch (error) {
       console.log(error);
-      
+
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   };
 
-  
+
 }
 
 export default UserController;

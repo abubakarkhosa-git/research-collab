@@ -9,16 +9,23 @@ export const getSubscriptionByConditions = async (supabase: any, model: string, 
     .match(condition)
     .order('billingCycleEndDate', { ascending: false })
     .limit(1)
-    .single();
 
   if (error) {
     if (error.code === 'PGRST116') {
       return null;
     }
+    if (data.length === 0) {
+      return {
+        has_used_free_plan:false,
+        subscriptionPlan: null,
+        subscriptionStartDate: null,
+        subscriptionEndDate: null,
+      };
+    }
     console.log(error, 'error');
     throw new Error(error.message);
   }
-  return data;
+  return data[0];
 };
 
 export const createSubscription = async (supabase:any,model:string, data:Object) => {
