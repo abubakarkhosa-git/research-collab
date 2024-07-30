@@ -163,8 +163,6 @@ class TeamController {
       stripe_customer_id: stripeResponse,
     });
     
-
-    
     if(inivite){
       await sendVerificationEmail(email, resetToken, 'accountTeamEmailVerification', next);
     }
@@ -185,13 +183,14 @@ class TeamController {
       this.validate(verifyInvitationSchema, req.params);
 
       const token: any = req.params;
-      // const (password, confirmPassword) = req.body;
 
       const invitationData = await verifyInvitation(this.supabase, token);
 
       if (invitationData?.token_expiry < new Date()) {
         throw new AppError(MESSEGES.INVITATION_EXPIRED,  400);
       }
+
+      // 
 
       await updateInvitationStatus(this.supabase, invitationData?.id);
           

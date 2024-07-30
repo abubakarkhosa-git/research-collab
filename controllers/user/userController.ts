@@ -347,12 +347,13 @@ class UserController {
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SUBSCRIPTION_PLAN_SUCCESSFULL,
-        data: {
-          userSubscriptionTime,
-          updatedUser,
-          numberOfUploads,
-          numberOfAILimits,
-        },
+     
+
+          updatedUser: { ...updatedUser, subscription: userSubscriptionTime,   numberOfUploads,
+            numberOfAILimits, },
+          
+       
+        
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);

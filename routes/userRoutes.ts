@@ -11,8 +11,6 @@ router.post("/signup", (req, res,next) =>
   userController.signUp(req, res, next)
 );
 
-
-
 router.get('/verify-email/:token',(req,res,next)=> userController.verifyEmail(req,res,next));
 
 router.post('/resend-verify-email', (req,res,next)=> userController.resendEmailVerify(req,res,next))

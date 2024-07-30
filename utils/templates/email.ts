@@ -1,6 +1,6 @@
 import { config } from "../../config/index.js";
 
-export const generateEmailVerificationTemplate = (token: string) => {
+export const generateEmailVerificationTemplate = (token:string) => {
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -154,7 +154,8 @@ export const generateTeamEmailTemplate = (token) => {
                                                 <tr>
                                                     <td align="center">
                                                         <a href="${config.frontEndUrl}/reset-password?token=${token}" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Reset your password</a>
-                                                       </td>
+                                                        <a href="${config.frontEndUrl}/verify-email?token=${token}&type=team" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Accept Invitation</a>
+                                                    </td>
                                                 </tr>
                                             </tbody>
                                         </table>
