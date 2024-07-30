@@ -78,6 +78,46 @@ class TagsController {
 			return res.status(statusCode).json({ message })
 		}
 	}
+
+	async addTagToFile(req: Request, res: Response) {
+		try {
+			const { fileId, tagId } = req.body
+			if (!fileId || !tagId) {
+				return res.status(400).json({ message: 'Missing required fields' })
+			}
+
+			const result = await tagsService.addTagToFile(fileId, tagId)
+
+			if (result.success) {
+				return res.status(200).json(result)
+			} else {
+				return res.status(404).json({ message: 'Error adding tag to file' })
+			}
+		} catch (error) {
+			const { statusCode, message } = handleError(error)
+			return res.status(statusCode).json({ message })
+		}
+	}
+
+	async removeTagFromFile(req: Request, res: Response) {
+		try {
+			const { fileId, tagId } = req.body
+			if (!fileId || !tagId) {
+				return res.status(400).json({ message: 'Missing required fields' })
+			}
+
+			const result = await tagsService.removeTagFromFile(fileId, tagId)
+
+			if (result.success) {
+				return res.status(200).json(result)
+			} else {
+				return res.status(404).json({ message: 'Error removing tag from file' })
+			}
+		} catch (error) {
+			const { statusCode, message } = handleError(error)
+			return res.status(statusCode).json({ message })
+		}
+	}
 }
 
 export default new TagsController()

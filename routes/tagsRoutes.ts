@@ -15,4 +15,10 @@ router.put('/:tagId', tagsController.updateTag)
 // Delete tag
 router.delete('/:tagId', tagsController.deleteTag)
 
+// Add tag to file
+router.post('/addTagToFile', tagsController.addTagToFile)
+
+// Remove tag from file
+router.post('/removeTagFromFile', tagsController.removeTagFromFile)
+
 export default router

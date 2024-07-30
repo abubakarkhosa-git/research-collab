@@ -90,4 +90,79 @@ export default class TagsService {
 			return { success: false, error: error.message }
 		}
 	}
+
+	async addTagToFile(fileId: string, tagId: string) {
+		try {
+			const { data: fileData, error: fileError } = await supabase
+				.getClient()
+				.from('files')
+				.select('file_tags')
+				.eq('id', fileId)
+				.single()
+
+			if (fileError) {
+				console.log('Error retrieving file:', fileError)
+				throw fileError
+			}
+
+			let currentTags = fileData.file_tags || []
+
+			if (!currentTags.includes(tagId)) {
+				currentTags.push(tagId)
+			}
+
+			const { data, error } = await supabase
+				.getClient()
+				.from('files')
+				.update({ file_tags: currentTags })
+				.eq('id', fileId)
+
+			if (error) {
+				console.log('Error updating file tags:', error)
+				throw error
+			}
+
+			console.log('Tag added to file successfully:', data)
+			return { success: true, data }
+		} catch (error) {
+			console.log('Exception during adding tag to file:', error)
+			return { success: false, error: error.message }
+		}
+	}
+
+	async removeTagFromFile(fileId: string, tagId: string) {
+		try {
+			const { data, error } = await supabase
+				.getClient()
+				.from('files')
+				.select('file_tags')
+				.eq('id', fileId)
+				.single()
+
+			if (error) {
+				console.log('Error retrieving file:', error)
+				throw error
+			}
+
+			const fileTags = data.file_tags || []
+			const updatedTags = fileTags.filter((id: string) => id !== tagId)
+
+			const { error: updateError } = await supabase
+				.getClient()
+				.from('files')
+				.update({ file_tags: updatedTags })
+				.eq('id', fileId)
+
+			if (updateError) {
+				console.log('Error updating file tags:', updateError)
+				throw updateError
+			}
+
+			console.log('Tag removed from file successfully')
+			return { success: true, data: updatedTags }
+		} catch (error) {
+			console.log('Exception during tag removal from file:', error)
+			return { success: false, error: error.message }
+		}
+	}
 }
