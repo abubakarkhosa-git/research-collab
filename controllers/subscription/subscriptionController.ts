@@ -211,6 +211,8 @@ class SubscriptionController {
 
       
       
+      
+      
 
       if (!subscription && stripeUserData?.status === 'active') {
        const subscription= await createSubscription(this.supabase, 'Subscriptions', {...subscriptionObj , status:true} );
@@ -229,19 +231,24 @@ class SubscriptionController {
       } else if (stripeUserData?.status === 'active') {
 
 
-        // const sum = date1.getTime() + date2.getTime();
-        // const sumDate = new Date(sum);
-
-
-        const billingCycleEndDate = new Date(subscription?.billingCycleEndDate)
+     
+        const billingCycleEndDate = subscription?.billingCycleEndDate
+        const billingCycleStartDate = subscription?.billingCycleStartDate
 
       
         
         const updatedSubscription = await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, {
-          status: true,
-          billingCycleEndDate: billingCycleEndDate.toISOString()
-        });
+          
+        status: true,
+        billingCycleStartDate,
+        billingCycleEndDate:  new Date(billingCycleEndDate)
 
+        });
+      
+
+      updatedSubscription.billingCycleEndDate
+      
+        
         const updatedUser = await updateUserInUsersTable(userId, {
           subscription_plan: subscriptionObj.subscription_plan,
           is_user_plan_active: true,
