@@ -79,22 +79,15 @@ class UserController {
       const resetToken = nanoid(100);
       const token_expiry = new Date(Date.now() + config.emailVerifyExpiry);
 
-      let account_type = 'owner';
-      if (token) {
-        const invitationData = await verifyToken(token);
-        if (invitationData.token_expiry < new Date()) {
-          throw new AppError(MESSEGES.INVITATION_EXPIRED, 400);
-        }
-        account_type = 'member';
-        await updateStatus(invitationData.id);
-      }
+   
+ 
       await createUser({
         email,
         password: hashedPassword,
         resetToken,
         token_expiry,
         stripe_customer_id: stripeResponse,
-        account_type
+        
       });
 
       await sendVerificationEmail(email, resetToken, "accountVerification", next);
@@ -316,24 +309,23 @@ class UserController {
 
       const user = await getUserById(userId);
 
+      
+
       if (!user) {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
 
       const currentSubscription = await getCurrentSubscription(userId);
 
-      if (!currentSubscription) {
-        throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
-      }
+    
       if (subscriptionPlan === 'free' && currentSubscription?.has_used_free_plan) {
         throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN, 400);
       }
 
-
       const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
       const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
 
-
+    
       await createSubscription(supabase, 'Subscriptions', {
         user_id: userId,
         subscription_plan: subscriptionPlan,
@@ -386,8 +378,6 @@ class UserController {
 
         throw new AppError('Invalid Social Provider', 400);
       }
-
-
 
 
       if (!userObj) {

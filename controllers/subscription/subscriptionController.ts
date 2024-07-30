@@ -224,17 +224,12 @@ class SubscriptionController {
   
       } else if (stripeUserData?.status === 'active') {
 
-        const updatedBillingCycleStartDate = new Date(subscription.billingCycleEndDate);
-        updatedBillingCycleStartDate.setDate(updatedBillingCycleStartDate.getDate() + 1); 
-        
-
-
-        // const billingCycleStartDate = new Date(subscription?.billingCycleEndDate)
+        const billingCycleStartDate = new Date(subscription?.billingCycleEndDate)
   
         
         const updatedSubscription = await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, {
           status: true,
-          billingCycleStartDate: updatedBillingCycleStartDate.toISOString()
+          billingCycleStartDate: billingCycleStartDate.toISOString()
         });
 
         const updatedUser = await updateUserInUsersTable(userId, {

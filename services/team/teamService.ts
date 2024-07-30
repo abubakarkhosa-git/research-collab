@@ -141,11 +141,7 @@ export const verifyInvitation = async (
         .single();
 
         
-    if (data?.reset_token === null) {
-        throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 404);
-    }
-
-    if (!data) {
+    if (!data||data?.reset_token === null) {
         throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 404);
     }
     return data;

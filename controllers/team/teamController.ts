@@ -33,6 +33,8 @@ import {
 } from "../../services/team/teamValidation";
 import { sendVerificationEmail } from "../../utils/email";
 import { getOrganizationService, isOrganizationExists } from "../../services/organization/organizationService";
+import { createUser } from "../../services/user/userServices";
+import { createStripeCustomer } from "../../utils/stripe";
 
 
 class TeamController {
@@ -57,7 +59,6 @@ class TeamController {
 
       const user = req.user;
 
-      console.log(user);
       
       
       if (!user) {
@@ -79,7 +80,7 @@ class TeamController {
 
     }
 
-      const data = await createTeam(this.supabase, teamName, description, user.id , organization.id);
+      const data = await createTeam(this.supabase, teamName, description, user?.id , organization?.id);
 
       return res.status(201).json({
         isSuccess: true,
@@ -143,7 +144,6 @@ class TeamController {
           400);
       }
 
- 
       if (role === 'team_owner') {
        await validateTeamOwnerRole(this.supabase, team_id);      
       }
@@ -151,9 +151,20 @@ class TeamController {
       const resetToken = nanoid(100);
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
 
+      const stripeResponse = await createStripeCustomer(email);
 
     const inivite =  await createInviteUser(this.supabase, team_id, email, resetToken, tokenExpiry, role);
 
+    let account_type='member';
+
+    await createUser({
+      email,
+      account_type,
+      stripe_customer_id: stripeResponse,
+    });
+    
+
+    
     if(inivite){
       await sendVerificationEmail(email, resetToken, 'accountTeamEmailVerification', next);
     }
@@ -174,6 +185,7 @@ class TeamController {
       this.validate(verifyInvitationSchema, req.params);
 
       const token: any = req.params;
+      // const (password, confirmPassword) = req.body;
 
       const invitationData = await verifyInvitation(this.supabase, token);
 

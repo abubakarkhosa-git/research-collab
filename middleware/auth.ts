@@ -4,6 +4,7 @@ import { supabase } from '../config/db.js';
 import { verifyJwtToken } from "../utils/token.js";
 
 import { AppError, handleError } from "../utils/erroHandler.ts";
+import { findUserById } from '../services/user/userServices.ts';
 
 
   export const isAuthorized = async (req: any, res: any, next: any) => {
@@ -70,12 +71,14 @@ export default isAuthorized
 export const isAuthorizedTeamOwner = async (req: any, res: any, next: any) => {
   try {
     const user = req.user;
+    const accountOwner = await findUserById(user?.id);
 
-    if (!user) {
+
+    if (!accountOwner) {
       throw new AppError("User not authenticated", 401);
     }
 
-    if (user.account_type === 'owner') {
+    if (accountOwner.account_type === 'owner') {
       return next();
     }
 
