@@ -191,6 +191,8 @@ class SubscriptionController {
         return formattedDate
       }
 
+
+
       let subscriptionObj = {
         billingCycleStartDate: formatDataAndTime(stripeUserData.current_period_start),
         billingCycleEndDate: formatDataAndTime(stripeUserData.current_period_end),
@@ -217,6 +219,7 @@ class SubscriptionController {
         is_user_plan_active: true,
       });
 
+
         return res
           .status(201)
           .send({ isSuccess: true, messsage: MESSEGES.PAYMENT_DATA_CREATED ,
@@ -230,7 +233,7 @@ class SubscriptionController {
         // const sumDate = new Date(sum);
 
 
-        const billingCycleEndDate = new Date(subscription?.billingCycleEndDate.getTime())
+        const billingCycleEndDate = new Date(subscription?.billingCycleEndDate)
 
       
         
