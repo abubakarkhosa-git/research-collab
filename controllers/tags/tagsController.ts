@@ -1,6 +1,6 @@
+import { handleError } from '@utils/erroHandler'
 import { Request, Response } from 'express'
 import TagsService from '../../services/tags/tagsService'
-import { handleError } from '@utils/erroHandler'
 
 const tagsService = new TagsService()
 
@@ -31,7 +31,7 @@ class TagsController {
 			const result = await tagsService.deleteTag(tagId)
 
 			if (result.success) {
-				return res.status(200).json({ message: 'Tag deleted successfully' })
+				return res.status(200).json(result)
 			} else {
 				return res.status(404).json({ message: 'Error deleting tag' })
 			}
