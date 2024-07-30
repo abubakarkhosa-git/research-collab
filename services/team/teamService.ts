@@ -133,11 +133,10 @@ export const verifyInvitation = async (
     supabase: SupabaseClient,
     token: any
 ) => {
-    
     const { data, error, status } = await supabase
         .from("invitations")
         .select("*")
-        .eq("reset_token", token?.token)
+        .eq("reset_token", token )
         .single();
 
         
@@ -153,7 +152,7 @@ export const updateInvitationStatus = async (
 ) => {
     const { data, error } = await supabase
         .from("invitations")
-        .update({ reset_token: null, status: 'active', accepted_at: new Date() })
+        .update({  status: 'active', accepted_at: new Date() })
         .eq("id", invitationId)
         .single();
 

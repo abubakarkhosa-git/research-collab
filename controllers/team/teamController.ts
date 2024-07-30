@@ -35,6 +35,7 @@ import { sendVerificationEmail } from "../../utils/email";
 import { getOrganizationService, isOrganizationExists } from "../../services/organization/organizationService";
 import { createUser } from "../../services/user/userServices";
 import { createStripeCustomer } from "../../utils/stripe";
+import { config } from "../../config";
 
 
 class TeamController {
@@ -161,6 +162,9 @@ class TeamController {
       email,
       account_type,
       stripe_customer_id: stripeResponse,
+      resetToken,
+      token_expiry: tokenExpiry,
+      is_email_verified:true
     });
     
     if(inivite){
@@ -182,19 +186,18 @@ class TeamController {
     try {
       this.validate(verifyInvitationSchema, req.params);
 
-      const token: any = req.params;
-
+      const {token}: any = req.params;
+      const type:any = req.query.type;
+      
       const invitationData = await verifyInvitation(this.supabase, token);
 
       if (invitationData?.token_expiry < new Date()) {
         throw new AppError(MESSEGES.INVITATION_EXPIRED,  400);
       }
 
-      // 
-
+      // let  url=`${config.frontEndUrl}reset-password?token=${token}` 
+  
       await updateInvitationStatus(this.supabase, invitationData?.id);
-          
-
       return res.status(200).json({
         isSuccess: true,
         message: MESSEGES.INVITATION_VERIFIED,  

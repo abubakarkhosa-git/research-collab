@@ -207,8 +207,9 @@ class SubscriptionController {
         stripesubscriptionid: stripeUserData?.id 
       });
 
-
       
+      
+
       if (!subscription && stripeUserData?.status === 'active') {
        const subscription= await createSubscription(this.supabase, 'Subscriptions', {...subscriptionObj , status:true} );
        const updatedUser = await updateUserInUsersTable(userId, {
@@ -225,7 +226,8 @@ class SubscriptionController {
       } else if (stripeUserData?.status === 'active') {
 
         const billingCycleStartDate = new Date(subscription?.billingCycleEndDate)
-  
+
+      
         
         const updatedSubscription = await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, {
           status: true,
