@@ -139,7 +139,7 @@ class SubscriptionController {
           throw new AppError(MESSEGES.SUBSCRIPTION_ALREADY_EXISTS, 400);
         }
   
-        const subscription = await createSubscription(this.supabase, 'Subscriptions', requiredFields);
+         await createSubscription(this.supabase, 'Subscriptions', requiredFields);
   
         return res.status(201).send({
           isSuccess: true,
@@ -225,13 +225,18 @@ class SubscriptionController {
   
       } else if (stripeUserData?.status === 'active') {
 
-        const billingCycleStartDate = new Date(subscription?.billingCycleEndDate)
+
+        // const sum = date1.getTime() + date2.getTime();
+        // const sumDate = new Date(sum);
+
+
+        const billingCycleEndDate = new Date(subscription?.billingCycleEndDate.getTime())
 
       
         
         const updatedSubscription = await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, {
           status: true,
-          billingCycleStartDate: billingCycleStartDate.toISOString()
+          billingCycleEndDate: billingCycleEndDate.toISOString()
         });
 
         const updatedUser = await updateUserInUsersTable(userId, {

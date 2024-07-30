@@ -1,7 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { AppError } from "../../utils/erroHandler";
 import { MESSEGES } from "../../constants";
- 
+
 export const createTeam = async (
     supabase: SupabaseClient,
     name: string,
@@ -9,7 +9,7 @@ export const createTeam = async (
     userId: string,
     organization_id: number
 
-  
+
 ) => {
     const { data, error } = await supabase
         .from("teams")
@@ -38,13 +38,13 @@ export async function isTeamNameUnique(supabase: SupabaseClient, teamName: strin
         .select('*')
         .eq('name', teamName)
         .single()
-    
-        if(response?.error?.code==="PGRST116"){
-            return true
-        }
-       
 
-    return response?.data?.name ? false :true;
+    if (response?.error?.code === "PGRST116") {
+        return true
+    }
+
+
+    return response?.data?.name ? false : true;
 
 }
 
@@ -74,14 +74,33 @@ export const updateTeam = async (
 
 export const fetchTeamById = async (
     supabase: SupabaseClient,
-    team_id: string
+    condition: string
 ) => {
     return await supabase
         .from("teams")
         .select("*")
-       .eq("is_team_active", true)
-        .eq("id", team_id)
+        .eq("is_team_active", true)
+        .eq("id", condition)
         .single()
+};
+
+
+export const fetchTeamsById = async (
+    supabase: SupabaseClient,
+    condition: string
+) => {
+    const { data: teams, error: checkError }  = await supabase
+        .from("teams")
+        .select("id,name,description,organization_id")
+        .eq("is_team_active", true)
+        .eq("owner_id", condition)
+        if(!teams){
+            throw new AppError(MESSEGES.TEAM_NOT_FOUND, 404)
+        }
+        if (checkError) {
+            throw new AppError(checkError.message, 500);
+        }
+        return teams
 };
 
 export const createInviteUser = async (
@@ -136,11 +155,11 @@ export const verifyInvitation = async (
     const { data, error, status } = await supabase
         .from("invitations")
         .select("*")
-        .eq("reset_token", token )
+        .eq("reset_token", token)
         .single();
 
-        
-    if (!data||data?.reset_token === null) {
+
+    if (!data || data?.reset_token === null) {
         throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 404);
     }
     return data;
@@ -152,7 +171,7 @@ export const updateInvitationStatus = async (
 ) => {
     const { data, error } = await supabase
         .from("invitations")
-        .update({  status: 'active', accepted_at: new Date() })
+        .update({ status: 'active', accepted_at: new Date() })
         .eq("id", invitationId)
         .single();
 
@@ -164,19 +183,19 @@ export const updateInvitationStatus = async (
 };
 
 
-export const  validateTeamOwnerRole = async (supabase: SupabaseClient, teamId: string) => {
+export const validateTeamOwnerRole = async (supabase: SupabaseClient, teamId: string) => {
     const { data: teamMembers, error } = await supabase
-      .from('invitations')
-      .select('*')
-      .eq('team_id', teamId)
-      .eq('role', 'team_owner');
+        .from('invitations')
+        .select('*')
+        .eq('team_id', teamId)
+        .eq('role', 'team_owner');
 
-   console.log();
-   
+    console.log();
+
     if (teamMembers.length > 0) {
-      throw new AppError(MESSEGES.OWNER_EXISTS, 400);
+        throw new AppError(MESSEGES.OWNER_EXISTS, 400);
     }
-  }
+}
 
 export const updateTeamMemberRole = async (
     supabase: SupabaseClient,
@@ -185,13 +204,13 @@ export const updateTeamMemberRole = async (
     new_role: string
 ) => {
 
- 
-    
+
+
     const { data: existingMember, error: fetchError } = await supabase
         .from('invitations')
         .select('*')
         .eq('team_id', team_id)
-        .eq('is_team_member_active', true) 
+        .eq('is_team_member_active', true)
         .eq('id', member_id)
         .single();
 
@@ -236,29 +255,29 @@ export async function getTeamMembership(supabase: SupabaseClient, team_id: strin
 
 export const fetchAllTeams = async (supabase: SupabaseClient, organizationId: string, pageNumber: number, limitNumber: number, search: string) => {
     let query = supabase
-      .from('teams')
-      .select('*', { count: 'exact' })
-      .eq('organization_id', organizationId)
-     .eq('is_team_active', true)
-      .order('created_at', { ascending: false });
-  
+        .from('teams')
+        .select('*', { count: 'exact' })
+        .eq('organization_id', organizationId)
+        .eq('is_team_active', true)
+        .order('created_at', { ascending: false });
+
     if (search) {
-      query = query.ilike('name', `%${search}%`);
+        query = query.ilike('name', `%${search}%`);
     }
-  
+
     const { data: allData, count, error } = await query;
-  
+
     if (error) {
-      throw new AppError(error.message, 500);
+        throw new AppError(error.message, 500);
     }
-  
+
     const start = (pageNumber - 1) * limitNumber;
     const end = start + limitNumber;
     const paginatedData = allData.slice(start, end);
-  
+
     return { data: paginatedData, count };
-  };
-  
+};
+
 
 export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNumber: number, limitNumber: number, search: string) => {
 
@@ -300,7 +319,7 @@ export async function deactivateTeamMember(supabase: SupabaseClient, membership_
     if (fetchError || !membershipData) {
         throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 404);
     }
- 
+
     const teamData = await fetchTeamById(supabase, membershipData.team_id);
 
     if (!teamData || userId !== teamData?.data.owner_id) {

@@ -46,6 +46,7 @@ import { config } from "../../config";
 import { getFacebookUserinfo, getMicrosoftUserInfo, verifyGoogleIdToken } from "../../services/user/userSocialLogin";
 import { createSubscription } from "../../services/subscription/subscriptionServices.ts";
 import { supabase } from "../../config/db.ts";
+import {  fetchTeamsById } from "../../services/team/teamService.ts";
 
 
 
@@ -167,12 +168,13 @@ class UserController {
       const userSubscriptionTime = await getUserSubscriptionTimeFromDB(user?.id);
 
 
+      const associatedTeams = await fetchTeamsById(supabase, user?.id);
 
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SIGNIN_SUCCESSFUL,
         data: {
-          token, refreshToken, user: { ...userToSend, subscription: userSubscriptionTime }
+          token, refreshToken, user: { ...userToSend, subscription: userSubscriptionTime },associatedTeams
         }
         ,
       });
