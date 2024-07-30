@@ -11,7 +11,7 @@ class FavoritesController {
 			const result = await favoritesService.getUserFavorites(userId)
 
 			if (result.success) {
-				return res.status(200).json(result)
+				return res.status(200).json(result.data)
 			} else {
 				return res.status(404).json({ message: 'Error getting favorites' })
 			}
@@ -52,9 +52,7 @@ class FavoritesController {
 			const result = await favoritesService.deleteFromFavorites(favoriteId)
 
 			if (result.success) {
-				return res
-					.status(200)
-					.json({ message: 'Deleted from favorites successfully' })
+				return res.status(200).json(result)
 			} else {
 				return res
 					.status(404)
