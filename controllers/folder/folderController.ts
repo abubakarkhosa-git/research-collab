@@ -45,7 +45,6 @@ class FolderController {
 			const id = generateUuid()
 			const folder = { ...req.body, id }
 
-			console.log('Folder:', folder)
 			const result = await folderService.createFolder(folder)
 
 			if (result.success) {

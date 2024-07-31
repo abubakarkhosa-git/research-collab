@@ -5,7 +5,6 @@ import supabase from '../db/supabase'
 export default class FileDBService {
 	async uploadFile(file: FileInsert) {
 		try {
-			console.log('Uploading file to DB:', file)
 			const { data, error } = await supabase
 				.getClient()
 				.from('files')
@@ -21,14 +20,11 @@ export default class FileDBService {
 				])
 
 			if (error) {
-				console.log('Error uploading file to DB:', error)
 				throw error
 			}
 
-			console.log('File uploaded to DB successfully:', data)
 			return { success: true, data }
 		} catch (error) {
-			console.log('Exception during DB upload:', error)
 			return { success: false, error: error.message }
 		}
 	}
@@ -86,7 +82,6 @@ export default class FileDBService {
 
 	async deleteFile(file_id: string) {
 		try {
-			console.log('Deleting file from DB:', file_id)
 			const response = await supabase
 				.getClient()
 				.from('files')
@@ -150,7 +145,6 @@ export default class FileDBService {
 
 			return { success: true, data }
 		} catch (error) {
-			console.error('Error updating file folder:', error)
 			return { success: false, error }
 		}
 	}

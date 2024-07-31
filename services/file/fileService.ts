@@ -22,14 +22,12 @@ class FileService {
 			const id = generateUuid()
 			const file_name = req.file ? req.file.originalname : req.body.file_name
 			const user_id = req.body.user_id
-			console.log('User ID in service:', user_id)
 
 			const folderResponse = await this.folderService.getOrCreateRootFolder(
 				user_id
 			)
 
 			if (!folderResponse.success) {
-				console.error('Error getting or creating root folder:', folderResponse)
 				return false
 			}
 
@@ -43,7 +41,6 @@ class FileService {
 				folder_id: folderId,
 			}
 
-			console.log('File to upload:', file)
 
 			const dbUpload = await this.fileDBService.uploadFile(file)
 			if (!dbUpload.success) {
@@ -58,7 +55,6 @@ class FileService {
 
 			return !isErrorUploadResponse(uploadResult)
 		} catch (error) {
-			console.error('Error during file upload:', error)
 			return false
 		}
 	}
@@ -71,13 +67,11 @@ class FileService {
 			)
 
 			if (error) {
-				console.log('Error moving file:', error)
 				throw error
 			}
 
 			return { success: true, data }
 		} catch (error) {
-			console.log('Exception during file move:', error)
 			return { success: false, error: error.message }
 		}
 	}
@@ -107,20 +101,17 @@ class FileService {
 			const pathToDelete = Array.isArray(fromPath)
 				? fromPath.map(p => addIdToPath(p))
 				: [addIdToPath(fromPath)]
-			console.log('Path to delete:', pathToDelete)
 
 			const storageResult = await this.fileStorageService.deleteFile(
 				pathToDelete
 			)
 			if (isErrorResponse(storageResult)) {
-				console.error('Error response from storage service:', storageResult)
 				return false
 			}
 
 			const dbDelete = await this.fileDBService.deleteFile(file_id)
 			return dbDelete.success
 		} catch (error) {
-			console.error('Error during file deletion process:', error)
 			return false
 		}
 	}

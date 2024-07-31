@@ -44,14 +44,11 @@ export default class FavoritesService {
 				.select() // Select to get the inserted record
 
 			if (error) {
-				console.log('Error adding to favorites:', error)
 				throw error
 			}
 
-			console.log('Added to favorites successfully:', data)
 			return { success: true, data: data[0] }
 		} catch (error) {
-			console.log('Exception during adding to favorites:', error)
 			return { success: false, error: error.message }
 		}
 	}
@@ -66,14 +63,11 @@ export default class FavoritesService {
 				.select() // Select to get the deleted record
 
 			if (error) {
-				console.log('Error deleting from favorites:', error)
 				throw error
 			}
 
-			console.log('Deleted from favorites successfully', data)
 			return { success: true, data: data[0] }
 		} catch (error) {
-			console.log('Exception during deletion from favorites:', error)
 			return { success: false, error: error.message }
 		}
 	}
@@ -87,7 +81,6 @@ export default class FavoritesService {
 				.eq('user_id', userId)
 
 			if (error) {
-				console.log('Error getting favorites:', error)
 				throw error
 			}
 
@@ -134,10 +127,8 @@ export default class FavoritesService {
 				folders: folders,
 			}
 
-			console.log('Retrieved favorites successfully:', resultData)
 			return { success: true, data: resultData }
 		} catch (error) {
-			console.log('Exception during retrieval of favorites:', error)
 			return { success: false, error: error.message }
 		}
 	}

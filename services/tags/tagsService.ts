@@ -16,14 +16,11 @@ export default class TagsService {
 				])
 
 			if (error) {
-				console.log('Error creating tag:', error)
 				throw error
 			}
 
-			console.log('Tag created successfully:', data)
 			return { success: true, data }
 		} catch (error) {
-			console.log('Exception during tag creation:', error)
 			return { success: false, error: error.message }
 		}
 	}
@@ -37,14 +34,11 @@ export default class TagsService {
 				.eq('id', tagId)
 
 			if (error) {
-				console.log('Error deleting tag:', error)
 				throw error
 			}
 
-			console.log('Tag deleted successfully')
 			return { success: true }
 		} catch (error) {
-			console.log('Exception during tag deletion:', error)
 			return { success: false, error: error.message }
 		}
 	}
@@ -58,14 +52,11 @@ export default class TagsService {
 				.eq('user_id', userId)
 
 			if (error) {
-				console.log('Error getting tags:', error)
 				throw error
 			}
 
-			console.log('Retrieved tags successfully:', data)
 			return { success: true, data }
 		} catch (error) {
-			console.log('Exception during tags retrieval:', error)
 			return { success: false, error: error.message }
 		}
 	}
@@ -79,14 +70,11 @@ export default class TagsService {
 				.eq('id', tagId)
 
 			if (error) {
-				console.log('Error updating tag:', error)
 				throw error
 			}
 
-			console.log('Tag updated successfully:', data)
 			return { success: true, data }
 		} catch (error) {
-			console.log('Exception during tag update:', error)
 			return { success: false, error: error.message }
 		}
 	}
@@ -101,7 +89,6 @@ export default class TagsService {
 				.single()
 
 			if (fileError) {
-				console.log('Error retrieving file:', fileError)
 				throw fileError
 			}
 
@@ -118,14 +105,11 @@ export default class TagsService {
 				.eq('id', fileId)
 
 			if (error) {
-				console.log('Error updating file tags:', error)
 				throw error
 			}
 
-			console.log('Tag added to file successfully:', data)
 			return { success: true, data }
 		} catch (error) {
-			console.log('Exception during adding tag to file:', error)
 			return { success: false, error: error.message }
 		}
 	}
@@ -140,7 +124,6 @@ export default class TagsService {
 				.single()
 
 			if (error) {
-				console.log('Error retrieving file:', error)
 				throw error
 			}
 
@@ -154,14 +137,11 @@ export default class TagsService {
 				.eq('id', fileId)
 
 			if (updateError) {
-				console.log('Error updating file tags:', updateError)
 				throw updateError
 			}
 
-			console.log('Tag removed from file successfully')
 			return { success: true, data: updatedTags }
 		} catch (error) {
-			console.log('Exception during tag removal from file:', error)
 			return { success: false, error: error.message }
 		}
 	}

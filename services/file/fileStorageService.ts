@@ -139,14 +139,12 @@ export default class FileStorageService {
 
 	async deleteFile(fromPath: string[]) {
 		try {
-			console.log('Paths to delete from storage:', fromPath)
 			const { data, error } = await supabase
 				.getClient()
 				.storage.from(this.bucketName)
 				.remove(fromPath)
 
 			if (error) {
-				console.error('Error deleting file from storage:', error)
 				throw error
 			}
 

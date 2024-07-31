@@ -94,7 +94,6 @@ export default class FolderService {
 				.single()
 
 			if (folderError) {
-				console.log('Error creating folder:', folderError)
 				throw folderError
 			}
 
@@ -104,7 +103,7 @@ export default class FolderService {
 		}
 	}
 
-	async deleteFolder(folderId) {
+	async deleteFolder(folderId: string) {
 		try {
 			const { data, error } = await supabase
 				.getClient()
@@ -113,13 +112,11 @@ export default class FolderService {
 				.eq('id', folderId)
 
 			if (error) {
-				console.log('Error deleting folder:', error)
 				return { success: false, error: error.message }
 			}
 
 			return { success: true, data }
 		} catch (error) {
-			console.log('Exception during folder deletion:', error)
 			return { success: false, error: error.message }
 		}
 	}
