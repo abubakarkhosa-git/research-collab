@@ -244,7 +244,7 @@ class SubscriptionController {
         billingCycleEndDate:  new Date(billingCycleEndDate)
 
         });
-      
+    
 
       updatedSubscription.billingCycleEndDate
       

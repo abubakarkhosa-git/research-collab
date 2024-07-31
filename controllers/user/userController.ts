@@ -125,7 +125,7 @@ class UserController {
 
       await updateEmailVerificationStatus(user.email);
 
-      return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_VERIFIED, data: { refreshToken, accessToken }, user });
+      return res.status(201).send({ isSuccess: true, message: MESSEGES.EMAIL_VERIFIED, data: { refreshToken, token:accessToken }, user });
     } catch (error) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
