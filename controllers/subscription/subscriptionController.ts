@@ -233,20 +233,19 @@ class SubscriptionController {
 
      
         const billingCycleEndDate = subscription?.billingCycleEndDate
-        const billingCycleStartDate = subscription?.billingCycleStartDate
+        // const billingCycleStartDate = subscription?.billingCycleStartDate
 
       
         
         const updatedSubscription = await updateSubscriptionStatus(this.supabase, 'Subscriptions', subscription.id, {
           
         status: true,
-        billingCycleStartDate,
+        // billingCycleStartDate,
         billingCycleEndDate:  new Date(billingCycleEndDate)
 
         });
     
 
-      updatedSubscription.billingCycleEndDate
       
         
         const updatedUser = await updateUserInUsersTable(userId, {

@@ -60,8 +60,6 @@ class TeamController {
 
       const user = req.user;
 
-      
-      
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
       }
@@ -164,7 +162,8 @@ class TeamController {
       stripe_customer_id: stripeResponse,
       resetToken,
       token_expiry: tokenExpiry,
-      is_email_verified:true
+      is_email_verified:true,
+      is_user_plan_active:true
     });
     
     if(inivite){
@@ -250,12 +249,15 @@ class TeamController {
       }
 
       const user = req.user;
+      
 
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
       }
 
-
+if(user.account_type==='member'){
+  
+}
       const { data, count, error }: any = await fetchAllTeamMembers(this.supabase, team_id, pageNumber, limitNumber, search);
       if (error) {
         throw new AppError(error.message, 500);

@@ -45,6 +45,8 @@ import { findUserById } from '../services/user/userServices.ts';
       throw new AppError("Username not Found", 401);
     }
 
+    // console.log(user, "user");
+    
         // let currentDate = new Date();
 
         // if (new Date(user.expirysubscriptiondate) < currentDate) {
@@ -84,7 +86,6 @@ export const isAuthorizedTeamOwner = async (req: any, res: any, next: any) => {
 
     throw new AppError("User is not authorized to access this resource", 403);
   } catch (error) {
-    console.log(error, "error");
     const { statusCode, message } = handleError(error);
     return res.status(statusCode).json({ isSuccess: false, message });
   }

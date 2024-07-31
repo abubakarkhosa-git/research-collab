@@ -101,6 +101,7 @@ const Messages = {
   PAGE_LIMIT: "Page limit should be at least 5.",
   INVALID_ID: "The team ID is invalid.",
   OWNER_NOT_ALLOWED: "You cannot send an invitation to yourself.",
+  MEMBER_PERMISSIONS_ARE_RESTRICTED:"Member Permissions are Restricted",
   UPDATE_TEAM_ROLE: "Team member role updated successfully.",
   TEAM_MEMBERS: "Team members retrieved successfully.",
   TEAM_MEMBER_DELETED: "Team member deleted successfully.",

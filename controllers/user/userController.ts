@@ -118,8 +118,8 @@ class UserController {
         throw new AppError(MESSEGES.INVITATION_EXPIRED, 400);
       }
 
-      const accessToken = await generateToken({userId:user?.id,email:user?.email});
-      const refreshToken = await generateRefreshToken({userId:user?.id,email:user?.email});
+      const accessToken = await generateToken({userId:user?.id,email:user?.email,account_type:user?.account_type});
+      const refreshToken = await generateRefreshToken({userId:user?.id,email:user?.email,account_type:user?.account_type});
 
 
 
@@ -151,8 +151,8 @@ class UserController {
       if (!user.is_email_verified) {
         throw new AppError(MESSEGES.EMAIL_NOT_VERIFIED, 403);
       }
-      const token = await generateToken({userId:user.id,email:user.email});
-      const refreshToken = await generateRefreshToken({userId:user.id,email:user.email});
+      const token = await generateToken({userId:user.id,email:user.email,account_type:user.account_type});
+      const refreshToken = await generateRefreshToken({userId:user.id,email:user.email,account_type:user.account_type});
 
       // delete user.password
       // delete user.resetToken
@@ -281,7 +281,12 @@ class UserController {
       if (!user) {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
+
+  
       const match = await bcrypt.compare(password, user.password);
+
+
+
       if (!match) {
         throw new AppError(MESSEGES.PASSWORD_INVALID, 400);
       }
@@ -325,10 +330,11 @@ class UserController {
       }
 
       const userSubscriptionTime = await setUserSubscriptionTime(subscriptionPlan);
+
       const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
 
     
-      await createSubscription(supabase, 'Subscriptions', {
+    const userSubscription =  await createSubscription(supabase, 'Subscriptions', {
         user_id: userId,
         subscription_plan: subscriptionPlan,
         has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
@@ -351,8 +357,8 @@ class UserController {
         message: MESSEGES.SUBSCRIPTION_PLAN_SUCCESSFULL,
      
 
-          updatedUser: { ...updatedUser, subscription: userSubscriptionTime,   numberOfUploads,
-            numberOfAILimits, },
+          updatedUser: { ...updatedUser, subscription: userSubscription,   
+           },
           
        
         
@@ -394,8 +400,8 @@ class UserController {
         const existingUser = await findUserById(existSocialLogin.user_id);
         const userSubscriptionTime = await getUserSubscriptionTimeFromDB(existingUser?.id);
 
-        const token = await generateToken({  userId: existingUser?.id ,email:existingUser?.email});
-        const refreshToken = await generateRefreshToken({  userId: existingUser?.id ,email:existingUser?.email});
+        const token = await generateToken({  userId: existingUser?.id ,email:existingUser?.email  ,account_type:existingUser?.account_type});
+        const refreshToken = await generateRefreshToken({  userId: existingUser?.id ,email:existingUser?.email, account_type:existingUser?.account_type});
         return res.status(200).json({
           isSuccess: true,
           user: { ...existingUser, subscription: userSubscriptionTime },
@@ -432,8 +438,8 @@ class UserController {
         });
 
         const userToSend = await findUserById(userId);
-        const token = await generateToken({userId:userToSend.id,email:userToSend.email});
-        const refreshToken = await generateRefreshToken({userId:userToSend.id,email:userToSend.email});
+        const token = await generateToken({userId:userToSend.id,email:userToSend.email,account_type:userToSend.account_type});
+        const refreshToken = await generateRefreshToken({userId:userToSend.id,email:userToSend.email  ,account_type:userToSend.account_type});
         return res.status(200).json({
           isSuccess: true,
 
