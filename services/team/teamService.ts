@@ -253,7 +253,7 @@ export async function getTeamMembership(supabase: SupabaseClient, team_id: strin
 
 
 
-export const fetchAllTeams = async (supabase: SupabaseClient, organizationId: string, pageNumber: number, limitNumber: number, search: string) => {
+export const fetchAllTeams = async (supabase: SupabaseClient, organizationId: string, pageNumber: number, limitNumber: number, search: string,teamFilter: any = {}) => {
     let query = supabase
       .from('teams')
       .select('*', { count: 'exact' })
@@ -264,7 +264,14 @@ export const fetchAllTeams = async (supabase: SupabaseClient, organizationId: st
     if (search) {
       query = query.ilike('name', `%${search}%`);
     }
-  
+ 
+
+    if (Object.keys(teamFilter).length) {
+        query = query.eq('owner_id', teamFilter.id);
+     }
+
+
+
     const { data: allData, count, error } = await query;
   
     if (error) {
@@ -279,8 +286,9 @@ export const fetchAllTeams = async (supabase: SupabaseClient, organizationId: st
   };
   
 
-export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNumber: number, limitNumber: number, search: string) => {
+export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNumber: number, limitNumber: number, search: string, memberFilter: any = {}  ) => {
 
+    
     let query = supabase
         .from('invitations')
         .select('id, email, team_id, role, status, created_at', { count: 'exact' })
@@ -292,6 +300,12 @@ export const fetchAllTeamMembers = async (supabase: any, team_id: string, pageNu
     if (search) {
         query = query.ilike('email', `%${search}%`);
     }
+
+    
+    if (Object.keys(memberFilter).length) {
+        query = query.eq('email', memberFilter.email);
+     }
+
 
 
     const { data: allData, count, error } = await query;

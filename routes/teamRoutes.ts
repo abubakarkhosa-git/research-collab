@@ -25,11 +25,11 @@ router.put('/members/role', isAuthorized,isAuthorizedTeamOwner, (req, res, next)
   teamController.updateTeamMemberRoleHandler(req, res, next)
 );
 
-router.get('/get_team_members', isAuthorized, isAuthorizedTeamOwner,(req, res) =>
+router.get('/get_team_members', isAuthorized,(req, res) =>
   teamController.getAllTeamMembers(req, res)
 );
 
-router.get('/getTeams', isAuthorized,isAuthorizedTeamOwner, (req, res) =>
+router.get('/getTeams', isAuthorized, (req, res) =>
   teamController.getAllTeams(req, res)
 );
 

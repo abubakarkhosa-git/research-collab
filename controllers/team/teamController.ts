@@ -255,10 +255,14 @@ class TeamController {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
       }
 
-if(user.account_type==='member'){
-  
-}
-      const { data, count, error }: any = await fetchAllTeamMembers(this.supabase, team_id, pageNumber, limitNumber, search);
+      let memberFilter: any = {};
+      if (user.account_type === 'member') {
+        memberFilter = { email: user.email };  
+      }
+
+
+      
+      const { data, count, error }: any = await fetchAllTeamMembers(this.supabase, team_id, pageNumber, limitNumber, search,memberFilter);
       if (error) {
         throw new AppError(error.message, 500);
       }
@@ -308,7 +312,9 @@ if(user.account_type==='member'){
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-  
+
+    
+      
       const organization = await getOrganizationService(this.supabase, "owner_id", user.id);
   
       if (!organization) {
@@ -321,8 +327,13 @@ if(user.account_type==='member'){
           currentPage: pageNumber,
         });
       }
+      let teamFilter: any = {};
+      if (user.account_type === 'member') {
+        teamFilter = { id: user.id };  
+      }
   
-      const { data, count } = await fetchAllTeams(this.supabase, organization.id, pageNumber, limitNumber, search);
+      
+      const { data, count } = await fetchAllTeams(this.supabase, organization.id, pageNumber, limitNumber, search,teamFilter);
   
       return res.status(200).json({
         isSuccess: true,

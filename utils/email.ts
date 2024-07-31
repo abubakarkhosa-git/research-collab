@@ -14,7 +14,7 @@ const apiKey = '537653f3-72aa-4f2e-a960-af84e8c5cded';
 const userKey = 'cabca79b-d1d3-4a6a-a6e2-06431ff101cf';
 const apiUrl = 'https://api.enginemailer.com/RESTAPI/V2/Submission/SendEmail';
 
-const templates: Record<string, (token: string) => string> = {
+const templates: Record<string, (token: string,email:string) => string> = {
     accountVerification: generateEmailVerificationTemplate,
     accountForgotPassword: generateForgotEmailTemplate,
     accountTeamEmailVerification: generateTeamEmailTemplate,
@@ -43,7 +43,7 @@ export const sendVerificationEmail = async (
     try {
         const func = templates[templateName];
         const subject = subjects[templateName];
-        const html = func(resetToken);
+        const html = func(resetToken,email);
 
         const response = await axios.post(apiUrl, {
             UserKey: userKey,
@@ -83,7 +83,7 @@ export const sendEmail = async (
     try {
         const func = templates[templateName];
         const subject = subjects[templateName];
-        const html = func(timeDiff !== undefined ? timeDiff.toString() : '');
+        const html = func(timeDiff !== undefined ? timeDiff.toString() : '',email);
 
         const response = await axios.post(apiUrl, {
             UserKey: userKey,
