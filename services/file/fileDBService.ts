@@ -1,6 +1,6 @@
 import supabase from "../db/supabase";
-import {generateUuid} from "@utils/uuid";
-import {FileDB, FileInsert} from "types/types";
+import {generateUuid} from "../../utils/uuid";
+import {FileDB, FileInsert} from "../../types/types";
 
 export default class FileDBService {
     async uploadFile(file: FileInsert) {

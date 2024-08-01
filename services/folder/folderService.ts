@@ -22,18 +22,17 @@ export default class FolderService {
                 throw error;
             }
 
-            const subfolders = [];
-            const files = [];
+            const subfolders: string[] = [];
+            const files: string[] = [];
             for (const item of data) {
-                if (item.metadata  === null) {
-                    subfolders.push(item.name);
+                if (item.metadata === null) {
+                    subfolders.push(item.name); 
                 } else {
-                    if (item.metadata.size > 0) {
-                        files.push(item.name);
+                    if ((item.metadata.size ?? 0) > 0) {
+                        files.push(item.name); 
                     }
                 }
             }
-
             return { subfolders, files };
         } catch (error) {
             throw error;

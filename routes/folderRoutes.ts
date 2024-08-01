@@ -1,6 +1,6 @@
 import express from "express";
 
-import folderController from "@controllers/folder/folderController";
+import folderController from "../controllers/folder/folderController";
 
 const router = express.Router();
 
