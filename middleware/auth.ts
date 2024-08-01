@@ -4,7 +4,7 @@ import supabase from "../services/db/supabase.js";
 import { verifyJwtToken } from "../utils/token.js";
 
 import { AppError, handleError } from "../utils/erroHandler.ts";
-import { findUserById } from '../services/user/userServices.ts';
+import { findUserByEmail, findUserById } from '../services/user/userServices.ts';
 
 
 export const isAuthorized = async (req: any, res: any, next: any) => {
@@ -39,7 +39,7 @@ export const isAuthorized = async (req: any, res: any, next: any) => {
       throw new AppError("Unauthorized access please Contact with the Administrator", 401);
     }
 
-    const user = await getUserByEmail(email);
+    const user = await findUserByEmail(email);
 
     if (!user) {
       throw new AppError("Username not Found", 401);
@@ -73,7 +73,6 @@ export const isAuthorizedTeamOwner = async (req: any, res: any, next: any) => {
     const user = req.user;
     const accountOwner = await findUserById(user?.id);
 
-    console.log(accountOwner);
 
     if (!accountOwner) {
       throw new AppError("User not authenticated", 401);
@@ -91,19 +90,6 @@ export const isAuthorizedTeamOwner = async (req: any, res: any, next: any) => {
     return res.status(statusCode).json({ isSuccess: false, message });
   }
 };
-const getUserByEmail = async (email: string) => {
-  const { data, error } = await supabase.getClient()
-    .from("users")
-    .select("*")
-    .eq("email", email)
-    .single();
 
-
-  if (error) {
-    throw new Error("Error fetching user");
-  }
-
-  return data;
-};
 
 
