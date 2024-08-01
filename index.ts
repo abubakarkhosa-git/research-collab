@@ -11,7 +11,6 @@ import organizationRoute from "./routes/organizationRoutes"
 import { subscribeCronJob } from './utils/crone';
 import userRoutes from "./routes/userRoutes"
 
-// import stripeCustomerRoute from './routes/stripeCustomer';
 const port = process.env.PORT || 5000;
 
 import pdfRoutes from './routes/pdfRoutes';
@@ -29,7 +28,7 @@ const io = new SocketIOServer(server, {
 });
 app.use(cors({
   origin: "http://localhost:3000",
-  methods: ["GET", "POST"],
+  methods: ["GET", "POST","PATCH","DELETE","PUT"],
   credentials: true 
 }));
 app.use(bodyParser.json());
@@ -40,7 +39,6 @@ app.use('/api/v1/team', teamRoutes);
 app.use('/api/v1/stipe', stipeRoute);
 app.use('/api/v1/organization', organizationRoute);
 
-// app.use('/api/stripeCustomer', stripeCustomerRoute);
 
 app.use('/api/folders', folderRoutes);
 app.use('/api/files', fileRoutes);
@@ -50,12 +48,10 @@ app.get('/api/', (req: Request, res: Response) => {
   res.send('default root path');
 });
 
-// app.listen(port, () => {
-//     subscribeCronJob()
-//     console.log(`Example app listening on port ${port}`)
-// })
+
 socketUse(io);
 
 server.listen(port, () => {
+  subscribeCronJob()
   console.log(`Server is running on port ${port}`);
 });

@@ -17,7 +17,7 @@ import {
   deactivateTeamMember,
   deactivateTeam,
   isTeamNameUnique,
-  getTeamMembership,
+  
   updateTeamMemberRole,
   validateTeamOwnerRole,
 } from "../../services/team/teamService";
@@ -323,13 +323,13 @@ class TeamController {
         });
       }
       let teamFilter: any = {};
-      if (user.account_type === 'member') {
-        teamFilter = { email: user.email };
-      }
+      // if (user.account_type === 'member') {
+      //   teamFilter = { email: user.email };
+      // }
 
 
 
-      const { data, count } = await fetchAllTeams(organization?.id, pageNumber, limitNumber, search, teamFilter);
+      const { data, count } = await fetchAllTeams(organization?.id, pageNumber, limitNumber, search);
 
       return res.status(200).json({
         isSuccess: true,

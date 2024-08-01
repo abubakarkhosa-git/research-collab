@@ -230,23 +230,6 @@ export const updateTeamMemberRole = async (
 
 
 
-export async function getTeamMembership( team_id: string, email: string) {
-    const { data, error } = await supabase.getClient()
-        .from("invitations")
-        .select("*")
-        .eq("email", email)
-        .eq("team_id", team_id)
-        .single();
-
-    if (error) {
-        throw new AppError(error.message, 500);
-    }
-
-    return data;
-}
-
-
-
 export const fetchAllTeams = async ( organizationId: string, pageNumber: number, limitNumber: number, search: string,teamFilter: any = {}) => {
 
 
@@ -259,24 +242,24 @@ export const fetchAllTeams = async ( organizationId: string, pageNumber: number,
   
 
       
-      let teamIds: string[] = [];
+    //   let teamIds: string[] = [];
       
-      if (teamFilter.email) {
-        const { data: invitations, error: invitationError } = await supabase.getClient()
-          .from('invitations')
-          .select('team_id')
-          .eq('email', teamFilter.email);
+    //   if (teamFilter.email) {
+    //     const { data: invitations, error: invitationError } = await supabase.getClient()
+    //       .from('invitations')
+    //       .select('team_id')
+    //       .eq('email', teamFilter.email);
   
-        if (invitationError) {
-          throw new AppError(invitationError.message, 500);
-        }
+    //     if (invitationError) {
+    //       throw new AppError(invitationError.message, 500);
+    //     }
   
-        teamIds = invitations.map((invitation: { team_id: string }) => invitation.team_id);
-      }
+    //     teamIds = invitations.map((invitation: { team_id: string }) => invitation.team_id);
+    //   }
 
  
       
-     query = query.in("id", teamIds);
+    //  query = query.in("id", teamIds);
       
 
       
