@@ -1,10 +1,9 @@
 import { Router } from "express";
 import OrganizationController from "../controllers/organization/organizationController";
-import { supabase } from "../config/db";
-import { isAuthorized, isAuthorizedTeamOwner } from "../middleware/auth";
+import { isAuthorized } from "../middleware/auth";
 
 const router = Router();
-const organizationController = new OrganizationController(supabase);
+const organizationController = new OrganizationController();
 
 router.post("/createOrganization", isAuthorized, (req, res) =>
   organizationController.createOrganization(req, res,)

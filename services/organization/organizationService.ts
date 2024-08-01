@@ -1,5 +1,6 @@
-import { SupabaseClient } from "@supabase/supabase-js";
 import { AppError } from "../../utils/erroHandler";
+import supabase from "../db/supabase";
+
 
 interface Organization {
   name: string;
@@ -9,10 +10,8 @@ interface Organization {
   userId: string;
 }
 
-
-
-export const createOrganizationService = async (supabase: SupabaseClient, organization: Organization) => {
-  const { data, error } = await supabase
+export const createOrganizationService = async ( organization: Organization) => {
+  const { data, error } = await supabase.getClient()
     .from('organizations')
     .insert([
       {
@@ -32,12 +31,9 @@ export const createOrganizationService = async (supabase: SupabaseClient, organi
   return data;
 };
 
-
-
-
-export async function getOrganizationService(supabase: SupabaseClient, column: string, value: string) {
+export async function getOrganizationService( column: string, value: string) {
   
-  const { data, error } = await supabase
+  const { data, error } = await supabase.getClient()
     .from('organizations')
     .select('*')
     .eq(column, value)
@@ -47,9 +43,9 @@ export async function getOrganizationService(supabase: SupabaseClient, column: s
   return data;
 }
 
-export async function getAllOrganization(supabase: SupabaseClient, column: string, value: string) {
+export async function getAllOrganization( column: string, value: string) {
   
-  const { data, error } = await supabase
+  const { data, error } = await supabase.getClient()
     .from('organizations')
     .select('*')
     .eq(column, value);
@@ -58,8 +54,8 @@ export async function getAllOrganization(supabase: SupabaseClient, column: strin
   return data;
 }
 
-export async function isOrganizationExists(supabase: SupabaseClient, userId: string) {
-  const { data, error } = await supabase
+export async function isOrganizationExists( userId: string) {
+  const { data, error } = await supabase.getClient()
     .from('organizations')
     .select('*')
     .eq('owner_id', userId)
@@ -69,8 +65,8 @@ export async function isOrganizationExists(supabase: SupabaseClient, userId: str
   return !!data;
 }
 
-export async function isOrganizationNameUnique(supabase: SupabaseClient, name: string): Promise<boolean> {
-  const { data, error } = await supabase
+export async function isOrganizationNameUnique( name: string): Promise<boolean> {
+  const { data, error } = await supabase.getClient()
     .from('organizations')
     .select('*')
     .eq('name', name)
@@ -84,8 +80,8 @@ export async function isOrganizationNameUnique(supabase: SupabaseClient, name: s
   return !data;
 }
 
-export async function isUpdateOrganizationNameUnique(supabase: SupabaseClient, name: string, organizationId?: string) {
-  let query = supabase
+export async function isUpdateOrganizationNameUnique( name: string, organizationId?: string) {
+  let query = supabase.getClient()
     .from('organizations')
     .select('id')
     .eq('name', name);
@@ -103,9 +99,9 @@ export async function isUpdateOrganizationNameUnique(supabase: SupabaseClient, n
 }
 
 
-export async function deleteOrganizationService(supabase: SupabaseClient, organizationId: string) {
+export async function deleteOrganizationService( organizationId: string) {
 
-  const { data: teams, error: teamError } = await supabase
+  const { data: teams, error: teamError } = await supabase.getClient()
     .from('teams')
     .select('id')
     .eq('organization_id', organizationId);
@@ -118,7 +114,7 @@ export async function deleteOrganizationService(supabase: SupabaseClient, organi
   if (teams && teams.length > 0) {
     const teamIds = teams.map(team => team.id);
 
-    const { error: teamMembersError } = await supabase
+    const { error: teamMembersError } = await supabase.getClient()
       .from('invitations')
       .delete()
       .in('team_id', teamIds);
@@ -128,7 +124,7 @@ export async function deleteOrganizationService(supabase: SupabaseClient, organi
     }
 
 
-    const { error: teamsError } = await supabase
+    const { error: teamsError } = await supabase.getClient()
       .from('teams')
       .delete()
       .in('id', teamIds);
@@ -139,7 +135,7 @@ export async function deleteOrganizationService(supabase: SupabaseClient, organi
   }
 
 
-  const { error: organizationError } = await supabase
+  const { error: organizationError } = await supabase.getClient()
     .from('organizations')
     .delete()
     .eq('id', organizationId);
@@ -150,8 +146,8 @@ export async function deleteOrganizationService(supabase: SupabaseClient, organi
 }
 
 
-export async function updateOrganizationService(supabase: SupabaseClient, organizationId: string, updates: any) {
-  const { data, error } = await supabase
+export async function updateOrganizationService( organizationId: string, updates: any) {
+  const { data, error } = await supabase.getClient()
     .from('organizations')
     .update(updates)
     .eq('id', organizationId)

@@ -5,7 +5,6 @@ import {FileMoveParams} from "../../types/types";
 
 const fileService = new fileServiceClass();
 
-
 class FileController {
     async uploadFile(req: Request, res: Response) {
         try {

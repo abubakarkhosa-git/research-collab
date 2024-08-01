@@ -2,10 +2,8 @@
 import express from 'express';
 import UserController from "../controllers/user/userController.ts";
 import isAuthorized from '../middleware/auth.ts';
-
 const router = express.Router();
 const userController = new UserController();
-
 
 router.post("/signup", (req, res,next) =>
   userController.signUp(req, res, next)

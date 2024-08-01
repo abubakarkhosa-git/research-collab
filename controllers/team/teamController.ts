@@ -35,15 +35,10 @@ import { sendVerificationEmail } from "../../utils/email";
 import { getOrganizationService, isOrganizationExists } from "../../services/organization/organizationService";
 import { createUser } from "../../services/user/userServices";
 import { createStripeCustomer } from "../../utils/stripe";
-import { config } from "../../config";
 
 
 class TeamController {
-  private supabase: SupabaseClient;
 
-  constructor(supabase: SupabaseClient) {
-    this.supabase = supabase;
-  }
 
   private validate(schema: Joi.ObjectSchema, data: any) {
     const { error } = schema.validate(data);
@@ -61,25 +56,25 @@ class TeamController {
       const user = req.user;
 
       if (!user) {
-        throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
       const teamName = name.toLowerCase();
 
-      const isUnique = await isTeamNameUnique(this.supabase, teamName);
-  
+      const isUnique = await isTeamNameUnique(teamName);
+
       if (!isUnique) {
-        throw new AppError(MESSEGES.ALREADY_TEAM_NAME,400);
+        throw new AppError(MESSEGES.ALREADY_TEAM_NAME, 400);
       }
 
-      const organization = await   getOrganizationService(this.supabase , "owner_id" ,user?.id)
+      const organization = await getOrganizationService("owner_id", user?.id)
 
 
-      if(!organization) {
-      throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND,400);
+      if (!organization) {
+        throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 400);
 
-    }
+      }
 
-      const data = await createTeam(this.supabase, teamName, description, user?.id , organization?.id);
+      const data = await createTeam(teamName, description, user?.id, organization?.id);
 
       return res.status(201).json({
         isSuccess: true,
@@ -96,32 +91,32 @@ class TeamController {
 
   async updateTeam(req: any, res: Response) {
     try {
-        this.validate(updateTeamSchema, req.body);
+      this.validate(updateTeamSchema, req.body);
 
-        const { name, description, team_id } = req.body;
+      const { name, description, team_id } = req.body;
 
-        const response: any = await fetchTeamById(this.supabase, team_id);
+      const response: any = await fetchTeamById(team_id);
 
-        if (response?.data?.name !== name) {
-            const isUnique = await isTeamNameUnique(this.supabase, name);
+      if (response?.data?.name !== name) {
+        const isUnique = await isTeamNameUnique( name);
 
-            if (!isUnique) {
-                throw new AppError(MESSEGES.UNIQUE_TEAM_NAME, 400);
-            }
+        if (!isUnique) {
+          throw new AppError(MESSEGES.UNIQUE_TEAM_NAME, 400);
         }
+      }
 
-        const data = await updateTeam(this.supabase, team_id, name, description);
+      const data = await updateTeam(team_id, name, description);
 
-        return res.status(200).json({
-            isSuccess: true,
-            message: MESSEGES.TEAM_UPDATED,
-            team: data,
-        });
+      return res.status(200).json({
+        isSuccess: true,
+        message: MESSEGES.TEAM_UPDATED,
+        team: data,
+      });
     } catch (error) {
-        const { statusCode, message } = handleError(error);
-        return res.status(statusCode).json({ isSuccess: false, message });
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
-}
+  }
   async sendInvitation(req: any, res: Response, next: NextFunction) {
     try {
 
@@ -131,7 +126,7 @@ class TeamController {
 
       const user = req.user;
 
-      const team = await fetchTeamById(this.supabase, team_id);
+      const team = await fetchTeamById(team_id);
 
       if (team?.error) {
         throw new AppError(MESSEGES.TEAM_NOT_FOUND, 400);
@@ -144,38 +139,38 @@ class TeamController {
       }
 
       if (role === 'team_owner') {
-       await validateTeamOwnerRole(this.supabase, team_id);      
+        await validateTeamOwnerRole(team_id);
       }
-  
+
       const resetToken = nanoid(100);
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
 
       const stripeResponse = await createStripeCustomer(email);
 
-    const inivite =  await createInviteUser(this.supabase, team_id, email, resetToken, tokenExpiry, role);
+      const inivite = await createInviteUser( team_id, email, resetToken, tokenExpiry, role);
 
-    let account_type='member';
+      let account_type = 'member';
 
-    await createUser({
-      email,
-      account_type,
-      stripe_customer_id: stripeResponse,
-      resetToken,
-      token_expiry: tokenExpiry,
-      is_email_verified:true,
-      is_user_plan_active:true
-    });
-    
-    if(inivite){
-      await sendVerificationEmail(email, resetToken, 'accountTeamEmailVerification', next);
-    }
-  
+      await createUser({
+        email,
+        account_type,
+        stripe_customer_id: stripeResponse,
+        resetToken,
+        token_expiry: tokenExpiry,
+        is_email_verified: true,
+        is_user_plan_active: true
+      });
+
+      if (inivite) {
+        await sendVerificationEmail(email, resetToken, 'accountTeamEmailVerification', next);
+      }
+
       return res.status(201).json({
         isSuccess: true,
         message: MESSEGES.INVITATION_SENT,
       });
 
-    } catch (error) {  
+    } catch (error) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -185,21 +180,20 @@ class TeamController {
     try {
       this.validate(verifyInvitationSchema, req.params);
 
-      const {token}: any = req.params;
-      const type:any = req.query.type;
-      
-      const invitationData = await verifyInvitation(this.supabase, token);
+      const { token }: any = req.params;
+      const type: any = req.query.type;
+
+      const invitationData = await verifyInvitation(token);
 
       if (invitationData?.token_expiry < new Date()) {
-        throw new AppError(MESSEGES.INVITATION_EXPIRED,  400);
+        throw new AppError(MESSEGES.INVITATION_EXPIRED, 400);
       }
 
-      // let  url=`${config.frontEndUrl}reset-password?token=${token}` 
-  
-      await updateInvitationStatus(this.supabase, invitationData?.id);
+
+      await updateInvitationStatus(invitationData?.id);
       return res.status(200).json({
         isSuccess: true,
-        message: MESSEGES.INVITATION_VERIFIED,  
+        message: MESSEGES.INVITATION_VERIFIED,
         token
       });
     } catch (error) {
@@ -208,23 +202,23 @@ class TeamController {
     }
   }
 
-  async  updateTeamMemberRoleHandler(req: any, res: Response, next: NextFunction) {
+  async updateTeamMemberRoleHandler(req: any, res: Response, next: NextFunction) {
     try {
-    
+
       this.validate(updateTeamMemberRoleSchema, req.body);
-  
+
       const { team_id, member_id, new_role } = req.body;
-     
-      const updatedMember = await updateTeamMemberRole(this.supabase, team_id, member_id, new_role);
-   
+
+      const updatedMember = await updateTeamMemberRole(team_id, member_id, new_role);
+
       return res.status(200).json({
         isSuccess: true,
         message: MESSEGES.UPDATE_TEAM_ROLE,
         member: updatedMember,
       });
-  
+
     } catch (error) {
-      
+
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -240,36 +234,36 @@ class TeamController {
       const { team_id, pageNo = 1, limit = 10, search = '' }: any = req.query;
       const pageNumber = parseInt(pageNo as string, 10);
       const limitNumber = parseInt(limit as string, 10);
-    
+
 
       if (pageNumber < 1 || limitNumber < 5) {
         throw new AppError(
-          MESSEGES.PAGE_LIMIT,  
+          MESSEGES.PAGE_LIMIT,
           400);
       }
 
       const user = req.user;
-      
+
 
       if (!user) {
-        throw new AppError(MESSEGES.USER_UNAUTHORIZED,  401);
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
 
       let memberFilter: any = {};
       if (user.account_type === 'member') {
-        memberFilter = { email: user.email };  
+        memberFilter = { email: user.email };
       }
 
 
-      
-      const { data, count, error }: any = await fetchAllTeamMembers(this.supabase, team_id, pageNumber, limitNumber, search,memberFilter);
+
+      const { data, count, error }: any = await fetchAllTeamMembers(team_id, pageNumber, limitNumber, search, memberFilter);
       if (error) {
         throw new AppError(error.message, 500);
       }
 
-      const organization = await   getOrganizationService(this.supabase , "owner_id" ,user?.id)
+      const organization = await getOrganizationService("owner_id", user?.id)
 
-      if(!organization) {
+      if (!organization) {
         return res.status(200).json({
           isSuccess: true,
           message: MESSEGES.TEAM_MEMBERS,
@@ -289,7 +283,7 @@ class TeamController {
         currentPage: pageNumber,
       });
     } catch (error) {
-   
+
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -298,45 +292,45 @@ class TeamController {
   async getAllTeams(req: any, res: Response) {
     try {
       this.validate(getAllTeamSchema, { ...req.query });
-  
+
       const { pageNo = '1', limit = '10', search = '' }: any = req.query;
       const pageNumber = parseInt(pageNo, 10);
       const limitNumber = parseInt(limit, 10);
-  
+
       if (pageNumber < 1 || limitNumber < 5) {
         throw new AppError(MESSEGES.PAGE_LIMIT, 400);
       }
-  
+
       const user = req.user;
-  
+
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
 
-    
-      
-      
-      const organization = await getOrganizationService(this.supabase, "owner_id", user?.id);
-  
-      // if (!organization) {
-      //   return res.status(200).json({
-      //     isSuccess: true,
-      //     message: MESSEGES.TEAM_MEMBERS,
-      //     teams: [],
-      //     totalTeams: 0,
-      //     totalPages: 0,
-      //     currentPage: pageNumber,
-      //   });
-      // }
+
+
+
+      const organization = await getOrganizationService("owner_id", user?.id);
+
+      if (!organization) {
+        return res.status(200).json({
+          isSuccess: true,
+          message: MESSEGES.TEAM_MEMBERS,
+          teams: [],
+          totalTeams: 0,
+          totalPages: 0,
+          currentPage: pageNumber,
+        });
+      }
       let teamFilter: any = {};
       if (user.account_type === 'member') {
-        teamFilter = { email: user.email };  
+        teamFilter = { email: user.email };
       }
-  
-      
-      
-      const { data, count } = await fetchAllTeams(this.supabase, organization?.id, pageNumber, limitNumber, search,teamFilter);
-  
+
+
+
+      const { data, count } = await fetchAllTeams(organization?.id, pageNumber, limitNumber, search, teamFilter);
+
       return res.status(200).json({
         isSuccess: true,
         message: MESSEGES.TEAM_MEMBERS,
@@ -350,39 +344,39 @@ class TeamController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-  
+
 
   async getSingleTeam(req: Request, res: Response) {
     try {
-     
+
       const { id } = req.params;
-  
-    
+
+
       if (!id) {
         throw new AppError(MESSEGES.INVALID_ID, 400);
       }
-  
 
-      const team = await fetchTeamById(this.supabase, id);
+
+      const team = await fetchTeamById(id);
 
 
       if (team?.error) {
         throw new AppError(MESSEGES.TEAM_NOT_FOUND, 400);
       }
 
-  
+
       return res.status(200).json({
         isSuccess: true,
         message: MESSEGES.TEAM_MEMBERS,
         team,
       });
     } catch (error) {
-   
+
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-  
+
 
   async deactivateTeamMember(req: any, res: Response) {
     try {
@@ -398,14 +392,14 @@ class TeamController {
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-       await deactivateTeamMember(this.supabase, membership_id, user.id);
+      await deactivateTeamMember(membership_id, user.id);
 
       return res.status(200).json({
         isSuccess: true,
         message: MESSEGES.TEAM_MEMBER_DELETED,
       });
     } catch (error) {
-     
+
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -419,15 +413,15 @@ class TeamController {
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-       await deactivateTeam(this.supabase, team_id, user.id);
+      await deactivateTeam(team_id, user.id);
 
       return res.status(200).json({
         isSuccess: true,
-        message:MESSEGES.TEAM_DELETED,
-    
+        message: MESSEGES.TEAM_DELETED,
+
       });
     } catch (error) {
-  
+
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }

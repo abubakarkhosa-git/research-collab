@@ -1,9 +1,10 @@
 
+import supabase from "../db/supabase";
 
 
-export const getSubscriptionByConditions = async (supabase: any, model: string, condition: Object, removeFields = '') => {
+export const getSubscriptionByConditions = async ( model: string, condition: Object, removeFields = '') => {
 
-  const { data, error } = await supabase
+  const { data, error } = await supabase.getClient()
     .from(model)
     .select(removeFields ? `*` : `*`, { count: 'exact' })
     .match(condition)
@@ -28,8 +29,8 @@ export const getSubscriptionByConditions = async (supabase: any, model: string, 
   return data[0];
 };
 
-export const createSubscription = async (supabase:any,model:string, data:Object) => {
-    const { data: subscriptionData, error } = await supabase
+export const createSubscription = async (model:string, data:Object) => {
+    const { data: subscriptionData, error } = await supabase.getClient()
         .from(model)
         .insert(data)
         .select('*')  
@@ -42,8 +43,8 @@ export const createSubscription = async (supabase:any,model:string, data:Object)
     return subscriptionData;
 };
 
-  export const updateSubscriptionStatus = async (supabase:any,model:string, subscriptionId:string, dataUpdated:Object) => {
-    const { data, error } = await supabase
+  export const updateSubscriptionStatus = async (model:string, subscriptionId:string, dataUpdated:Object) => {
+    const { data, error } = await supabase.getClient()
       .from(model)
       .update( dataUpdated ) 
       .select('*')
@@ -56,13 +57,3 @@ export const createSubscription = async (supabase:any,model:string, data:Object)
   
     return data; 
   };
-  export const updateCompany = async (supabase:any,companyId:string, data:Object) => {
-    const { data: updatedCompany, error } = await supabase
-        .from('company')
-        .update(data)
-        .eq('id', companyId)
-        .single();
-
-    if (error) throw new Error(error.message);
-    return updatedCompany;
-};

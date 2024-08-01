@@ -1,9 +1,8 @@
 import express from "express";
 import SubscriptionController from "../controllers/subscription/subscriptionController";
-import { supabase } from "../config/db";
 import { isAuthorized } from "../middleware/auth";
 
-const stripeController = new SubscriptionController(supabase);
+const stripeController = new SubscriptionController();
 
 const router = express.Router();
 

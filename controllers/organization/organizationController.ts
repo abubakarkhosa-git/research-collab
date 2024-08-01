@@ -1,5 +1,5 @@
-import { NextFunction, Request, Response } from "express";
-import { SupabaseClient } from "@supabase/supabase-js";
+import {  Response } from "express";
+
 import { AppError, handleError } from "../../utils/erroHandler";
 import { createOrganizationSchema, updateOrganizationSchema } from "../../services/organization/organizationValidation";
 import { createOrganizationService, deleteOrganizationService, getAllOrganization, getOrganizationService, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService,  } from "../../services/organization/organizationService";
@@ -7,11 +7,6 @@ import { MESSEGES } from "../../constants/index";
 import Joi from "joi";
 
 class OrganizationController {
-  private supabase: SupabaseClient;
-
-  constructor(supabase: SupabaseClient) {
-    this.supabase = supabase;
-  }
 
   private validate(schema: Joi.ObjectSchema, data: any) {
     const { error } = schema.validate(data);
@@ -33,18 +28,18 @@ class OrganizationController {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
     
-      const userHasOrganization = await isOrganizationExists(this.supabase, user.id);
+      const userHasOrganization = await isOrganizationExists( user.id);
       
       if (userHasOrganization) {
         throw new AppError(MESSEGES.ORGANIZATION_ALREADY_EXISTS, 400);
       }
 
-      const isUniqueName = await isOrganizationNameUnique(this.supabase, name);
+      const isUniqueName = await isOrganizationNameUnique( name);
       if (!isUniqueName) {
         throw new AppError(MESSEGES.ALREADY_ORGANIZATION_NAME, 400);
       }
 
-      const data = await createOrganizationService(this.supabase, {
+      const data = await createOrganizationService( {
         name,
         description,
         phone,
@@ -78,7 +73,7 @@ class OrganizationController {
          
       }
       
-      const organizations = await getAllOrganization(this.supabase, "owner_id", userId);
+      const organizations = await getAllOrganization( "owner_id", userId);
   
       return res.status(200).json({
         isSuccess: true,
@@ -98,7 +93,7 @@ class OrganizationController {
     
       
 
-      const organization = await getOrganizationService(this.supabase, "id", organizationId);
+      const organization = await getOrganizationService( "id", organizationId);
       if (!organization) {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
       }
@@ -106,7 +101,7 @@ class OrganizationController {
         throw new AppError(MESSEGES.NOT_ORGANIZATION_OWNER, 403);
       }
 
-     const respone= await deleteOrganizationService(this.supabase, organizationId);
+     const respone= await deleteOrganizationService( organizationId);
 
       return res.status(200).json({
         isSuccess: true,
@@ -128,7 +123,7 @@ class OrganizationController {
       if(!organizationId){
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
       }
-      const organization = await getOrganizationService(this.supabase, "id", organizationId);
+      const organization = await getOrganizationService( "id", organizationId);
       if (organization.owner_id !== userId) {
         throw new AppError(MESSEGES.NOT_ORGANIZATION_OWNER, 403);
       }
@@ -137,12 +132,12 @@ class OrganizationController {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
       }
 
-      const isUniqueName = await isUpdateOrganizationNameUnique(this.supabase, name, organizationId);
+      const isUniqueName = await isUpdateOrganizationNameUnique( name, organizationId);
       if (!isUniqueName) {
         throw new AppError(MESSEGES.ALREADY_ORGANIZATION_NAME, 400);
       }
 
-      const updatedOrganization = await updateOrganizationService(this.supabase, organizationId, {
+      const updatedOrganization = await updateOrganizationService( organizationId, {
         name,
         description
       });

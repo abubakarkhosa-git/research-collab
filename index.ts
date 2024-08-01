@@ -42,9 +42,6 @@ app.use('/api/v1/organization', organizationRoute);
 
 // app.use('/api/stripeCustomer', stripeCustomerRoute);
 
-
-
-
 app.use('/api/folders', folderRoutes);
 app.use('/api/files', fileRoutes);
 app.use('/api/pdf', pdfRoutes);

@@ -1,40 +1,40 @@
 
 import { MESSEGES } from '../constants/index.js';
-import { supabase } from '../config/db.js';
+import supabase from "../services/db/supabase.js";
 import { verifyJwtToken } from "../utils/token.js";
 
 import { AppError, handleError } from "../utils/erroHandler.ts";
 import { findUserById } from '../services/user/userServices.ts';
 
 
-  export const isAuthorized = async (req: any, res: any, next: any) => {
-    try {
-    
-     
-        const bearer = req?.headers?.authorization;
-       
-        if (!bearer) {
-          throw new AppError(MESSEGES.AUTHORIZATION_INVALID, 401);
-        }
-      
+export const isAuthorized = async (req: any, res: any, next: any) => {
+  try {
 
-        const token = bearer.split(' ')[1] || '';
 
-        if (!token) {
-          throw new AppError(MESSEGES.AUTHORIZATION_TOKEN_NOT_FOUND, 401);
-        }
-        
-        const decodeUser = await verifyJwtToken(token);
-        
-        
-        if (!decodeUser) {
-          throw new AppError(MESSEGES.TOKEN_NOT_VERIFIED, 401);  
-        }
-    
-        
+    const bearer = req?.headers?.authorization;
+
+    if (!bearer) {
+      throw new AppError(MESSEGES.AUTHORIZATION_INVALID, 401);
+    }
+
+
+    const token = bearer.split(' ')[1] || '';
+
+    if (!token) {
+      throw new AppError(MESSEGES.AUTHORIZATION_TOKEN_NOT_FOUND, 401);
+    }
+
+    const decodeUser = await verifyJwtToken(token);
+
+
+    if (!decodeUser) {
+      throw new AppError(MESSEGES.TOKEN_NOT_VERIFIED, 401);
+    }
+
+
 
     const { email } = decodeUser || {};
-   
+
     if (!email) {
       throw new AppError("Unauthorized access please Contact with the Administrator", 401);
     }
@@ -45,26 +45,24 @@ import { findUserById } from '../services/user/userServices.ts';
       throw new AppError("Username not Found", 401);
     }
 
-    // console.log(user, "user");
-    
-        // let currentDate = new Date();
+    // let currentDate = new Date();
 
-        // if (new Date(user.expirysubscriptiondate) < currentDate) {
-        //   throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN_EXPIRED, 401);
-        // }
+    // if (new Date(user.expirysubscriptiondate) < currentDate) {
+    //   throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN_EXPIRED, 401);
+    // }
 
-        req.userId = user.id; 
-       
-        req.user = user;
+    req.userId = user.id;
+
+    req.user = user;
 
 
-  
-        
-        next();
-    } catch (error) {
-          const { statusCode, message } = handleError(error);
-          res.status(statusCode).json({ message });
-        }
+
+
+    next();
+  } catch (error) {
+    const { statusCode, message } = handleError(error);
+    res.status(statusCode).json({ message });
+  }
 };
 
 
@@ -75,11 +73,14 @@ export const isAuthorizedTeamOwner = async (req: any, res: any, next: any) => {
     const user = req.user;
     const accountOwner = await findUserById(user?.id);
 
+    console.log(accountOwner);
 
     if (!accountOwner) {
       throw new AppError("User not authenticated", 401);
     }
 
+ 
+    
     if (accountOwner.account_type === 'owner') {
       return next();
     }
@@ -91,7 +92,7 @@ export const isAuthorizedTeamOwner = async (req: any, res: any, next: any) => {
   }
 };
 const getUserByEmail = async (email: string) => {
-  const { data, error } = await supabase
+  const { data, error } = await supabase.getClient()
     .from("users")
     .select("*")
     .eq("email", email)
@@ -99,11 +100,10 @@ const getUserByEmail = async (email: string) => {
 
 
   if (error) {
-    console.error("Error fetching user:", error);
     throw new Error("Error fetching user");
   }
 
-  return data; 
+  return data;
 };
 
 

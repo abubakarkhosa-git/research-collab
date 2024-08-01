@@ -45,7 +45,6 @@ import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
 import { getFacebookUserinfo, getMicrosoftUserInfo, verifyGoogleIdToken } from "../../services/user/userSocialLogin";
 import { createSubscription } from "../../services/subscription/subscriptionServices.ts";
-import { supabase } from "../../config/db.ts";
 import {  fetchTeamsById } from "../../services/team/teamService.ts";
 
 
@@ -154,21 +153,12 @@ class UserController {
       const token = await generateToken({userId:user.id,email:user.email,account_type:user.account_type});
       const refreshToken = await generateRefreshToken({userId:user.id,email:user.email,account_type:user.account_type});
 
-      // delete user.password
-      // delete user.resetToken
-      // delete user.token_expiry
-      // delete user.is_email_verified
-      // delete user.stripe_customer_id
-      // delete user.account_type
-      // delete user.recovery_token
-      // delete user.createdat
-      // delete user.updatedat
       const userToSend = await findUserById(user?.id);
 
       const userSubscriptionTime = await getUserSubscriptionTimeFromDB(user?.id);
 
 
-      const associatedTeams = await fetchTeamsById(supabase, user?.id);
+      const associatedTeams = await fetchTeamsById( user?.id);
 
       return res.status(200).send({
         isSuccess: true,
@@ -334,7 +324,7 @@ class UserController {
       const { numberOfUploads, numberOfAILimits } = getSubscriptionLimits(subscriptionPlan);
 
     
-    const userSubscription =  await createSubscription(supabase, 'Subscriptions', {
+    const userSubscription =  await createSubscription( 'Subscriptions', {
         user_id: userId,
         subscription_plan: subscriptionPlan,
         has_used_free_plan: subscriptionPlan === 'free' ? true : currentSubscription?.has_used_free_plan,
