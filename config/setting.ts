@@ -47,6 +47,7 @@ export default {
         accountSid: process.env.TWILIO_ACCOUNT_SID,
         authToken: process.env.TWILIO_AUTH_TOKEN,
     },
-    emailVerifyExpiry: 10 * 60 * 1000,    
+    emailVerifyExpiry: 10 * 60 * 1000,   
+    socketClientUrl: process.env.SOCKET_IO_URL
 
 }
