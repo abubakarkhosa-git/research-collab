@@ -146,10 +146,8 @@ class TeamController {
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
 
       const stripeResponse = await createStripeCustomer(email);
-      const ExistUser = await findUserByEmail(user?.email);
-      if(ExistUser) {
-      throw new AppError(MESSEGES.ALREADY_TEAM_MEMBERS, 400);
-      }
+
+  
 
       const inivite = await createInviteUser( team_id, email, resetToken, tokenExpiry, role);
 
@@ -214,6 +212,10 @@ class TeamController {
       this.validate(updateTeamMemberRoleSchema, req.body);
 
       const { team_id, member_id, new_role } = req.body;
+
+      if (new_role === 'team_owner') {
+        await validateTeamOwnerRole(team_id);
+      }
 
       const updatedMember = await updateTeamMemberRole(team_id, member_id, new_role);
 
@@ -392,13 +394,14 @@ class TeamController {
       if (!membership_id) {
         throw new AppError(MESSEGES.TEAM_MEMBER_NOT_FOUND, 401);
       }
-
+      
       const user = req.user;
-
+      
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-      await deactivateTeamMember(membership_id, user.id);
+      await deactivateTeamMember(membership_id, user?.id);
+      
 
       return res.status(200).json({
         isSuccess: true,

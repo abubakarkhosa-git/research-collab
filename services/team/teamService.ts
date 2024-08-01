@@ -352,6 +352,15 @@ export async function deactivateTeamMember( membership_id: any, userId: string) 
     if (deleteError) {
         throw new AppError(deleteError.message, 500);
     }
+    const { data: deleteUserData, error: deleteUserError } = await supabase.getClient()
+    .from("users")
+    .delete()
+    .eq("email", membershipData.email)
+    .single();
+    
+    if (deleteUserError) {
+        throw new AppError(deleteUserError.message, 500);
+    }
 
     return data;
 }

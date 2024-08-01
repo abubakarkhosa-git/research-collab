@@ -42,7 +42,7 @@ export const isAuthorized = async (req: any, res: any, next: any) => {
     const user = await findUserByEmail(email);
 
     if (!user) {
-      throw new AppError("Username not Found", 401);
+      throw new AppError("User not Found", 401);
     }
 
     // let currentDate = new Date();
