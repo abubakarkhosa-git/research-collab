@@ -254,6 +254,8 @@ export async function getTeamMembership(supabase: SupabaseClient, team_id: strin
 
 
 export const fetchAllTeams = async (supabase: SupabaseClient, organizationId: string, pageNumber: number, limitNumber: number, search: string,teamFilter: any = {}) => {
+
+
     let query = supabase
       .from('teams')
       .select('*', { count: 'exact' })
@@ -261,15 +263,36 @@ export const fetchAllTeams = async (supabase: SupabaseClient, organizationId: st
      .eq('is_team_active', true)
       .order('created_at', { ascending: false });
   
+
+      
+      let teamIds: string[] = [];
+      
+      if (teamFilter.email) {
+        const { data: invitations, error: invitationError } = await supabase
+          .from('invitations')
+          .select('team_id')
+          .eq('email', teamFilter.email);
+  
+        if (invitationError) {
+          throw new AppError(invitationError.message, 500);
+        }
+  
+        teamIds = invitations.map((invitation: { team_id: string }) => invitation.team_id);
+      }
+
+ 
+      
+     query = query.in("id", teamIds);
+      
+
+      
+
     if (search) {
       query = query.ilike('name', `%${search}%`);
     }
  
 
-    if (Object.keys(teamFilter).length) {
-        query = query.eq('owner_id', teamFilter.id);
-     }
-
+   
 
 
     const { data: allData, count, error } = await query;
@@ -394,6 +417,9 @@ export async function deactivateTeam(supabase: SupabaseClient, team_id: string, 
             MESSEGES.SUCCESS
 
     };
+
+
+    
 }
 
 

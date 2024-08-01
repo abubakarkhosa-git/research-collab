@@ -73,6 +73,10 @@ class OrganizationController {
       }
   
       const userId = user.id;
+      if(user.account_type==="member")
+      {
+         
+      }
       
       const organizations = await getAllOrganization(this.supabase, "owner_id", userId);
   

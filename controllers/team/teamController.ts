@@ -315,25 +315,27 @@ class TeamController {
 
     
       
-      const organization = await getOrganizationService(this.supabase, "owner_id", user.id);
+      
+      const organization = await getOrganizationService(this.supabase, "owner_id", user?.id);
   
-      if (!organization) {
-        return res.status(200).json({
-          isSuccess: true,
-          message: MESSEGES.TEAM_MEMBERS,
-          teams: [],
-          totalTeams: 0,
-          totalPages: 0,
-          currentPage: pageNumber,
-        });
-      }
+      // if (!organization) {
+      //   return res.status(200).json({
+      //     isSuccess: true,
+      //     message: MESSEGES.TEAM_MEMBERS,
+      //     teams: [],
+      //     totalTeams: 0,
+      //     totalPages: 0,
+      //     currentPage: pageNumber,
+      //   });
+      // }
       let teamFilter: any = {};
       if (user.account_type === 'member') {
-        teamFilter = { id: user.id };  
+        teamFilter = { email: user.email };  
       }
   
       
-      const { data, count } = await fetchAllTeams(this.supabase, organization.id, pageNumber, limitNumber, search,teamFilter);
+      
+      const { data, count } = await fetchAllTeams(this.supabase, organization?.id, pageNumber, limitNumber, search,teamFilter);
   
       return res.status(200).json({
         isSuccess: true,
