@@ -21,7 +21,7 @@ export const verifyInvitationSchema = Joi.object({
     token: Joi.string().required(),
 });
 export const updateTeamMemberRoleSchema = Joi.object({
-    team_id: Joi.string().required(),
+    team_id: Joi.number().required(),
     member_id: Joi.number().required(),
     new_role: Joi.string().valid('team_owner', 'team_member').required()
   });

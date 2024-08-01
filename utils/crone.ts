@@ -1,7 +1,8 @@
 import cron from 'node-cron';
-import { supabase } from '../config/db.ts';
+
 import { sendEmail } from './email.js';
 
+import supabase from '../services/db/supabase.js';
 
 interface User {
     id: string;
@@ -12,7 +13,7 @@ interface User {
 
 async function sendDailyTips(): Promise<void> {
     try {
-        const { data: users, error }: { data: User[] | null, error: Error | null } = await supabase
+        const { data: users, error }: { data: User[] | null, error: Error | null } = await supabase.getClient()
             .from('users')
             .select('email')
             .eq('subscription_plan', 'free');
@@ -44,7 +45,7 @@ async function sendDailyTips(): Promise<void> {
 
 async function checkTrials(): Promise<void> {
     try {
-        const { data: users, error }: { data: User[], error: Error | null } = await supabase
+        const { data: users, error }: { data: User[], error: Error | null } = await supabase.getClient()
             .from('users')
             .select('*')
             .eq('subscription_plan', 'free');
@@ -66,7 +67,7 @@ async function checkTrials(): Promise<void> {
                 }
 
                 if (timeDiff <= 0) {
-                    await supabase
+                    await supabase.getClient()
                         .from('users')
                         .update({ subscription_plan: 'expired' })
                         .eq('id', user.id);

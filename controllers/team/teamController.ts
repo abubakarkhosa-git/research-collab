@@ -33,7 +33,7 @@ import {
 } from "../../services/team/teamValidation";
 import { sendVerificationEmail } from "../../utils/email";
 import { getOrganizationService, isOrganizationExists } from "../../services/organization/organizationService";
-import { createUser } from "../../services/user/userServices";
+import { createUser, findUserByEmail } from "../../services/user/userServices";
 import { createStripeCustomer } from "../../utils/stripe";
 
 
@@ -150,6 +150,11 @@ class TeamController {
       const inivite = await createInviteUser( team_id, email, resetToken, tokenExpiry, role);
 
       let account_type = 'member';
+
+      const ExistUser = await findUserByEmail(user?.email);
+      if(ExistUser) {
+      throw new AppError(MESSEGES.ALREADY_TEAM_MEMBERS, 400);
+      }
 
       await createUser({
         email,
