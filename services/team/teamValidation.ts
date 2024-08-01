@@ -27,12 +27,12 @@ export const updateTeamMemberRoleSchema = Joi.object({
   });
 
 export const createTeamMembershipSchema = Joi.object({
-    team_id: Joi.string().required(),
+    team_id: Joi.number().required(),
     role: Joi.string().min(3).max(30).required(),
 });
 
 export const getAllTeamMembersSchema = Joi.object({
-    team_id:Joi.string().required(),
+    team_id:Joi.number().required(),
     pageNo: Joi.number().integer().min(1).default(1),
     limit: Joi.number().integer().min(1).default(10),
     search: Joi.string().optional().allow('').default(''),

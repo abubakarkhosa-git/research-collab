@@ -146,15 +146,16 @@ class TeamController {
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
 
       const stripeResponse = await createStripeCustomer(email);
+      const ExistUser = await findUserByEmail(user?.email);
+      if(ExistUser) {
+      throw new AppError(MESSEGES.ALREADY_TEAM_MEMBERS, 400);
+      }
 
       const inivite = await createInviteUser( team_id, email, resetToken, tokenExpiry, role);
 
       let account_type = 'member';
 
-      const ExistUser = await findUserByEmail(user?.email);
-      if(ExistUser) {
-      throw new AppError(MESSEGES.ALREADY_TEAM_MEMBERS, 400);
-      }
+    
 
       await createUser({
         email,
