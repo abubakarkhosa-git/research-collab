@@ -7,6 +7,8 @@ import folderRoutes from './routes/folderRoutes';
 import fileRoutes from './routes/fileRoutes';
 import teamRoutes from './routes/teamRoutes';
 import stipeRoute from './routes/subscription';
+import favoritesRoutes from "./routes/favoritesRoutes";
+import tagsRoutes from "./routes/tagsRoutes";
 import organizationRoute from "./routes/organizationRoutes"
 import { subscribeCronJob } from './utils/crone';
 import userRoutes from "./routes/userRoutes"
@@ -43,7 +45,8 @@ app.use('/api/v1/organization', organizationRoute);
 app.use('/api/folders', folderRoutes);
 app.use('/api/files', fileRoutes);
 app.use('/api/pdf', pdfRoutes);
-
+app.use('/api/favorites', favoritesRoutes)
+app.use('/api/tags', tagsRoutes)
 app.get('/api/', (req: Request, res: Response) => {
   res.send('default root path');
 });
@@ -55,3 +58,4 @@ server.listen(port, () => {
   subscribeCronJob()
   console.log(`Server is running on port ${port}`);
 });
+

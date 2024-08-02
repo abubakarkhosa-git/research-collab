@@ -1,6 +1,7 @@
 export interface EnvConfig {
     SUPABASE_URL: string;
     SUPABASE_KEY: string;
+    GEMINI_API_KEY_SECRET: string;
 }
 
 // Тип для папки
@@ -15,9 +16,10 @@ export type Folder = {
 // Тип для вставки новой папки
 export type FolderInsert = {
     id?: string; // UUID генерируется автоматически, если не предоставлен
-    name: string;
-    parent_folder_id?: string | null;
+    folder_name: string;
+    parent_id?: string | null;
     user_id?: string | null;
+    is_root?: boolean;
     created_at?: string | null;
 };
 
@@ -60,6 +62,27 @@ export type FileUpdate = {
     created_at?: string | null;
 };
 
+export type FavoriteDB = {
+    id: string;
+    file_id: string;
+    user_id: string;
+    created_at: string | null;
+};
+
+export type TagDB = {
+    id: string;
+    tag_name: string;
+    color: string;
+    user_id: string;
+    file_id: string;
+    created_at: string | null;
+};
+
+export type TagDBUpdate = {
+    tag_name?: string;
+    color?: string;
+};
+
 export interface FileDataResponse {
     path: string;
     fullPath: string;
@@ -80,6 +103,7 @@ export interface UploadResponse {
 export interface SuccessStorageUploadResponse {
     data: FileDataResponse;
     error: null;
+    pdfData: AIBasicPDFInformation;
 }
 
 export interface ErrorStorageUploadResponse {
@@ -94,7 +118,7 @@ export type StorageApiUploadResponse = SuccessStorageUploadResponse | ErrorStora
 export  interface FileMoveParams {
     fromPath: string;
     toPath: string;
-    file_id: string;
+    folderId: string;
 }
 export interface SuccessStorageMoveResponse {
     data: { message: string };
@@ -125,3 +149,36 @@ export interface ErrorStorageResponse<T> {
 
 
 export type StorageApiResponse<T,N> = SuccessStorageResponse<T> | ErrorStorageResponse<N>;
+
+export type JSONStructure = {
+    [key: string]: any;
+};
+
+export interface JobData<T> {
+    data: T;
+}
+
+export interface FileParsingJobData {
+    fileId: number;
+    filePath: string;
+}
+
+
+
+export interface AIBasicPDFInformation {
+    Title: string;
+    Authors: string | null;
+    "Publication Date": string | null;
+    "Number Of Pages": number | null;
+    "Upload Date": string | null;
+    "File Size": string | null;
+}
+
+export interface BasicPDFInformation {
+    title: string;
+    authors: string | null;
+    publication_date: string | null;
+    number_of_pages: number | null;
+    upload_date: string | null;
+    file_size: number | null;
+}

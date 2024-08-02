@@ -1,11 +1,10 @@
 import pdf from "pdf-parse";
 
-export async function getPdfBasicInfo(dataBuffer: Buffer): Promise<string> {
+export async function getPdfBasicInfo(dataBuffer: Buffer): Promise<{ text:string,pageNumbers: number }> {
     try {
         let data = await pdf(dataBuffer);
-        return data.metadata;
+        return {text: data.text, pageNumbers: data.numpages};
     } catch (error) {
-        console.error('Ошибка при экстракции текста из PDF:', error);
         throw error;
     }
 }
