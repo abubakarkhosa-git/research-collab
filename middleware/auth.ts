@@ -51,7 +51,7 @@ export const isAuthorized = async (req: any, res: any, next: any) => {
     //   throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN_EXPIRED, 401);
     // }
 
-    req.userId = user.id;
+    req.user_id = user.id;
 
     req.user = user;
 

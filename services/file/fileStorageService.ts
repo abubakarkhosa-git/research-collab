@@ -185,6 +185,7 @@ export default class FileStorageService {
 function mapAIBasicToBasicPDFInformation(
 	aiBasicInfo: AIBasicPDFInformation
 ): BasicPDFInformation {
+	
 	return {
 		title: aiBasicInfo.Title,
 		authors: aiBasicInfo.Authors,

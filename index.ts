@@ -17,36 +17,39 @@ const port = process.env.PORT || 5000;
 
 import pdfRoutes from './routes/pdfRoutes';
 import { socketUse } from './socketIo';
+import { config } from './config';
 
 const app = express();
 const server = http.createServer(app);
 
 const io = new SocketIOServer(server, {
   cors: {
-    origin: "http://localhost:3000",
+    origin:config.socketClientUrl,
     methods: ["GET", "POST"],
     credentials: true 
   },
 });
+
 app.use(cors({
-  origin: "http://localhost:3000",
+  origin: config.clientUrl,
   methods: ["GET", "POST","PATCH","DELETE","PUT"],
   credentials: true 
 }));
+
 app.use(bodyParser.json());
 app.use("/api/v1/users", userRoutes);
 app.use('/api/folders',folderRoutes);
 app.use('/api/files',fileRoutes);
 app.use('/api/v1/team', teamRoutes);
 app.use('/api/v1/stipe', stipeRoute);
-app.use('/api/v1/organization', organizationRoute);
-
-
+app.use('/api/v1/organization', organizationRoute)
 app.use('/api/folders', folderRoutes);
 app.use('/api/files', fileRoutes);
 app.use('/api/pdf', pdfRoutes);
 app.use('/api/favorites', favoritesRoutes)
 app.use('/api/tags', tagsRoutes)
+
+
 app.get('/api/', (req: Request, res: Response) => {
   res.send('default root path');
 });

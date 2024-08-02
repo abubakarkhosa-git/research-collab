@@ -35,11 +35,9 @@ export default {
     sendGridApiKey: process.env.SENDGRID_API_KEY,
     stripeSecretKey: process.env.STRIPE_SECRET_KEY,
     email: {
-        emailApiKey: process.env.EMAIL_API_KEY,
-        host: process.env.EMAIL_HOST,
-        port: process.env.EMAIL_PORT,
-        address: process.env.EMAIL_ADDRESS,
-        password: process.env.EMAIL_PASSWORD,
+        apiKey: process.env.EMAIL_API_KEY,
+        userKey: process.env.EMAIL_USER_KEY,
+        apiUrl: process.env.EMAIL_API_URL
 
     },
     sms: {
@@ -47,6 +45,7 @@ export default {
         authToken: process.env.TWILIO_AUTH_TOKEN,
     },
     emailVerifyExpiry: 10 * 60 * 1000,   
-    socketClientUrl: process.env.SOCKET_IO_URL
+    socketClientUrl: process.env.SOCKET_IO_URL,
+    clientUrl: process.env.CLIENT_URL
 
 }

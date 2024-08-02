@@ -1,11 +1,10 @@
-import { Request, Response, NextFunction } from "express";
+import {  Response, NextFunction } from "express";
 import { nanoid } from "nanoid";
 import bcrypt from "bcrypt";
 import { MESSEGES } from "../../constants";
 import {
   createSocialLogin,
   createUser,
-  encryptPassword,
   ExistUser,
   findSocialLoginByUidAndProvider,
   findUser,
@@ -13,20 +12,15 @@ import {
   findUserById,
   findUserByResetToken,
   getCurrentSubscription,
-
-  getCurrentUserSubscription,
   getSubscriptionLimits,
-  getUserById,
   getUserSubscriptionTimeFromDB,
   setUserSubscriptionTime,
   updateEmailVerificationStatus,
   updatePassword,
   updateResetToken,
-  updateStatus,
   updateUserInUsersTable,
   updateUserPassword,
-  updateUserSubscription,
-  verifyToken,
+  
 } from "../../services/user/userServices";
 
 import {
@@ -45,7 +39,7 @@ import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
 import { getFacebookUserinfo, getMicrosoftUserInfo, verifyGoogleIdToken } from "../../services/user/userSocialLogin";
 import { createSubscription } from "../../services/subscription/subscriptionServices.ts";
-import {  fetchTeamsById } from "../../services/team/teamService.ts";
+
 
 
 
@@ -70,9 +64,7 @@ class UserController {
       if (existingUser) {
         throw new AppError(MESSEGES.USER_ALREADY_EXISTS, 400);
       }
-      const hashedPassword = await encryptPassword(password);
-
-
+      const hashedPassword = await bcrypt.hash(password, 10);
       const stripeResponse = await createStripeCustomer(email);
 
 
@@ -158,13 +150,12 @@ class UserController {
       const userSubscriptionTime = await getUserSubscriptionTimeFromDB(user?.id);
 
 
-      const associatedTeams = await fetchTeamsById( user?.id);
 
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SIGNIN_SUCCESSFUL,
         data: {
-          token, refreshToken, user: { ...userToSend, subscription: userSubscriptionTime },associatedTeams
+          token, refreshToken, user: { ...userToSend, subscription: userSubscriptionTime }
         }
         ,
       });
@@ -265,9 +256,8 @@ class UserController {
 
       const { newPassword, password } = req.body;
 
-      const userId = req.userId;
-      const user = await getUserById(userId);
-
+      const userId = req.user_id;
+      const user = await findUserById(userId);
       if (!user) {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
@@ -301,11 +291,9 @@ class UserController {
     try {
       await this.validate(validateSubscriptionPlan, req.body);
 
-      const userId = req.user.id;
+      const userId = req.user_id;
       const { subscriptionPlan } = req.body;
-
-      const user = await getUserById(userId);
-
+      const user = await findUserById(userId);
       
 
       if (!user) {
@@ -332,7 +320,6 @@ class UserController {
         billingCycleEndDate: userSubscriptionTime.billingCycleEndDate,
         numberOfUploads: numberOfUploads,
         numberOfAILimits: numberOfAILimits,
-
       });
 
 

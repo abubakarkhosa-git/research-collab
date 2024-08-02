@@ -84,22 +84,6 @@ export const fetchTeamById = async (
 };
 
 
-export const fetchTeamsById = async (
-    condition: string
-) => {
-    const { data: teams, error: checkError }  = await supabase.getClient()
-        .from("teams")
-        .select("id,name,description,organization_id")
-        .eq("is_team_active", true)
-        .eq("owner_id", condition)
-        if(!teams){
-            throw new AppError(MESSEGES.TEAM_NOT_FOUND, 404)
-        }
-        if (checkError) {
-            throw new AppError(checkError.message, 500);
-        }
-        return teams
-};
 
 export const createInviteUser = async (
     team_id: string,
