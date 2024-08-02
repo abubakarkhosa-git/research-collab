@@ -272,6 +272,7 @@ class UserController {
       }
 
       const hashedPassword = await bcrypt.hash(newPassword, 10);
+      
       await updateUserPassword(user.id, hashedPassword);
 
       return res.status(201).send({ isSuccess: true, message: MESSEGES.PASSWORD_RESET_SUCCESS });

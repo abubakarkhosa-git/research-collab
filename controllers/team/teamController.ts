@@ -71,7 +71,6 @@ class TeamController {
 
       if (!organization) {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 400);
-
       }
 
       const data = await createTeam(teamName, description, user?.id, organization?.id);
