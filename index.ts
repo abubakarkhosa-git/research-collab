@@ -30,8 +30,9 @@ const io = new SocketIOServer(server, {
   },
 });
 
+
 app.use(cors({
-  origin: config.clientUrl,
+  origin: "http://localhost:3000",
   methods: ["GET", "POST","PATCH","DELETE","PUT"],
   credentials: true 
 }));

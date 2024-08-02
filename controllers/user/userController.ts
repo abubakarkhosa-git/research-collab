@@ -255,6 +255,8 @@ class UserController {
       await this.validate(changePasswordSchema, req.body);
 
       const { newPassword, password } = req.body;
+    console.log(password,newPassword);
+    
 
       const userId = req.user_id;
       const user = await findUserById(userId);
@@ -272,7 +274,7 @@ class UserController {
       }
 
       const hashedPassword = await bcrypt.hash(newPassword, 10);
-      
+
       await updateUserPassword(user.id, hashedPassword);
 
       return res.status(201).send({ isSuccess: true, message: MESSEGES.PASSWORD_RESET_SUCCESS });
