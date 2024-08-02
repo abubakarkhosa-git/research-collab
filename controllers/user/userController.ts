@@ -13,6 +13,7 @@ import {
   findUserByResetToken,
   getCurrentSubscription,
   getSubscriptionLimits,
+  getUserInfo,
   getUserSubscriptionTimeFromDB,
   setUserSubscriptionTime,
   updateEmailVerificationStatus,
@@ -255,18 +256,19 @@ class UserController {
       await this.validate(changePasswordSchema, req.body);
 
       const { newPassword, password } = req.body;
-    console.log(password,newPassword);
-    
-
+  
       const userId = req.user_id;
-      const user = await findUserById(userId);
+      const user = await getUserInfo(userId);
       if (!user) {
         throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
       }
 
+      console.log(user);
+      
   
       const match = await bcrypt.compare(password, user.password);
 
+console.log(match);
 
 
       if (!match) {
@@ -274,6 +276,8 @@ class UserController {
       }
 
       const hashedPassword = await bcrypt.hash(newPassword, 10);
+      console.log(hashedPassword);
+      
 
       await updateUserPassword(user.id, hashedPassword);
 
