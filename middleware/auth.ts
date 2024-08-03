@@ -4,7 +4,7 @@ import supabase from "../services/db/supabase.js";
 import { verifyJwtToken } from "../utils/token.js";
 
 import { AppError, handleError } from "../utils/erroHandler.ts";
-import { findUserByEmail, findUserById } from '../services/user/userServices.ts';
+import { findUserByEmail, findUserById, getUserSubscriptionTimeFromDB } from '../services/user/userServices.ts';
 
 
 export const isAuthorized = async (req: any, res: any, next: any) => {
@@ -45,11 +45,13 @@ export const isAuthorized = async (req: any, res: any, next: any) => {
       throw new AppError("User not Found", 401);
     }
 
-    // let currentDate = new Date();
+    const userSubscriptionTime = await getUserSubscriptionTimeFromDB(user?.id);
 
-    // if (new Date(user.expirysubscriptiondate) < currentDate) {
-    //   throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN_EXPIRED, 401);
-    // }
+    let currentDate = new Date();
+
+    if (new Date(userSubscriptionTime.billingCycleEndDate) < currentDate) {
+      throw new AppError(MESSEGES.USER_SUBSCRIPTION_PLAN_EXPIRED, 401);
+    }
 
     req.user_id = user.id;
 

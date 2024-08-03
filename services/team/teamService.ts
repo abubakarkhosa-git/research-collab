@@ -1,4 +1,3 @@
-// import { SupabaseClient } from "@supabase/supabase-js";
 import { AppError } from "../../utils/erroHandler";
 import { MESSEGES } from "../../constants";
 import supabase from "../db/supabase";
@@ -132,13 +131,13 @@ export const createInviteUser = async (
 export const verifyInvitation = async (
     token: any
 ) => {
-    const { data, error, status } = await supabase.getClient()
+      const { data, error, status } = await supabase.getClient()
         .from("invitations")
         .select("*")
         .eq("reset_token", token )
         .single();
-
         
+
     if (!data||data?.reset_token === null) {
         throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 404);
     }

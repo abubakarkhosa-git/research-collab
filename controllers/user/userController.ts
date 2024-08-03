@@ -135,9 +135,9 @@ class UserController {
       if (!user) {
         throw new AppError(MESSEGES.INVALID_EMAIL_OR_PASSWORD, 401);
       }
-
+      
       const isMatch = await bcrypt.compare(password, user.password);
-      if (!isMatch) {
+       if (!isMatch) {
         throw new AppError(MESSEGES.INVALID_EMAIL_OR_PASSWORD, 401);
       }
       if (!user.is_email_verified) {

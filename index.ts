@@ -22,9 +22,9 @@ import { config } from './config';
 const app = express();
 const server = http.createServer(app);
 
-const io = new SocketIOServer(server, {
+export const io = new SocketIOServer(server, {
   cors: {
-    origin:config.socketClientUrl,
+    origin:'*',
     methods: ["GET", "POST"],
     credentials: true 
   },
@@ -32,7 +32,7 @@ const io = new SocketIOServer(server, {
 
 
 app.use(cors({
-  origin: "http://localhost:3000",
+  origin: "*",
   methods: ["GET", "POST","PATCH","DELETE","PUT"],
   credentials: true 
 }));

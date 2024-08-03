@@ -33,7 +33,7 @@ import {
 } from "../../services/team/teamValidation";
 import { sendVerificationEmail } from "../../utils/email";
 import { getOrganizationService, isOrganizationExists } from "../../services/organization/organizationService";
-import { createUser, findUserByEmail } from "../../services/user/userServices";
+import { createUser, findSocialLoginByUidAndProvider, findUserByEmail } from "../../services/user/userServices";
 import { createStripeCustomer } from "../../utils/stripe";
 
 
@@ -184,10 +184,11 @@ class TeamController {
       this.validate(verifyInvitationSchema, req.params);
 
       const { token }: any = req.params;
+
       const type: any = req.query.type;
 
       const invitationData = await verifyInvitation(token);
-
+    
       if (invitationData?.token_expiry < new Date()) {
         throw new AppError(MESSEGES.INVITATION_EXPIRED, 400);
       }
