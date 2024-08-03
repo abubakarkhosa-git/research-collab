@@ -39,13 +39,13 @@ app.use(cors({
 
 app.use(bodyParser.json());
 app.use("/api/v1/users", userRoutes);
-app.use('/api/folders',folderRoutes);
+// app.use('/api/folders',folderRoutes);
 app.use('/api/files',fileRoutes);
 app.use('/api/v1/team', teamRoutes);
 app.use('/api/v1/stipe', stipeRoute);
 app.use('/api/v1/organization', organizationRoute)
 app.use('/api/folders', folderRoutes);
-app.use('/api/files', fileRoutes);
+// app.use('/api/files', fileRoutes);
 app.use('/api/pdf', pdfRoutes);
 app.use('/api/favorites', favoritesRoutes)
 app.use('/api/tags', tagsRoutes)
