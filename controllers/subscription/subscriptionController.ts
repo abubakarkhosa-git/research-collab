@@ -117,7 +117,7 @@ class SubscriptionController {
           billingCycleEndDate: object.current_period_end,
           stripesubscriptionid: object.id,
           planId: object.plan.id,
-          subscription_plan: object.items?.data[1]?.price?.lookup_key,
+          subscription_plan:  object.items?.data.length > 1 ? object.items.data[1]?.price?.lookup_key : null,
           status: true,
           price: object.items.data[0].price.id,
           user_id: userId,
@@ -129,6 +129,7 @@ class SubscriptionController {
 
         const subscriptionExists = await getSubscriptionByConditions('Subscriptions', {
           stripesubscriptionid: requiredFields.stripesubscriptionid,
+          user_id: userId
         });
 
         if (subscriptionExists) {
@@ -142,7 +143,9 @@ class SubscriptionController {
           message: MESSEGES.SUBSCRIPTION_CREATED_SUCCESS,
         });
       } else if (req.body.type === 'customer.subscription.deleted') {
-        const subscription = await getSubscriptionByConditions('Subscriptions', { userId: user.id });
+        const subscription = await getSubscriptionByConditions('Subscriptions', { userId: user.id
+
+         });
 
         if (!subscription) {
           throw new AppError(MESSEGES.SUBSCRIPTION_NOT_EXIST, 404);
@@ -150,7 +153,7 @@ class SubscriptionController {
 
         await updateSubscriptionStatus('Subscriptions', subscription.id, false);
 
-        return res.status(201).send({
+        return res.status(200).send({
           isSuccess: true,
           message: MESSEGES.SUBSCRIPTION_DELETED_SUCCESS,
         });
@@ -186,8 +189,6 @@ class SubscriptionController {
         const formattedDate = date.toISOString();
         return formattedDate
       }
-
-
 
       let subscriptionObj = {
         billingCycleStartDate: formatDataAndTime(stripeUserData.current_period_start),

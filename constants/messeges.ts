@@ -86,6 +86,7 @@ const Messages = {
   TOKEN_EXPIRED:"Verify Token is Invalid or Expired",
   INVITATION_ACCEPTED:"Invitaion is Accepted Successfully",
   // **************
+  SUBSCRIPTION_PLAN:"Thank You for Your Subscription!",
   TEAM_CREATED: "Team created successfully.",
   TEAM_UPDATED: "Team updated successfully.",
   ALREADY_TEAM_NAME: "Team name is not available.",

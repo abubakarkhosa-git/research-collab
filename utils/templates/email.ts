@@ -36,7 +36,7 @@ export const generateEmailVerificationTemplate = (token:string,email:string) => 
                                                 </tr>
                                             </tbody>
                                         </table>
-                                        <p style="margin-top:0;margin-bottom:10px">If you don’t verify your account within 3 hours, the link will expire. You can request a new verification link by visiting: <a style=" color:#723BFF !important" href="${config.frontEndUrl}auth/verify-email-resend" target="_blank">${config.frontEndUrl}verify-email</a></p>
+                                        <p style="margin-top:0;margin-bottom:10px">If you don’t verify your account within 3 hours, the link will expire.</p>
                                         <p style="margin-top:0;margin-bottom:10px">Thanks,<br>The Researchcollab.ai Team</p>
                                     </td>
                                 </tr>
@@ -97,7 +97,7 @@ export const generateForgotEmailTemplate = (token) => {
                                                 </tr>
                                             </tbody>
                                         </table>
-                                        <p style="margin-top:0;margin-bottom:10px">If you don’t forgot your password within 3 hours, the link will expire. You can request a new reset link by visiting: <a style=" color:#723BFF !important" href="${config.frontEndUrl}auth/password-reset-resend-email" target="_blank">${config.frontEndUrl}auth/password-reset-resend-email</a></p>
+                                        <p style="margin-top:0;margin-bottom:10px">If you don’t forgot your password within 3 hours, the link will expire.</p>
                                         <p style="margin-top:0;margin-bottom:10px">Thanks,<br>The Researchcollab.ai Team</p>
                                     </td>
                                 </tr>
@@ -294,6 +294,62 @@ export const generateTrialExpirationReminderTemplate = (timeDiff: string) => {
 </body>
 </html>`;
 }
+
+
+
+export const generateSubscriptionPlanTemplate=()=>{
+    return`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You for Your Subscription</title>
+</head>
+<body>
+    <center>
+        <table border="0" cellspacing="0" cellpadding="0" align="center" width="100%" style="max-width:768px;margin-right:auto;margin-left:auto;width:100%!important;font-family:-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;!important">
+            <tbody>
+                <tr>
+                    <td align="center" style="padding:16px">
+                        <h2 style="margin-top:8px!important;margin-bottom:0;font-size:24px;font-weight:400!important;line-height:1.25!important;">Thank You for Your Subscription!</h2>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center" style="padding:0;">
+                        <table border="0" cellspacing="0" cellpadding="0" width="70%" style="border:1px solid #e2e4e8; color: #242930;">
+                            <tbody>
+                                <tr>
+                                    <td style="padding:24px">
+                                        <h3 style="text-align: center;font-size:20px;font-weight:600;line-height:1.25!important; color:#24292f!important">Welcome to the Team!</h3>
+                                        <p style="margin-top:0;margin-bottom:10px">Dear User,</p>
+                                        <p style="margin-top:0;margin-bottom:10px">Thank you for subscribing to our service! We're excited to have you as a part of our community. Your support helps us continue to innovate and improve.</p>
+                                        <p style="margin-top:0;margin-bottom:10px">If you have any questions or need assistance, our support team is here to help. Feel free to reach out at any time.</p>
+                                        <p style="margin-top:0;margin-bottom:10px">We're looking forward to providing you with exceptional service and making your experience with us outstanding.</p>
+                                        <p style="margin-top:0;margin-bottom:10px">Best regards,<br>The Researchcollab.ai Team</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <table border="0" cellspacing="0" cellpadding="0" align="center" width="100%" style="text-align:center!important">
+            <tbody>
+                <tr>
+                    <td style="padding:16px">
+                        <p style="margin-top:0;margin-bottom:10px;color:#6a737d!important;font-size:14px!important;">You're receiving this email because you recently subscribed to our service.</p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </center>
+</body>
+</html>
+
+`
+}
+
 export const generateTrialExpiredTemplate = () => {
     return `<!DOCTYPE html>
 <html lang="en">

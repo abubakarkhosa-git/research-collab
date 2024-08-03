@@ -33,7 +33,7 @@ import {
   changePasswordSchema,
   validateSubscriptionPlan,
 } from "../../services/user/userValidation";
-import { sendVerificationEmail } from "../../utils/email";
+import { sendEmail, sendVerificationEmail } from "../../utils/email";
 import { AppError, handleError } from "../../utils/erroHandler.ts";
 import { createStripeCustomer } from "../../utils/stripe";
 import { generateRefreshToken, generateToken } from "../../utils/token";
@@ -135,8 +135,9 @@ class UserController {
       if (!user) {
         throw new AppError(MESSEGES.INVALID_EMAIL_OR_PASSWORD, 401);
       }
-      
+        
       const isMatch = await bcrypt.compare(password, user.password);
+          
        if (!isMatch) {
         throw new AppError(MESSEGES.INVALID_EMAIL_OR_PASSWORD, 401);
       }
@@ -329,6 +330,7 @@ console.log(match);
         numberOfAILimits: numberOfAILimits,
       });
 
+      await sendEmail(user.email, 'subscriptionPlan');
 
 
       const updatedUser = await updateUserInUsersTable(userId, {

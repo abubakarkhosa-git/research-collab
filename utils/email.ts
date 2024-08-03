@@ -7,7 +7,8 @@ import {
     generateDailyTipsTemplate,
     generateTrialExpirationReminderTemplate,
     generateTrialExpiredTemplate,
-    generateTeamEmailTemplate
+    generateTeamEmailTemplate,
+    generateSubscriptionPlanTemplate
 } from './templates/email';
 import { config } from '../config';
 
@@ -23,7 +24,8 @@ const templates: Record<string, (token: string,email:string) => string> = {
     accountTeamEmailVerification: generateTeamEmailTemplate,
     dailyTip: generateDailyTipsTemplate,
     trialExpirationReminder: generateTrialExpirationReminderTemplate,
-    trialExpired: generateTrialExpiredTemplate
+    trialExpired: generateTrialExpiredTemplate,
+    subscriptionPlan:generateSubscriptionPlanTemplate
 };
 
 const subjects: Record<string, string> = {
@@ -32,10 +34,11 @@ const subjects: Record<string, string> = {
     accountTeamEmailVerification: MESSEGES.VERIFICATION_TEAM_SUBJECT,
     dailyTip: MESSEGES.DAILY_TIPS_SUBJECT,
     trialExpirationReminder: MESSEGES.TRIAL_EXPIRATION_REMAINDER_SUBJECT,
-    trialExpired: MESSEGES.TRIAL_EXPIRED_SUBJECT
+    trialExpired: MESSEGES.TRIAL_EXPIRED_SUBJECT,
+    subscriptionPlan:MESSEGES.SUBSCRIPTION_PLAN
 };
 
-type TemplateName = 'accountVerification' | 'dailyTip' | 'trialExpirationReminder' | 'trialExpired' | 'accountForgotPassword' | 'accountTeamEmailVerification';
+type TemplateName = 'accountVerification' | 'dailyTip' | 'trialExpirationReminder' | 'trialExpired' | 'accountForgotPassword' | 'accountTeamEmailVerification' |'subscriptionPlan';
 
 export const sendVerificationEmail = async (
     email: string,
@@ -101,7 +104,6 @@ export const sendEmail = async (
             }
         });
 
-        console.log('Email sent successfully:', response.data);
         return response.data;
     } catch (err) {
         console.error('Error sending email:', err);

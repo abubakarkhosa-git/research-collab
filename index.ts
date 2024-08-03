@@ -24,7 +24,7 @@ const server = http.createServer(app);
 
 export const io = new SocketIOServer(server, {
   cors: {
-    origin:'*',
+    origin:config.socketClientUrl,
     methods: ["GET", "POST"],
     credentials: true 
   },
@@ -32,7 +32,7 @@ export const io = new SocketIOServer(server, {
 
 
 app.use(cors({
-  origin: "*",
+  origin: "http://localhost:3000",
   methods: ["GET", "POST","PATCH","DELETE","PUT"],
   credentials: true 
 }));
@@ -49,6 +49,7 @@ app.use('/api/files', fileRoutes);
 app.use('/api/pdf', pdfRoutes);
 app.use('/api/favorites', favoritesRoutes)
 app.use('/api/tags', tagsRoutes)
+
 
 
 app.get('/api/', (req: Request, res: Response) => {
