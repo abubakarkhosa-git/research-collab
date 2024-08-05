@@ -159,13 +159,14 @@ export async function updateOrganizationService( organizationId: string, updates
 
   return data;
 }
-export async function getAllNotificationById( userId: string) {
+export async function getAllNotificationById(owner_email: string) {
   const { data, error } = await supabase.getClient()
     .from('notification')
     .select('*')
-    .eq('origanization_id', userId)
-    .single();
+    .eq('owner_email', owner_email)
+    .order('created_at', { ascending: false }); 
 
   if (error) return false;
-  return !!data;
+  return data;
 }
+

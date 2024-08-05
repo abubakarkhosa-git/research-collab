@@ -1,8 +1,8 @@
-import {  NextFunction, Response } from "express";
+import { NextFunction, Response } from "express";
 
 import { AppError, handleError } from "../../utils/erroHandler";
 import { createOrganizationSchema, getAllNotification, updateOrganizationSchema } from "../../services/organization/organizationValidation";
-import { createOrganizationService, deleteOrganizationService, getAllNotificationById, getAllOrganization, getOrganizationService, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService,  } from "../../services/organization/organizationService";
+import { createOrganizationService, deleteOrganizationService, getAllNotificationById, getAllOrganization, getOrganizationService, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService, } from "../../services/organization/organizationService";
 import { MESSEGES } from "../../constants/index";
 import Joi from "joi";
 
@@ -16,7 +16,7 @@ class OrganizationController {
   }
 
 
-  
+
   async createOrganization(req: any, res: Response) {
     try {
       this.validate(createOrganizationSchema, req.body);
@@ -27,19 +27,19 @@ class OrganizationController {
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-    
-      const userHasOrganization = await isOrganizationExists( user.id);
-      
+
+      const userHasOrganization = await isOrganizationExists(user.id);
+
       if (userHasOrganization) {
         throw new AppError(MESSEGES.ORGANIZATION_ALREADY_EXISTS, 400);
       }
 
-      const isUniqueName = await isOrganizationNameUnique( name);
+      const isUniqueName = await isOrganizationNameUnique(name);
       if (!isUniqueName) {
         throw new AppError(MESSEGES.ALREADY_ORGANIZATION_NAME, 400);
       }
 
-      const data = await createOrganizationService( {
+      const data = await createOrganizationService({
         name,
         description,
         phone,
@@ -58,23 +58,22 @@ class OrganizationController {
     }
   }
 
-  async  getOrganization(req: any, res: Response) {
+  async getOrganization(req: any, res: Response) {
     try {
-  
+
       const user = req.user;
-  
+
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-  
+
       const userId = user.id;
-      if(user.account_type==="member")
-      {
-         
+      if (user.account_type === "member") {
+
       }
-      
-      const organizations = await getAllOrganization( "owner_id", userId);
-  
+
+      const organizations = await getAllOrganization("owner_id", userId);
+
       return res.status(200).json({
         isSuccess: true,
         organizations,
@@ -84,16 +83,16 @@ class OrganizationController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-  
+
   async deleteOrganization(req: any, res: Response) {
     try {
       const { organizationId } = req.params;
-      
-      const userId = req.user?.id;
-    
-      
 
-      const organization = await getOrganizationService( "id", organizationId);
+      const userId = req.user?.id;
+
+
+
+      const organization = await getOrganizationService("id", organizationId);
       if (!organization) {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
       }
@@ -101,11 +100,11 @@ class OrganizationController {
         throw new AppError(MESSEGES.NOT_ORGANIZATION_OWNER, 403);
       }
 
-     const respone= await deleteOrganizationService( organizationId);
+      const respone = await deleteOrganizationService(organizationId);
 
       return res.status(200).json({
         isSuccess: true,
-        message: MESSEGES.ORGANIZATION_DELETED, 
+        message: MESSEGES.ORGANIZATION_DELETED,
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
@@ -117,13 +116,13 @@ class OrganizationController {
     try {
       this.validate(updateOrganizationSchema, req.body);
 
-      const {organizationId , name, description } = req.body;
+      const { organizationId, name, description } = req.body;
       const userId = req.user?.id;
 
-      if(!organizationId){
+      if (!organizationId) {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
       }
-      const organization = await getOrganizationService( "id", organizationId);
+      const organization = await getOrganizationService("id", organizationId);
       if (organization.owner_id !== userId) {
         throw new AppError(MESSEGES.NOT_ORGANIZATION_OWNER, 403);
       }
@@ -132,12 +131,12 @@ class OrganizationController {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
       }
 
-      const isUniqueName = await isUpdateOrganizationNameUnique( name, organizationId);
+      const isUniqueName = await isUpdateOrganizationNameUnique(name, organizationId);
       if (!isUniqueName) {
         throw new AppError(MESSEGES.ALREADY_ORGANIZATION_NAME, 400);
       }
 
-      const updatedOrganization = await updateOrganizationService( organizationId, {
+      const updatedOrganization = await updateOrganizationService(organizationId, {
         name,
         description
       });
@@ -152,28 +151,34 @@ class OrganizationController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-  async subscriptionNotification(req:any,res:Response,next:NextFunction){
-    this.validate(getAllNotification, { ...req.query });
+  async subscriptionNotification(req: any, res: Response, next: NextFunction) {
+    try {
+      this.validate(getAllNotification, { ...req.query });
 
 
-    const {  pageNo = 1, limit = 10, }: any = req.query;
-    const pageNumber = parseInt(pageNo as string, 10);
-    const limitNumber = parseInt(limit as string, 10);
+      const { pageNo = 1, limit = 10, }: any = req.query;
+      const pageNumber = parseInt(pageNo as string, 10);
+      const limitNumber = parseInt(limit as string, 10);
 
-    if (pageNumber < 1 || limitNumber < 5) {
-      throw new AppError(
-        MESSEGES.PAGE_LIMIT,
-        400);
+      if (pageNumber < 1 || limitNumber < 5) {
+        throw new AppError(
+          MESSEGES.PAGE_LIMIT,
+          400);
+      }
+
+      const user = req.user;
+      if (!user) {
+        throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
+      }
+      const notifications = await getAllNotificationById(user?.email)
+      return res.status(200).json({
+        isSuccess: true,
+        data: notifications
+      });
+    } catch (error) {
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
     }
-
-    const user = req.user;
-
-
-    if (!user) {
-      throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
-    }
-    const notifications=await getAllNotificationById(user?.id)
-    return res.send(notifications)
   }
 
 }
