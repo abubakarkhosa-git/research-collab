@@ -1,8 +1,8 @@
-import {  Response } from "express";
+import {  NextFunction, Response } from "express";
 
 import { AppError, handleError } from "../../utils/erroHandler";
-import { createOrganizationSchema, updateOrganizationSchema } from "../../services/organization/organizationValidation";
-import { createOrganizationService, deleteOrganizationService, getAllOrganization, getOrganizationService, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService,  } from "../../services/organization/organizationService";
+import { createOrganizationSchema, getAllNotification, updateOrganizationSchema } from "../../services/organization/organizationValidation";
+import { createOrganizationService, deleteOrganizationService, getAllNotificationById, getAllOrganization, getOrganizationService, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService,  } from "../../services/organization/organizationService";
 import { MESSEGES } from "../../constants/index";
 import Joi from "joi";
 
@@ -152,7 +152,29 @@ class OrganizationController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+  async subscriptionNotification(req:any,res:Response,next:NextFunction){
+    this.validate(getAllNotification, { ...req.query });
 
+
+    const {  pageNo = 1, limit = 10, }: any = req.query;
+    const pageNumber = parseInt(pageNo as string, 10);
+    const limitNumber = parseInt(limit as string, 10);
+
+    if (pageNumber < 1 || limitNumber < 5) {
+      throw new AppError(
+        MESSEGES.PAGE_LIMIT,
+        400);
+    }
+
+    const user = req.user;
+
+
+    if (!user) {
+      throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
+    }
+    const notifications=await getAllNotificationById(user?.id)
+    return res.send(notifications)
+  }
 
 }
 

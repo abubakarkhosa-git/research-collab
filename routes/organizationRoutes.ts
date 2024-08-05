@@ -24,5 +24,6 @@ router.put("/updateOrganization", isAuthorized,isAuthorizedTeamOwner, (req, res)
 router.delete("/:organizationId", isAuthorized, isAuthorizedTeamOwner,(req, res) =>
   organizationController.deleteOrganization(req, res,)
 );
+router.get('/getNotifications', isAuthorized, (req, res,next) =>organizationController.subscriptionNotification(req, res,next) );
 
 export default router;

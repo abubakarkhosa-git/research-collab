@@ -17,3 +17,7 @@ export const updateOrganizationSchema = Joi.object({
     phone: Joi.string().min(10).max(15).optional().allow(""),
     email: Joi.string().email().optional().allow(""),
   });
+  export const getAllNotification = Joi.object({
+    pageNo: Joi.number().integer().min(1).default(1),
+    limit: Joi.number().integer().min(1).default(10),
+  });
