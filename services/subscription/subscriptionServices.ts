@@ -15,14 +15,14 @@ export const getSubscriptionByConditions = async ( model: string, condition: Obj
     if (error.code === 'PGRST116') {
       return null;
     }
-    if (data.length === 0) {
-      return {
-        has_used_free_plan:false,
-        subscriptionPlan: null,
-        subscriptionStartDate: null,
-        subscriptionEndDate: null,
-      };
-    }
+    // if (data.length === 0) {
+    //   return {
+    //     has_used_free_plan:false,
+    //     subscriptionPlan: null,
+    //     subscriptionStartDate: null,
+    //     subscriptionEndDate: null,
+    //   };
+    // }
     console.log(error, 'error');
     throw new Error(error.message);
   }

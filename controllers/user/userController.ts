@@ -59,7 +59,7 @@ class UserController {
     try {
       await this.validate(signUpSchema, req.body);
 
-      const { email, password, token } = req.body;
+      const { email, password } = req.body;
       const existingUser = await findUser(email);
 
       if (existingUser) {
@@ -126,9 +126,9 @@ class UserController {
   async signIn(req: any, res: Response, next: NextFunction) {
 
     try {
-      const { email, password } = req.body;
-
       await this.validate(signInSchema, req.body);
+
+      const { email, password } = req.body;   
 
       const user = await ExistUser('users', email);
 
@@ -330,7 +330,7 @@ console.log(match);
         numberOfAILimits: numberOfAILimits,
       });
 
-      await sendEmail(user.email, 'subscriptionPlan');
+      await sendEmail(user.email, 'subscriptionPlan',subscriptionPlan);
 
 
       const updatedUser = await updateUserInUsersTable(userId, {

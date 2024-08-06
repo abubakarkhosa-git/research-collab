@@ -1,6 +1,5 @@
 
 import { MESSEGES } from '../constants/index.js';
-import supabase from "../services/db/supabase.js";
 import { verifyJwtToken } from "../utils/token.js";
 
 import { AppError, handleError } from "../utils/erroHandler.ts";

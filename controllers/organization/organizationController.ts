@@ -72,7 +72,7 @@ class OrganizationController {
 
       }
 
-      const organizations = await getAllOrganization("owner_id", userId);
+      const organizations = await getAllOrganization("owner_id", userId); 
 
       return res.status(200).json({
         isSuccess: true,
@@ -151,6 +151,10 @@ class OrganizationController {
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+
+
+
+
   async subscriptionNotification(req: any, res: Response, next: NextFunction) {
     try {
       this.validate(getAllNotification, { ...req.query });
@@ -166,7 +170,7 @@ class OrganizationController {
           400);
       }
 
-      const user = req.user;
+      const user = req.user;    
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }

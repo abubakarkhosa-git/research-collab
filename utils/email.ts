@@ -18,7 +18,7 @@ const apiUrl = config.email.apiUrl;
 
 // console.log(apiKey, userKey, apiUrl);
 
-const templates: Record<string, (token: string,email:string) => string> = {
+const templates: Record<string, (token: string,email:string,plan?: string) => string> = {
     accountVerification: generateEmailVerificationTemplate,
     accountForgotPassword: generateForgotEmailTemplate,
     accountTeamEmailVerification: generateTeamEmailTemplate,
@@ -83,12 +83,13 @@ export const sendVerificationEmail = async (
 export const sendEmail = async (
     email: string,
     templateName: TemplateName,
-    timeDiff?: number
+    timeDiff?: number,
+    plan?: string
 ): Promise<any> => {
     try {
         const func = templates[templateName];
         const subject = subjects[templateName];
-        const html = func(timeDiff !== undefined ? timeDiff.toString() : '',email);
+        const html = func(timeDiff !== undefined ? timeDiff.toString() : '',email, plan !== undefined ? plan.toString() : '');
 
         const response = await axios.post(apiUrl, {
             UserKey: userKey,

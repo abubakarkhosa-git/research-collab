@@ -297,7 +297,13 @@ export const generateTrialExpirationReminderTemplate = (timeDiff: string) => {
 
 
 
-export const generateSubscriptionPlanTemplate=()=>{
+export const generateSubscriptionPlanTemplate=(plan:string)=>{
+    const planNames: Record<string, string> = {
+        'free': 'Free',
+        'standard_monthly': 'Monthly',
+        'standard_yearly': 'Yearly',
+    };
+    const planName = planNames[plan] || 'Our';
     return`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -323,6 +329,7 @@ export const generateSubscriptionPlanTemplate=()=>{
                                         <h3 style="text-align: center;font-size:20px;font-weight:600;line-height:1.25!important; color:#24292f!important">Welcome to the Team!</h3>
                                         <p style="margin-top:0;margin-bottom:10px">Dear User,</p>
                                         <p style="margin-top:0;margin-bottom:10px">Thank you for subscribing to our service! We're excited to have you as a part of our community. Your support helps us continue to innovate and improve.</p>
+                                        <p style="margin-top:0;margin-bottom:10px">You have selected the <strong style="color:#24292f!important">${planName}</strong> plan.</p>
                                         <p style="margin-top:0;margin-bottom:10px">If you have any questions or need assistance, our support team is here to help. Feel free to reach out at any time.</p>
                                         <p style="margin-top:0;margin-bottom:10px">We're looking forward to providing you with exceptional service and making your experience with us outstanding.</p>
                                         <p style="margin-top:0;margin-bottom:10px">Best regards,<br>The Researchcollab.ai Team</p>

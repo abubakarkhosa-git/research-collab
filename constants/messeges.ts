@@ -51,7 +51,7 @@ const Messages = {
   REFRESH_TOKEN_INVALID: 'Refresh token is invalid!',
   NEW_TOKEN_GENERATE_SUCCESS: 'New Token generated',
   STRIPE_PAYMENT_SUCCESS: 'Payment successfully Done!',
-  SUBSCRIPTION_NOT_EXIST: 'user Not subscribed',
+  SUBSCRIPTION_NOT_EXIST: 'user Not subscribed any plan',
   SUBSCRIPTION_CREATED_SUCCESS: 'Subscribed successfully',
   SUBSCRIPTION_CREATED_FAILED: 'Your subscription has been canceled due to reaching the monthly limit',
   SUBSCRIPTION_ALREADY_EXISTS: 'Subscription already exist',
