@@ -159,14 +159,24 @@ export async function updateOrganizationService( organizationId: string, updates
 
   return data;
 }
-export async function getAllNotificationById(owner_email: string) {
-  const { data, error } = await supabase.getClient()
-    .from('notification')
-    .select('*')
-    .eq('owner_email', owner_email)
-    .order('created_at', { ascending: false }); 
+export async function getAllNotificationById(owner_email: string, pageNumber: number, limitNumber: number) {
 
-  if (error) return false;
-  return data;
+    let query = supabase.getClient()
+    .from('notification')
+    .select('*', { count: 'exact' })
+    .eq('owner_email', owner_email)
+    .order('created_at', { ascending: false });
+
+    const { data: allData, count, error } = await query;
+  
+    if (error) {
+      throw new AppError(error.message, 500);
+    }
+  
+    const start = (pageNumber - 1) * limitNumber;
+    const end = start + limitNumber;
+    const paginatedData = allData.slice(start, end);
+  
+    return { data: paginatedData, count };
 }
 

@@ -129,11 +129,11 @@ async function checkTrials(): Promise<void> {
 //         await checkTrials();
 //     };
 
-//     job();
+//     // job();
 //     setInterval(job, intervalInSeconds * 1000);
 // }
 
-// Uncomment to use node-cron scheduler instead of setInterval
+// // Uncomment to use node-cron scheduler instead of setInterval
 export const subscribeCronJob = () => {
     cron.schedule('0 0 * * *', () => {
         sendDailyTips();

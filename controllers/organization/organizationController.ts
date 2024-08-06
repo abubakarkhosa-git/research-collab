@@ -170,10 +170,12 @@ class OrganizationController {
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-      const notifications = await getAllNotificationById(user?.email)
+      const { data, count } = await getAllNotificationById(user?.email, pageNumber, limitNumber);
+
       return res.status(200).json({
         isSuccess: true,
-        data: notifications
+        data: data,
+        totalDocuments:count
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
