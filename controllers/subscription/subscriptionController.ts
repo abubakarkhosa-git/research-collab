@@ -6,9 +6,7 @@ import Joi from "joi";
 import {
   getSubscriptionByConditions,
   createSubscription,
-
   updateSubscriptionStatus,
-
 } from '../../services/subscription/subscriptionServices';
 
 import {
@@ -121,7 +119,7 @@ class SubscriptionController {
           subscription_plan:object.items.data[0]?.price?.lookup_key,
           status: true,
           price: object.items.data[0].price.id,
-          user_id: userId,
+            user_id: userId,
         };
         requiredFields.billingCycleStartDate = new Date(object.current_period_start * 1000);
         requiredFields.billingCycleEndDate = new Date(object.current_period_end * 1000);
@@ -130,8 +128,9 @@ class SubscriptionController {
           stripesubscriptionid: requiredFields.stripesubscriptionid,
           user_id: userId
         });
+          
 
-        if (subscriptionExists) {
+        if (subscriptionExists.status===true) {
           throw new AppError(MESSEGES.SUBSCRIPTION_ALREADY_EXISTS, 400);
         }
 
@@ -151,35 +150,22 @@ class SubscriptionController {
         return res.status(201).send({
           isSuccess: true,
           message: MESSEGES.SUBSCRIPTION_CREATED_SUCCESS,
-          updatedUser: { ...updatedUser, subscription }
+          updatedUser: { ...updatedUser, subscription: subscription }
         });
       } else if (req.body.type === 'customer.subscription.deleted') {
       
         const subscription = await getSubscriptionByConditions('Subscriptions', {
           user_id: user?.id
-
         });
         
-
         if (!subscription) {
           throw new AppError(MESSEGES.SUBSCRIPTION_NOT_EXIST, 404);
         }
 
-     const updatedSubscription = await updateSubscriptionStatus('Subscriptions', subscription.id, { status: false});
-    
-    
-
-     const updatedUser = await updateUserInUsersTable(userId, {
-       subscription_plan: updatedSubscription.subscription_plan,
-       is_user_plan_active: true,
-     });
-
+      await updateSubscriptionStatus('Subscriptions', user.id, { status: false});
         return res.status(200).send({
           isSuccess: true,
-            message: MESSEGES.SUBSCRIPTION_CREATED_FAILED,
-            updatedUser: { ...updatedUser, subscription: updatedSubscription }
-
-        
+            message: MESSEGES.SUBSCRIPTION_DELETED_SUCCESS,
         });
       } else {
 
@@ -204,6 +190,7 @@ class SubscriptionController {
       const user = req.user;
 
       const stripeUserData = await getStripeOrderDetails(req?.body?.sessionId)
+     
       if (!stripeUserData) {
         throw new AppError(MESSEGES.SUBSCRIPTION_RETRIVED_FAILED, 400);
       }
@@ -230,7 +217,7 @@ class SubscriptionController {
         stripesubscriptionid: stripeUserData?.id
       });
 
-      if (!subscription) {
+      if (!subscription && stripeUserData?.status === 'active') {
         const subscription = await createSubscription('Subscriptions', { ...subscriptionObj, status: true });
         await sendEmail(user?.email, 'subscriptionPlan', subscriptionObj.subscription_plan);
 
@@ -238,7 +225,6 @@ class SubscriptionController {
           subscription_plan: subscriptionObj.subscription_plan,
           is_user_plan_active: true,
         });
-
 
         return res
           .status(201)
@@ -249,23 +235,15 @@ class SubscriptionController {
 
       } else if (stripeUserData?.status === 'active') {
 
-
-
         const billingCycleEndDate = subscription?.billingCycleEndDate
-        // const billingCycleStartDate = subscription?.billingCycleStartDate
 
-
-
-        const updatedSubscription = await updateSubscriptionStatus('Subscriptions', subscription.id, {
-
+        const updatedSubscription = await updateSubscriptionStatus('Subscriptions', user.id, {
           status: true,
-          // billingCycleStartDate,
           billingCycleEndDate: new Date(billingCycleEndDate)
-
         });
-
+        
         await sendEmail(user?.email, 'subscriptionPlan', subscriptionObj.subscription_plan);
-
+        
         const updatedUser = await updateUserInUsersTable(userId, {
           subscription_plan: subscriptionObj.subscription_plan,
           is_user_plan_active: true,

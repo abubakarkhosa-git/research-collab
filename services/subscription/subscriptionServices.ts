@@ -30,30 +30,30 @@ export const getSubscriptionByConditions = async ( model: string, condition: Obj
 };
 
 export const createSubscription = async (model:string, data:Object) => {
-    const { data: subscriptionData, error } = await supabase.getClient()
-        .from(model)
-        .insert(data)
-        .select('*')  
-        .single();
+  const { data: subscriptionData, error } = await supabase.getClient()
+    .from(model)
+    .insert(data)
+    .select('*')
+    .single();
 
-    if (error) {
-        throw new Error(error.message);
-    }
+  if (error) {
+    throw new Error(error.message);
+  }
 
-    return subscriptionData;
+  return subscriptionData;
 };
 
-  export const updateSubscriptionStatus = async (model:string, subscriptionId:string, dataUpdated:Object) => {
-    const { data, error } = await supabase.getClient()
-      .from(model)
-      .update( dataUpdated ) 
-      .select('*')
-      .eq('id', subscriptionId)
-      .single(); 
-  
-    if (error) {
-      throw new Error(error.message);
-    }
-  
-    return data; 
-  };
+export const updateSubscriptionStatus = async (model: string, userId: string, dataUpdated: Object) => {
+  const { data, error } = await supabase.getClient()
+    .from(model)
+    .update(dataUpdated)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .select("*", { count: 'exact' })
+    .limit(1)
+    .single()
+  if (error) {
+    throw new Error(error.message);
+  }
+    return data;
+};

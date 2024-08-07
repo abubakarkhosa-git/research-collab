@@ -225,36 +225,44 @@ export const fetchAllTeams = async ( organizationId: string, pageNumber: number,
   
 
       
-    //   let teamIds: string[] = [];
       
-    //   if (teamFilter.email) {
-    //     const { data: invitations, error: invitationError } = await supabase.getClient()
-    //       .from('invitations')
-    //       .select('team_id')
-    //       .eq('email', teamFilter.email);
+      let teamIds: string[] = [];
+      if (teamFilter.email) {
+        const { data: invitations, error: invitationError } = await supabase.getClient()
+          .from('invitations')
+          .select('team_id')
+          .eq('email', teamFilter.email);
   
-    //     if (invitationError) {
-    //       throw new AppError(invitationError.message, 500);
-    //     }
+        if (invitationError) {
+          throw new AppError(invitationError.message, 500);
+        }
   
-    //     teamIds = invitations.map((invitation: { team_id: string }) => invitation.team_id);
-    //   }
-
- 
+        teamIds = invitations.map((invitation: { team_id: string }) => invitation.team_id);
+        if (!teamIds.length) {
+          return { data: [], count: 0 };}
       
-    //  query = query.in("id", teamIds);
+          if (teamIds.length > 0) {
+         supabase.getClient()
+          .from('teams')
+          .select('*', { count: 'exact' })
+           .eq('is_team_active', true)
+          .order('created_at', { ascending: false })
+           .in('id', teamIds);
+          }
+          
+      }
       
+   
+    
 
+
+   
       
-
+   
     if (search) {
       query = query.ilike('name', `%${search}%`);
     }
  
-
-   
-
-
     const { data: allData, count, error } = await query;
   
     if (error) {

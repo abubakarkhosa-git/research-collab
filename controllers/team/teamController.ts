@@ -270,6 +270,7 @@ class TeamController {
       }
 
       const organization = await getOrganizationService("owner_id", user?.id)
+      
 
       if (!organization) {
         return res.status(200).json({
@@ -315,9 +316,10 @@ class TeamController {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
 
-
-
-
+      let teamFilter: any = {};
+      if (user.account_type === 'member') {
+        teamFilter = { email: user.email };
+      }
       const organization = await getOrganizationService("owner_id", user?.id);
 
       if (!organization) {
@@ -330,14 +332,10 @@ class TeamController {
           currentPage: pageNumber,
         });
       }
-      let teamFilter: any = {};
-      // if (user.account_type === 'member') {
-      //   teamFilter = { email: user.email };
-      // }
 
 
 
-      const { data, count } = await fetchAllTeams(organization?.id, pageNumber, limitNumber, search);
+      const { data, count } = await fetchAllTeams(organization?.id, pageNumber, limitNumber, search,teamFilter);
 
       return res.status(200).json({
         isSuccess: true,
