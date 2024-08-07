@@ -72,10 +72,10 @@ class OrganizationController {
       if (user.account_type === "member") {
         organizations = await getOrganizationsForMember(userId);
 
-      }
-
+      }else
+      {
        organizations = await getAllOrganization("owner_id", userId); 
-
+      }
       return res.status(200).json({
         isSuccess: true,
         organizations,

@@ -181,11 +181,14 @@ export async function getAllNotificationById(owner_email: string, pageNumber: nu
 }
 
 export async function getOrganizationsForMember(memberId: string) {
+  
+  
   const { data: memberTeams, error: memberTeamsError } = await supabase.getClient()
     .from('invitations') 
     .select('team_id')
-    .eq('id', memberId);
+    .eq('memberId', memberId);
 
+    
   if (memberTeamsError) {
     console.error('Error fetching member teams:', memberTeamsError);
     return null;
@@ -193,6 +196,7 @@ export async function getOrganizationsForMember(memberId: string) {
 
   const teamIds = memberTeams.map((team: any) => team.team_id);
 
+  
   if (teamIds.length === 0) {
     return []; 
   }
@@ -202,6 +206,8 @@ export async function getOrganizationsForMember(memberId: string) {
     .select('organization_id')
     .in('id', teamIds);
 
+    
+    
   if (teamsError) {
     console.error('Error fetching teams:', teamsError);
     return null;
@@ -218,6 +224,7 @@ export async function getOrganizationsForMember(memberId: string) {
     .select('*')
     .in('id', organizationIds);
 
+    
   if (organizationsError) {
     console.error('Error fetching organizations:', organizationsError);
     return null;

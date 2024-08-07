@@ -89,7 +89,8 @@ export const createInviteUser = async (
     email: string,
     resetToken: string,
     tokenExpiry: Date,
-    role: string
+    role: string,
+    member:number
 ) => {
     const { data: existingMemberships, error: checkError } = await supabase.getClient()
         .from("invitations")
@@ -115,7 +116,8 @@ export const createInviteUser = async (
                 invited_at: new Date(),
                 reset_token: resetToken,
                 token_expiry: tokenExpiry,
-                role: role
+                role: role,
+                memberId: member
             },
         ])
         .select()
