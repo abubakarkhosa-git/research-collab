@@ -2,7 +2,7 @@ import { NextFunction, Response } from "express";
 
 import { AppError, handleError } from "../../utils/erroHandler";
 import { createOrganizationSchema, getAllNotification, updateOrganizationSchema } from "../../services/organization/organizationValidation";
-import { createOrganizationService, deleteOrganizationService, getAllNotificationById, getAllOrganization, getOrganizationService, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService, } from "../../services/organization/organizationService";
+import { createOrganizationService, deleteOrganizationService, getAllNotificationById, getAllOrganization, getOrganizationService, getOrganizationsForMember, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService, } from "../../services/organization/organizationService";
 import { MESSEGES } from "../../constants/index";
 import Joi from "joi";
 
@@ -68,11 +68,13 @@ class OrganizationController {
       }
 
       const userId = user.id;
+      let organizations;
       if (user.account_type === "member") {
+        organizations = await getOrganizationsForMember(userId);
 
       }
 
-      const organizations = await getAllOrganization("owner_id", userId); 
+       organizations = await getAllOrganization("owner_id", userId); 
 
       return res.status(200).json({
         isSuccess: true,

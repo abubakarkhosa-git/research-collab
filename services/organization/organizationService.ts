@@ -180,3 +180,48 @@ export async function getAllNotificationById(owner_email: string, pageNumber: nu
     return { data: paginatedData, count };
 }
 
+export async function getOrganizationsForMember(memberId: string) {
+  const { data: memberTeams, error: memberTeamsError } = await supabase.getClient()
+    .from('invitations') 
+    .select('team_id')
+    .eq('id', memberId);
+
+  if (memberTeamsError) {
+    console.error('Error fetching member teams:', memberTeamsError);
+    return null;
+  }
+
+  const teamIds = memberTeams.map((team: any) => team.team_id);
+
+  if (teamIds.length === 0) {
+    return []; 
+  }
+
+  const { data: teams, error: teamsError } = await supabase.getClient()
+    .from('teams')
+    .select('organization_id')
+    .in('id', teamIds);
+
+  if (teamsError) {
+    console.error('Error fetching teams:', teamsError);
+    return null;
+  }
+
+  const organizationIds = teams.map((team: any) => team.organization_id);
+
+  if (organizationIds.length === 0) {
+    return []; 
+  }
+
+  const { data: organizations, error: organizationsError } = await supabase.getClient()
+    .from('organizations')
+    .select('*')
+    .in('id', organizationIds);
+
+  if (organizationsError) {
+    console.error('Error fetching organizations:', organizationsError);
+    return null;
+  }
+
+  return organizations;
+}
