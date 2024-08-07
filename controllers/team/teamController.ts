@@ -145,16 +145,10 @@ class TeamController {
       const tokenExpiry = new Date(Date.now() + 3600 * 1000);
 
       const stripeResponse = await createStripeCustomer(email);
-
-  
-
-      const inivite = await createInviteUser( team_id, email, resetToken, tokenExpiry, role);
-
+   
       let account_type = 'member';
 
-    
-
-      await createUser({
+     const member = await createUser({
         email,
         account_type,
         stripe_customer_id: stripeResponse,
@@ -163,6 +157,13 @@ class TeamController {
         is_email_verified: true,
         is_user_plan_active: true
       });
+
+      const inivite = await createInviteUser( team_id, email, resetToken, tokenExpiry, role,member);
+
+
+    
+
+   
 
       if (inivite) {
         await sendVerificationEmail(email, resetToken, 'accountTeamEmailVerification', next);
