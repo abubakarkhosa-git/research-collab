@@ -1,21 +1,33 @@
 import { NextFunction, Response } from "express";
 
 import { AppError, handleError } from "../../utils/erroHandler";
-import { createOrganizationSchema, getAllNotification, updateOrganizationSchema } from "../../services/organization/organizationValidation";
-import { createOrganizationService, deleteOrganizationService, getAllNotificationById, getAllOrganization, getOrganizationService, getOrganizationsForMember, isOrganizationExists, isOrganizationNameUnique, isUpdateOrganizationNameUnique, updateOrganizationService, } from "../../services/organization/organizationService";
+import {
+  createOrganizationSchema,
+  getAllNotification,
+  updateOrganizationSchema,
+} from "../../services/organization/organizationValidation";
+import {
+  createOrganizationService,
+  deleteOrganizationService,
+  getAllNotificationById,
+  getAllOrganization,
+  getOrganizationService,
+  getOrganizationsForMember,
+  isOrganizationExists,
+  isOrganizationNameUnique,
+  isUpdateOrganizationNameUnique,
+  updateOrganizationService,
+} from "../../services/organization/organizationService";
 import { MESSEGES } from "../../constants/index";
 import Joi from "joi";
 
 class OrganizationController {
-
   private validate(schema: Joi.ObjectSchema, data: any) {
     const { error } = schema.validate(data);
     if (error) {
       throw new AppError(error.details[0].message, 400);
     }
   }
-
-
 
   async createOrganization(req: any, res: Response) {
     try {
@@ -60,7 +72,6 @@ class OrganizationController {
 
   async getOrganization(req: any, res: Response) {
     try {
-
       const user = req.user;
 
       if (!user) {
@@ -71,9 +82,8 @@ class OrganizationController {
       let organizations;
       if (user.account_type === "member") {
         organizations = await getOrganizationsForMember(userId);
-      }else
-      {
-        organizations = await getAllOrganization("owner_id", userId); 
+      } else {
+        organizations = await getAllOrganization("owner_id", userId);
       }
       return res.status(200).json({
         isSuccess: true,
@@ -90,8 +100,6 @@ class OrganizationController {
       const { organizationId } = req.params;
 
       const userId = req.user?.id;
-
-
 
       const organization = await getOrganizationService("id", organizationId);
       if (!organization) {
@@ -132,15 +140,21 @@ class OrganizationController {
         throw new AppError(MESSEGES.ORGANIZATION_NOT_FOUND, 404);
       }
 
-      const isUniqueName = await isUpdateOrganizationNameUnique(name, organizationId);
+      const isUniqueName = await isUpdateOrganizationNameUnique(
+        name,
+        organizationId
+      );
       if (!isUniqueName) {
         throw new AppError(MESSEGES.ALREADY_ORGANIZATION_NAME, 400);
       }
 
-      const updatedOrganization = await updateOrganizationService(organizationId, {
-        name,
-        description
-      });
+      const updatedOrganization = await updateOrganizationService(
+        organizationId,
+        {
+          name,
+          description,
+        }
+      );
 
       return res.status(200).json({
         isSuccess: true,
@@ -153,42 +167,38 @@ class OrganizationController {
     }
   }
 
-
-
-
   async subscriptionNotification(req: any, res: Response, next: NextFunction) {
     try {
       this.validate(getAllNotification, { ...req.query });
 
-
-      const { pageNo = 1, limit = 10, }: any = req.query;
+      const { pageNo = 1, limit = 10 }: any = req.query;
       const pageNumber = parseInt(pageNo as string, 10);
       const limitNumber = parseInt(limit as string, 10);
 
       if (pageNumber < 1 || limitNumber < 5) {
-        throw new AppError(
-          MESSEGES.PAGE_LIMIT,
-          400);
+        throw new AppError(MESSEGES.PAGE_LIMIT, 400);
       }
 
-      const user = req.user;    
+      const user = req.user;
       if (!user) {
         throw new AppError(MESSEGES.USER_UNAUTHORIZED, 401);
       }
-      const { data, count } = await getAllNotificationById(user?.email, pageNumber, limitNumber);
+      const { data, count } = await getAllNotificationById(
+        user?.email,
+        pageNumber,
+        limitNumber
+      );
 
       return res.status(200).json({
         isSuccess: true,
         data: data,
-        totalDocuments:count
+        totalDocuments: count,
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-
 }
-
 
 export default OrganizationController;

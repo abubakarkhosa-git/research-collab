@@ -1,18 +1,20 @@
-
 import supabase from "../db/supabase";
 
-
-export const getSubscriptionByConditions = async ( model: string, condition: Object, removeFields = '') => {
-
-  const { data, error } = await supabase.getClient()
+export const getSubscriptionByConditions = async (
+  model: string,
+  condition: Object,
+  removeFields = ""
+) => {
+  const { data, error } = await supabase
+    .getClient()
     .from(model)
-    .select(removeFields ? `*` : `*`, { count: 'exact' })
+    .select(removeFields ? `*` : `*`, { count: "exact" })
     .match(condition)
-    .order('billingCycleEndDate', { ascending: false })
-    .limit(1)
+    .order("billingCycleEndDate", { ascending: false })
+    .limit(1);
 
   if (error) {
-    if (error.code === 'PGRST116') {
+    if (error.code === "PGRST116") {
       return null;
     }
     // if (data.length === 0) {
@@ -23,17 +25,18 @@ export const getSubscriptionByConditions = async ( model: string, condition: Obj
     //     subscriptionEndDate: null,
     //   };
     // }
-    console.log(error, 'error');
+    console.log(error, "error");
     throw new Error(error.message);
   }
   return data[0];
 };
 
-export const createSubscription = async (model:string, data:Object) => {
-  const { data: subscriptionData, error } = await supabase.getClient()
+export const createSubscription = async (model: string, data: Object) => {
+  const { data: subscriptionData, error } = await supabase
+    .getClient()
     .from(model)
     .insert(data)
-    .select('*')
+    .select("*")
     .single();
 
   if (error) {
@@ -43,29 +46,36 @@ export const createSubscription = async (model:string, data:Object) => {
   return subscriptionData;
 };
 
-export const updateSubscriptionStatus = async (model: string, userId: string, dataUpdated: Object) => {
-  const { data, error } = await supabase.getClient()
+export const updateSubscriptionStatus = async (
+  model: string,
+  userId: string,
+  dataUpdated: Object
+) => {
+  const { data, error } = await supabase
+    .getClient()
     .from(model)
     .update(dataUpdated)
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .select("*", { count: 'exact' })
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .select("*", { count: "exact" })
     .limit(1)
-    .single()
+    .single();
   if (error) {
     throw new Error(error.message);
   }
-    return data;
+  return data;
 };
 
-export const updateSubscription = async ( userId: string, newEndDate: Object) => {
-
-  
-    const { error: updateError } = await supabase.getClient()
-    .from('Subscriptions')
-    .update({ billingCycleEndDate: newEndDate,has_extended:true })
-    .eq('user_id', userId);
+export const updateSubscription = async (
+  userId: string,
+  newEndDate: Object
+) => {
+  const { error: updateError } = await supabase
+    .getClient()
+    .from("Subscriptions")
+    .update({ billingCycleEndDate: newEndDate, has_extended: true })
+    .eq("user_id", userId);
   if (updateError) {
     throw new Error(updateError.message);
   }
-}
+};
