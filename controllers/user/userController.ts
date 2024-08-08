@@ -400,12 +400,16 @@ class UserController {
       const newEndDate = new Date(currentEndDate);
       newEndDate.setDate(currentEndDate.getDate() + 7);
       console.log(newEndDate);
+      let updatedSubscription;
 
-      const updatedSubscription = await updateSubscription(
-        userId,
-        newEndDate.toISOString()
-      );
-
+      if (currentSubscription.subscription_plan === "free") {
+        updatedSubscription = await updateSubscription(
+          userId,
+          newEndDate.toISOString()
+        );
+      } else {
+        throw new AppError(MESSEGES.USER_FREE_SUBSCRIPTION_PLAN_EXTENSION, 400);
+      }
       let subscriptionPlan = "free";
       const updatedUser = await updateUserInUsersTable(userId, {
         subscription_plan: subscriptionPlan,

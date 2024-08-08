@@ -233,6 +233,7 @@ class SubscriptionController {
         price: stripeUserData?.items?.data[0]?.price?.id,
         user_id: userId,
         has_used_free_plan: true,
+        has_extended: true,
       };
 
       const subscription = await getSubscriptionByConditions("Subscriptions", {
