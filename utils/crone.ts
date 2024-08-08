@@ -3,6 +3,7 @@ import { sendEmail } from './email.js';
 import supabase from '../services/db/supabase.js';
 import { io } from '../index.js';
 import { AppError } from './erroHandler.js';
+import { checkSubscriptionTime } from '../services/user/userServices.js';
 
 interface User {
     id: string;
@@ -77,11 +78,19 @@ async function checkTrials(): Promise<void> {
 
         for (const user of users) {
             try {
-                const trialEndDate: Date = new Date(user.billingCycleEndDate);
-                const timeDiff: number = Math.ceil((trialEndDate.getTime() - currentDate.getTime()) / (1000 * 3600 * 24));
+                
+                const userSubscriptionTime = await checkSubscriptionTime(user?.id);
 
+                const trialEndDate: Date = new Date(userSubscriptionTime?.billingCycleEndDate);
+
+                const timeDiff: number = Math.ceil((trialEndDate.getTime() - currentDate.getTime()) / (1000 * 3600 * 24));
+                
+
+                
                 if (timeDiff === 7 || timeDiff === 3 || timeDiff === 1) {
+                  
                     await sendEmail(user.email, 'trialExpirationReminder', timeDiff);
+                  
                     if (io) {
                         io.to(user.id).emit('subscriptionNotification', { message: `Your trial is expiring in ${timeDiff} days.` });
                     }
@@ -123,9 +132,9 @@ async function checkTrials(): Promise<void> {
 // export const subscribeCronJob = () => {
 //     const intervalInSeconds = 90;
 
-//     const job = async () => {
+//         const job = async () => {
 //         console.log('Running job');
-//         await sendDailyTips();
+//       //  await sendDailyTips();
 //         await checkTrials();
 //     };
 

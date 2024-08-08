@@ -39,7 +39,7 @@ import { createStripeCustomer } from "../../utils/stripe";
 import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
 import { getFacebookUserinfo, getMicrosoftUserInfo, verifyGoogleIdToken } from "../../services/user/userSocialLogin";
-import { createSubscription } from "../../services/subscription/subscriptionServices.ts";
+import { createSubscription, updateSubscription } from "../../services/subscription/subscriptionServices.ts";
 
 
 
@@ -72,8 +72,6 @@ class UserController {
       const resetToken = nanoid(100);
       const token_expiry = new Date(Date.now() + config.emailVerifyExpiry);
 
-   
- 
       await createUser({
         email,
         password: hashedPassword,
@@ -150,10 +148,7 @@ class UserController {
       const userToSend = await findUserById(user?.id);
 
       const userSubscriptionTime = await getUserSubscriptionTimeFromDB(user?.id);
-
-
-
-      return res.status(200).send({
+return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SIGNIN_SUCCESSFUL,
         data: {
@@ -294,8 +289,6 @@ console.log(match);
 
 
   async updateUserSubscriptionPlan(req: any, res: Response, next: NextFunction) {
-
-
     try {
       await this.validate(validateSubscriptionPlan, req.body);
 
@@ -354,6 +347,50 @@ console.log(match);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
+
+  async  extendUserSubscriptionPlan(req: any, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user_id; 
+      const user = await findUserById(userId);
+
+      if (!user) {
+        throw new AppError(MESSEGES.USER_DOES_NOT_EXIST, 400);
+      }
+
+      const currentSubscription = await getCurrentSubscription(userId);
+      if (currentSubscription.has_extended) {
+        throw new AppError(MESSEGES.SUBSCRIPTION_EXTENSION_ALREADY_USED, 400);
+      }
+      
+      const currentEndDate = new Date(currentSubscription.billingCycleEndDate);
+      const newEndDate = new Date(currentEndDate);
+      newEndDate.setDate(currentEndDate.getDate() + 7);
+      console.log(newEndDate);
+      
+  
+       await updateSubscription(userId, newEndDate.toISOString());
+  
+      return res.status(200).send({
+        isSuccess: true,
+        message: MESSEGES.SUBSCRIPTION_EXTENDED_SUCCESSFULLY,
+        newEndDate: newEndDate.toISOString(),
+      });
+    } catch (error) {
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  };
+
+
+
+
+
+
+
+
+
+
+
 
 
   async socialLogin(req: any, res: Response, next: NextFunction) {

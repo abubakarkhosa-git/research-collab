@@ -90,7 +90,7 @@ export const createInviteUser = async (
     resetToken: string,
     tokenExpiry: Date,
     role: string,
-    member:number
+
 ) => {
     const { data: existingMemberships, error: checkError } = await supabase.getClient()
         .from("invitations")
@@ -117,7 +117,6 @@ export const createInviteUser = async (
                 reset_token: resetToken,
                 token_expiry: tokenExpiry,
                 role: role,
-                memberId: member
             },
         ])
         .select()
@@ -218,7 +217,7 @@ export const updateTeamMemberRole = async (
 export const fetchAllTeams = async ( organizationId: string, pageNumber: number, limitNumber: number, search: string,teamFilter: any = {}) => {
 
 
-    let query = supabase.getClient()
+    let query = await supabase.getClient()
       .from('teams')
       .select('*', { count: 'exact' })
       .eq('organization_id', organizationId)
@@ -244,23 +243,15 @@ export const fetchAllTeams = async ( organizationId: string, pageNumber: number,
           return { data: [], count: 0 };}
       
           if (teamIds.length > 0) {
-         supabase.getClient()
+        await supabase.getClient()
           .from('teams')
           .select('*', { count: 'exact' })
-           .eq('is_team_active', true)
-          .order('created_at', { ascending: false })
+        
            .in('id', teamIds);
           }
           
       }
       
-   
-    
-
-
-   
-      
-   
     if (search) {
       query = query.ilike('name', `%${search}%`);
     }

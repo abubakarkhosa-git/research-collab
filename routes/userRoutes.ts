@@ -17,6 +17,9 @@ router.post('/change-password',isAuthorized, (req,res,next)=>userController.chan
 router.patch("/updateSubscriptionPlan", isAuthorized,(req, res,next) =>
     userController.updateUserSubscriptionPlan(req, res,next)
   );
+  router.patch("/extendSubscriptionPlan", isAuthorized,(req, res,next) =>
+    userController.extendUserSubscriptionPlan(req, res,next)
+  );
 router.post ("/social_login",(req,res,next)=> userController.socialLogin(req,res,next))
 router.post('/signin',(req,res,next)=>  userController.signIn(req,res,next));
 router.post('/forgot-password',(req,res,next)=>  userController.forgotPassword(req,res,next));

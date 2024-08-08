@@ -148,7 +148,11 @@ class TeamController {
    
       let account_type = 'member';
 
-     const member = await createUser({
+     
+
+      const inivite = await createInviteUser( team_id, email, resetToken, tokenExpiry, role);
+
+      await createUser({
         email,
         account_type,
         stripe_customer_id: stripeResponse,
@@ -157,13 +161,7 @@ class TeamController {
         is_email_verified: true,
         is_user_plan_active: true
       });
-
-      const inivite = await createInviteUser( team_id, email, resetToken, tokenExpiry, role,member);
-
-
-    
-
-   
+      
 
       if (inivite) {
         await sendVerificationEmail(email, resetToken, 'accountTeamEmailVerification', next);
@@ -333,10 +331,7 @@ class TeamController {
           currentPage: pageNumber,
         });
       }
-
-
-
-      const { data, count } = await fetchAllTeams(organization?.id, pageNumber, limitNumber, search,teamFilter);
+        const { data, count } = await fetchAllTeams(organization?.id, pageNumber, limitNumber, search,teamFilter);
 
       return res.status(200).json({
         isSuccess: true,

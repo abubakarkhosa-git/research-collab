@@ -57,3 +57,15 @@ export const updateSubscriptionStatus = async (model: string, userId: string, da
   }
     return data;
 };
+
+export const updateSubscription = async ( userId: string, newEndDate: Object) => {
+
+  
+    const { error: updateError } = await supabase.getClient()
+    .from('Subscriptions')
+    .update({ billingCycleEndDate: newEndDate,has_extended:true })
+    .eq('user_id', userId);
+  if (updateError) {
+    throw new Error(updateError.message);
+  }
+}

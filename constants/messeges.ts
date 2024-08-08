@@ -144,9 +144,10 @@ const Messages = {
   OWNER_EXISTS: "Team owner is already exists in this Team Please choose a different Role.",
   USER_SIGN_IN:"User Sign In Successfully!",
   SUBSCRIPTION_PLAN_SUCCESSFULY:"Subscription plan created successfully",
-  
+  SUBSCRIPTION_EXTENDED_SUCCESSFULLY:"Subscription extended successfully",
   PAYMENT_DATA_CREATED:"Payment  created successfully",
   PAYMENT_DATA_UPDATED:"Payment  updated successfully",
+  SUBSCRIPTION_EXTENSION_ALREADY_USED:"Subscription extension already used",
 
 
 };
