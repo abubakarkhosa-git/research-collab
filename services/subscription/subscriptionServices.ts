@@ -70,12 +70,17 @@ export const updateSubscription = async (
   userId: string,
   newEndDate: Object
 ) => {
-  const { error: updateError } = await supabase
+  const { data, error: updateError } = await supabase
     .getClient()
     .from("Subscriptions")
     .update({ billingCycleEndDate: newEndDate, has_extended: true })
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .select("*", { count: "exact" })
+    .limit(1)
+    .single();
   if (updateError) {
     throw new Error(updateError.message);
   }
+  return data;
 };

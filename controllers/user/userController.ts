@@ -125,14 +125,12 @@ class UserController {
 
       await updateEmailVerificationStatus(user.email);
 
-      return res
-        .status(201)
-        .send({
-          isSuccess: true,
-          message: MESSEGES.EMAIL_VERIFIED,
-          data: { refreshToken, token: accessToken },
-          user,
-        });
+      return res.status(201).send({
+        isSuccess: true,
+        message: MESSEGES.EMAIL_VERIFIED,
+        data: { refreshToken, token: accessToken },
+        user,
+      });
     } catch (error) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
@@ -237,12 +235,10 @@ class UserController {
       const hashedPassword = await bcrypt.hash(password, 10);
       await updatePassword(user.email, hashedPassword);
 
-      return res
-        .status(200)
-        .send({
-          isSuccess: true,
-          message: MESSEGES.PASSWORD_CHANGED_SUCCESSFULLY,
-        });
+      return res.status(200).send({
+        isSuccess: true,
+        message: MESSEGES.PASSWORD_CHANGED_SUCCESSFULLY,
+      });
     } catch (error) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
@@ -272,13 +268,11 @@ class UserController {
         next
       );
 
-      return res
-        .status(201)
-        .json({
-          isSuccess: true,
-          message: MESSEGES.EMAIL_SENT,
-          data: { email },
-        });
+      return res.status(201).json({
+        isSuccess: true,
+        message: MESSEGES.EMAIL_SENT,
+        data: { email },
+      });
     } catch (error) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
@@ -407,12 +401,21 @@ class UserController {
       newEndDate.setDate(currentEndDate.getDate() + 7);
       console.log(newEndDate);
 
-      await updateSubscription(userId, newEndDate.toISOString());
+      const updatedSubscription = await updateSubscription(
+        userId,
+        newEndDate.toISOString()
+      );
+
+      let subscriptionPlan = "free";
+      const updatedUser = await updateUserInUsersTable(userId, {
+        subscription_plan: subscriptionPlan,
+        is_user_plan_active: true,
+      });
 
       return res.status(200).send({
         isSuccess: true,
         message: MESSEGES.SUBSCRIPTION_EXTENDED_SUCCESSFULLY,
-        newEndDate: newEndDate.toISOString(),
+        updatedUser: { ...updatedUser, subscription: updatedSubscription },
       });
     } catch (error) {
       const { statusCode, message } = handleError(error);
