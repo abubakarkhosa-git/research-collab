@@ -1,7 +1,10 @@
 import { config } from "../../config/index.js";
 
-export const generateEmailVerificationTemplate = (token:string,email:string) => {
-    return `<!DOCTYPE html>
+export const generateEmailVerificationTemplate = (
+  token: string,
+  email: string
+) => {
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -58,10 +61,10 @@ export const generateEmailVerificationTemplate = (token:string,email:string) => 
     </center>
 </body>
 </html>`;
-}
+};
 
 export const generateForgotEmailTemplate = (token) => {
-    return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -119,10 +122,10 @@ export const generateForgotEmailTemplate = (token) => {
     </center>
 </body>
 </html>`;
-}
+};
 
 export const generateTeamEmailTemplate = (token) => {
-    return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -181,9 +184,9 @@ export const generateTeamEmailTemplate = (token) => {
     </center>
 </body>
 </html>`;
-}
+};
 export const generateDailyTipsTemplate = () => {
-    return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -235,9 +238,9 @@ export const generateDailyTipsTemplate = () => {
     </center>
 </body>
 </html>`;
-}
+};
 export const generateTrialExpirationReminderTemplate = (timeDiff: string) => {
-    return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -293,18 +296,18 @@ export const generateTrialExpirationReminderTemplate = (timeDiff: string) => {
     </center>
 </body>
 </html>`;
-}
+};
 
-
-
-export const generateSubscriptionPlanTemplate=(plan:string)=>{
-    const planNames: Record<string, string> = {
-        'free': 'Free',
-        'standard_monthly': 'Monthly',
-        'standard_yearly': 'Yearly',
-    };
-    const planName = planNames[plan] || 'Our';
-    return`<!DOCTYPE html>
+export const generateSubscriptionPlanTemplate = (plan: string) => {
+  const planNames: Record<string, string> = {
+    free: "Free",
+    standard_monthly: "Monthly",
+    standard_yearly: "Yearly",
+    standard_monthly_discount: "Monthly",
+    standard_yearly_discount: "Yearly",
+  };
+  const planName = planNames[plan] || "Our";
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -354,11 +357,11 @@ export const generateSubscriptionPlanTemplate=(plan:string)=>{
 </body>
 </html>
 
-`
-}
+`;
+};
 
 export const generateTrialExpiredTemplate = () => {
-    return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -415,4 +418,4 @@ export const generateTrialExpiredTemplate = () => {
     </center>
 </body>
 </html>`;
-}
+};

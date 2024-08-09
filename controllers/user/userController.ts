@@ -477,7 +477,6 @@ class UserController {
         let userId;
 
         const existingEmailUser = await findUserByEmail(userObj?.email);
-
         if (existingEmailUser) {
           userId = existingEmailUser.id;
         } else {
