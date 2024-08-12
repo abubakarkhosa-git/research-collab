@@ -210,14 +210,35 @@ class SubscriptionController {
       const stripeUserData = await getStripeOrderDetails(req?.body?.sessionId);
 
       if (!stripeUserData) {
-        throw new AppError(MESSEGES.SUBSCRIPTION_RETRIVED_FAILED, 400);
+        throw new AppError(MESSEGES.SUBSCRIPTION_RETRIEVED_FAILED, 400);
       }
 
-      const formatDataAndTime = (unixTimestamp: number) => {
+      function addDays(date: Date, days: number): Date {
+        let result = new Date(date);
+        result.setDate(result.getDate() + days);
+        return result;
+      }
+
+      function formatDataAndTime(unixTimestamp: number): string {
         const date = new Date(unixTimestamp * 1000);
-        const formattedDate = date.toISOString();
-        return formattedDate;
-      };
+        return date.toISOString();
+      }
+
+      function getDaysBetween(
+        startDateStr: string,
+        endDateStr: string
+      ): number {
+        const startDate = new Date(startDateStr);
+        const endDate = new Date(endDateStr);
+
+        if (startDate > endDate) {
+          throw new Error("Start date must be before end date");
+        }
+
+        const timeDiff = endDate.getTime() - startDate.getTime();
+        const daysDiff = timeDiff / (1000 * 60 * 60 * 24);
+        return Math.round(daysDiff);
+      }
 
       let subscriptionObj = {
         billingCycleStartDate: formatDataAndTime(
@@ -236,12 +257,15 @@ class SubscriptionController {
         has_extended: true,
       };
 
-      const subscription = await getSubscriptionByConditions("Subscriptions", {
-        stripesubscriptionid: stripeUserData?.id,
-      });
+      const existingSubscription = await getSubscriptionByConditions(
+        "Subscriptions",
+        {
+          stripesubscriptionid: stripeUserData?.id,
+        }
+      );
 
-      if (!subscription && stripeUserData?.status === "active") {
-        const subscription = await createSubscription("Subscriptions", {
+      if (!existingSubscription && stripeUserData?.status === "active") {
+        const newSubscription = await createSubscription("Subscriptions", {
           ...subscriptionObj,
           status: true,
         });
@@ -258,25 +282,30 @@ class SubscriptionController {
 
         return res.status(201).send({
           isSuccess: true,
-          messsage: MESSEGES.PAYMENT_DATA_CREATED,
-          updatedUser: { ...updatedUser, subscription },
+          message: MESSEGES.PAYMENT_DATA_CREATED,
+          updatedUser: { ...updatedUser, subscription: newSubscription },
         });
       } else if (stripeUserData?.status === "active") {
-        const billingCycleEndDate = subscription?.billingCycleEndDate;
+        const remainingDays = existingSubscription
+          ? getDaysBetween(
+              existingSubscription.billingCycleStartDate,
+              existingSubscription.billingCycleEndDate
+            )
+          : 0;
+
+        const newBillingEndDate = addDays(
+          new Date(subscriptionObj.billingCycleEndDate),
+          remainingDays
+        );
 
         const updatedSubscription = await updateSubscriptionStatus(
           "Subscriptions",
-          user.id,
+          userId,
           {
+            ...subscriptionObj,
+            billingCycleEndDate: newBillingEndDate.toISOString(),
             status: true,
-            billingCycleEndDate: new Date(billingCycleEndDate),
           }
-        );
-
-        await sendEmail(
-          user?.email,
-          "subscriptionPlan",
-          subscriptionObj.subscription_plan
         );
 
         const updatedUser = await updateUserInUsersTable(userId, {

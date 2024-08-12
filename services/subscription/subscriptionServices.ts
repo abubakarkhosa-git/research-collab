@@ -57,7 +57,7 @@ export const updateSubscriptionStatus = async (
     .update(dataUpdated)
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
-    .select("*", { count: "exact" })
+    .select("*")
     .limit(1)
     .single();
   if (error) {
@@ -76,7 +76,7 @@ export const updateSubscription = async (
     .update({ billingCycleEndDate: newEndDate, has_extended: true })
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
-    .select("*", { count: "exact" })
+    .select("*")
     .limit(1)
     .single();
   if (updateError) {

@@ -352,7 +352,7 @@ class TeamController {
         message: MESSEGES.TEAM_MEMBERS,
         teams: data,
         totalTeams: count,
-        totalPages: Math.ceil(count / limitNumber),
+        totalPages: Math.ceil((count ?? 0) / limitNumber),
         currentPage: pageNumber,
       });
     } catch (error) {

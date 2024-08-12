@@ -63,7 +63,7 @@ export const generateEmailVerificationTemplate = (
 </html>`;
 };
 
-export const generateForgotEmailTemplate = (token) => {
+export const generateForgotEmailTemplate = (token: any) => {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -124,7 +124,7 @@ export const generateForgotEmailTemplate = (token) => {
 </html>`;
 };
 
-export const generateTeamEmailTemplate = (token) => {
+export const generateTeamEmailTemplate = (token: any) => {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>

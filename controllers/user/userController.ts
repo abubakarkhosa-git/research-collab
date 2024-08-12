@@ -33,7 +33,7 @@ import {
   validateSubscriptionPlan,
 } from "../../services/user/userValidation";
 import { sendEmail, sendVerificationEmail } from "../../utils/email";
-import { AppError, handleError } from "../../utils/erroHandler.ts";
+import { AppError, handleError } from "../../utils/erroHandler";
 import { createStripeCustomer } from "../../utils/stripe";
 import { generateRefreshToken, generateToken } from "../../utils/token";
 import { config } from "../../config";
@@ -45,7 +45,7 @@ import {
 import {
   createSubscription,
   updateSubscription,
-} from "../../services/subscription/subscriptionServices.ts";
+} from "../../services/subscription/subscriptionServices";
 
 class UserController {
   private async validate(schema: any, data: any) {
@@ -102,7 +102,7 @@ class UserController {
         throw new AppError(MESSEGES.INVALID_TOKEN, 400);
       }
 
-      const user = await findUserByResetToken(token);
+      const user: any = await findUserByResetToken(token);
 
       if (!user) {
         throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 400);
@@ -498,7 +498,7 @@ class UserController {
           user_id: userId,
         });
 
-        const userToSend = await findUserById(userId);
+        const userToSend: any = await findUserById(userId);
         const token = await generateToken({
           userId: userToSend.id,
           email: userToSend.email,

@@ -1,0 +1,21 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const teamController_1 = __importDefault(require("../controllers/team/teamController"));
+const auth_1 = require("../middleware/auth");
+const router = (0, express_1.Router)();
+const teamController = new teamController_1.default();
+router.post("/createTeam", auth_1.isAuthorized, auth_1.isAuthorizedTeamOwner, (req, res) => teamController.createTeam(req, res));
+router.patch("/updateTeam", auth_1.isAuthorized, auth_1.isAuthorizedTeamOwner, (req, res) => teamController.updateTeam(req, res));
+router.post("/invitations", auth_1.isAuthorized, auth_1.isAuthorizedTeamOwner, (req, res, next) => teamController.sendInvitation(req, res, next));
+router.get("/invitations/verify/:token", (req, res) => teamController.verifyInvitation(req, res));
+router.put("/members/role", auth_1.isAuthorized, auth_1.isAuthorizedTeamOwner, (req, res, next) => teamController.updateTeamMemberRoleHandler(req, res, next));
+router.get("/get_team_members", auth_1.isAuthorized, (req, res) => teamController.getAllTeamMembers(req, res));
+router.get("/getTeams", auth_1.isAuthorized, (req, res) => teamController.getAllTeams(req, res));
+router.get("/:id", auth_1.isAuthorized, (req, res) => teamController.getSingleTeam(req, res));
+router.delete("/delete_team/:id", auth_1.isAuthorized, auth_1.isAuthorizedTeamOwner, (req, res) => teamController.deactivateTeam(req, res));
+router.delete("/delete_team_member/:id", auth_1.isAuthorized, auth_1.isAuthorizedTeamOwner, (req, res) => teamController.deactivateTeamMember(req, res));
+exports.default = router;

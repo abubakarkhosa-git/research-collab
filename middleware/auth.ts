@@ -1,12 +1,12 @@
 import { MESSEGES } from "../constants/index.js";
 import { verifyJwtToken } from "../utils/token.js";
 
-import { AppError, handleError } from "../utils/erroHandler.ts";
+import { AppError, handleError } from "../utils/erroHandler";
 import {
   checkSubscriptionTime,
   findUserByEmail,
   findUserById,
-} from "../services/user/userServices.ts";
+} from "../services/user/userServices";
 
 export const isAuthorized = async (req: any, res: any, next: any) => {
   try {
@@ -22,7 +22,7 @@ export const isAuthorized = async (req: any, res: any, next: any) => {
       throw new AppError(MESSEGES.AUTHORIZATION_TOKEN_NOT_FOUND, 401);
     }
 
-    const decodeUser = await verifyJwtToken(token);
+    const decodeUser: any = await verifyJwtToken(token);
 
     if (!decodeUser) {
       throw new AppError(MESSEGES.TOKEN_NOT_VERIFIED, 401);

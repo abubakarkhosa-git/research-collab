@@ -189,6 +189,7 @@ const Messages = {
   SUBSCRIPTION_EXTENSION_ALREADY_USED: "Subscription extension already used",
   USER_FREE_SUBSCRIPTION_PLAN_EXTENSION:
     "User who has free subscription plan. only can extend their subscription.",
+  SUBSCRIPTION_RETRIEVED_FAILED: "Subscription retrived failed",
 };
 
 export default Messages;
