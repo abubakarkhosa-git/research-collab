@@ -301,7 +301,7 @@ export const generateTrialExpirationReminderTemplate = (timeDiff: string) => {
 export const generateSubscriptionPlanTemplate = (plan: string) => {
   const planNames: Record<string, string> = {
     free: "Free",
-    standard_monthly: "Monthly",
+    monthly_standard: "Monthly",
     standard_yearly: "Yearly",
     standard_monthly_discount: "Monthly",
     standard_yearly_discount: "Yearly",
