@@ -1,5 +1,5 @@
-import { FolderInsert } from "types/types";
-import supabase from "../db/supabase";
+import { FolderInsert } from "../../types/types.js";
+import supabase from "../db/supabase.js";
 
 export default class FolderDBService {
   async createFolder(folder: FolderInsert) {

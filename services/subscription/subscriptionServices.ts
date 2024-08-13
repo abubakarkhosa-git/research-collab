@@ -1,4 +1,4 @@
-import supabase from "../db/supabase";
+import supabase from "../db/supabase.js";
 
 export const getSubscriptionByConditions = async (
   model: string,

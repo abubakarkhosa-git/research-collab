@@ -1,7 +1,7 @@
-import { FolderInsert } from "../../types/types";
-import { generateUuid } from "../../utils/uuid";
-import supabase from "../db/supabase";
-import FolderDBService from "./folderDBService";
+import { FolderInsert } from "../../types/types.js";
+import { generateUuid } from "../../utils/uuid.js";
+import supabase from "../db/supabase.js";
+import FolderDBService from "./folderDBService.js";
 
 export default class FolderService {
   private folderDBService: FolderDBService;

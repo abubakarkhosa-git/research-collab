@@ -1,6 +1,7 @@
 import { Router } from "express";
-import TeamController from "../controllers/team/teamController";
-import { isAuthorized, isAuthorizedTeamOwner } from "../middleware/auth";
+import { isAuthorized, isAuthorizedTeamOwner } from "../middleware/auth.js";
+
+import TeamController from "../controllers/team/teamController.js";
 const router = Router();
 const teamController = new TeamController();
 

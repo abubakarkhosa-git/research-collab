@@ -1,21 +1,41 @@
 {
   "compilerOptions": {
     "target": "ES6",
-    "module": "commonjs",
+    "module": "ESNext",
     "outDir": "./dist",
-    "rootDir": "./",  // Set to root directory
+    "rootDir": "./",
     "strict": true,
+    "moduleResolution": "node",
     "esModuleInterop": true,
     "skipLibCheck": true,
     "baseUrl": "./",
     "paths": {
-      "@utils/*": ["utils/*"],
-      "@controllers/*": ["controllers/*"],
-      "@services/*": ["services/*"],
-      "@routes/*": ["routes/*"],
-      "types/*": ["types/*"]
+      "@utils/*": [
+        "utils/*"
+      ],
+      "@controllers/*": [
+        "controllers/*"
+      ],
+      "@services/*": [
+        "services/*"
+      ],
+      "@routes/*": [
+        "routes/*"
+      ],
+      "types/*": [
+        "types/*"
+      ]
     }
   },
-  "include": ["*.ts", "utils/**/*", "controllers/**/*", "services/**/*", "routes/**/*", "types/**/*"],
-  "exclude": ["node_modules"]
+  "include": [
+    "*.ts",
+    "utils/**/*",
+    "controllers/**/*",
+    "services/**/*",
+    "routes/**/*",
+    "types/**/*"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

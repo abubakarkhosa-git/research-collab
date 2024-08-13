@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,16 +7,12 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const supabase_1 = __importDefault(require("../db/supabase"));
-class TagsService {
+import supabase from "../db/supabase.js";
+export default class TagsService {
     createTag(userId, name, color) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("tags")
                     .insert([
@@ -41,7 +36,7 @@ class TagsService {
     deleteTag(tagId) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { error } = yield supabase_1.default
+                const { error } = yield supabase
                     .getClient()
                     .from("tags")
                     .delete()
@@ -59,7 +54,7 @@ class TagsService {
     getTagsForUser(userId) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("tags")
                     .select("*")
@@ -77,7 +72,7 @@ class TagsService {
     updateTag(tagId, name, color) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("tags")
                     .update({ name: name, color: color })
@@ -95,7 +90,7 @@ class TagsService {
     addTagToFile(fileId, tagId) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data: fileData, error: fileError } = yield supabase_1.default
+                const { data: fileData, error: fileError } = yield supabase
                     .getClient()
                     .from("files")
                     .select("file_tags")
@@ -108,7 +103,7 @@ class TagsService {
                 if (!currentTags.includes(tagId)) {
                     currentTags.push(tagId);
                 }
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("files")
                     .update({ file_tags: currentTags })
@@ -126,7 +121,7 @@ class TagsService {
     removeTagFromFile(fileId, tagId) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("files")
                     .select("file_tags")
@@ -137,7 +132,7 @@ class TagsService {
                 }
                 const fileTags = data.file_tags || [];
                 const updatedTags = fileTags.filter((id) => id !== tagId);
-                const { error: updateError } = yield supabase_1.default
+                const { error: updateError } = yield supabase
                     .getClient()
                     .from("files")
                     .update({ file_tags: updatedTags })
@@ -153,4 +148,3 @@ class TagsService {
         });
     }
 }
-exports.default = TagsService;

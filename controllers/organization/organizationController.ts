@@ -1,11 +1,11 @@
 import { NextFunction, Response } from "express";
 
-import { AppError, handleError } from "../../utils/erroHandler";
+import { AppError, handleError } from "../../utils/erroHandler.js";
 import {
   createOrganizationSchema,
   getAllNotification,
   updateOrganizationSchema,
-} from "../../services/organization/organizationValidation";
+} from "../../services/organization/organizationValidation.js";
 import {
   createOrganizationService,
   deleteOrganizationService,
@@ -17,8 +17,8 @@ import {
   isOrganizationNameUnique,
   isUpdateOrganizationNameUnique,
   updateOrganizationService,
-} from "../../services/organization/organizationService";
-import { MESSEGES } from "../../constants/index";
+} from "../../services/organization/organizationService.js";
+import { MESSEGES } from "../../constants/index.js";
 import Joi from "joi";
 
 class OrganizationController {

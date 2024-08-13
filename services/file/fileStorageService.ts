@@ -8,9 +8,9 @@ import {
   SuccessStorageResponse,
   SuccessStorageUploadResponse,
 } from "../../types/types";
-import { getPDFMetadataAI } from "../../utils/ai/getPDFMetadataAI";
-import supabase from "../db/supabase";
-import PdfService from "../pdf/pdfData";
+import { getPDFMetadataAI } from "../../utils/ai/getPDFMetadataAI.js";
+import supabase from "../db/supabase.js";
+import PdfService from "../pdf/pdfData.js";
 
 export default class FileStorageService {
   private bucketName: string;
@@ -183,7 +183,7 @@ export default class FileStorageService {
 }
 
 function mapAIBasicToBasicPDFInformation(
-  aiBasicInfo: AIBasicPDFInformation
+  aiBasicInfo: any
 ): BasicPDFInformation {
   return {
     title: aiBasicInfo.Title,

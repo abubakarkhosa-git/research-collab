@@ -1,14 +1,9 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const dotenv_1 = __importDefault(require("dotenv"));
-const path_1 = __importDefault(require("path"));
-const envPath = path_1.default.resolve(process.cwd(), '.env');
-dotenv_1.default.config({ path: envPath });
+import dotenv from "dotenv";
+import path from "path";
+const envPath = path.resolve(process.cwd(), ".env");
+dotenv.config({ path: envPath });
 console.log(`Loading environment variables from: ${envPath}`);
-exports.default = {
+export default {
     port: process.env.PORT,
     baseUrl: process.env.BASE_URL,
     frontEndUrl: process.env.FRONT_END_URL,
@@ -39,7 +34,7 @@ exports.default = {
     email: {
         apiKey: process.env.EMAIL_API_KEY,
         userKey: process.env.EMAIL_USER_KEY,
-        apiUrl: process.env.EMAIL_API_URL
+        apiUrl: process.env.EMAIL_API_URL,
     },
     sms: {
         accountSid: process.env.TWILIO_ACCOUNT_SID,
@@ -47,5 +42,5 @@ exports.default = {
     },
     emailVerifyExpiry: 10 * 60 * 1000,
     socketClientUrl: process.env.SOCKET_IO_URL,
-    clientUrl: process.env.CLIENT_URL
+    clientUrl: process.env.CLIENT_URL,
 };

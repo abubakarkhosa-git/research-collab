@@ -1,4 +1,3 @@
-"use strict";
 // pdfService.ts
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
@@ -9,22 +8,17 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const supabase_1 = __importDefault(require("../db/supabase"));
-class PdfService {
-    constructor(bucketName = 'ai-pdf-bucket') {
+import supabase from "../db/supabase.js";
+export default class PdfService {
+    constructor(bucketName = "ai-pdf-bucket") {
         this.bucketName = bucketName;
     }
     getStorageClient() {
-        return supabase_1.default.getClient().storage;
+        return supabase.getClient().storage;
     }
     addCommentToPdfDocument(documentId, comment) {
         return __awaiter(this, void 0, void 0, function* () {
-            throw new Error('Method not implemented');
+            throw new Error("Method not implemented");
         });
     }
 }
-exports.default = PdfService;

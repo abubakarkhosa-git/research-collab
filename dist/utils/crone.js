@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,21 +7,16 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.subscribeCronJob = void 0;
-const node_cron_1 = __importDefault(require("node-cron"));
-const email_js_1 = require("./email.js");
-const supabase_js_1 = __importDefault(require("../services/db/supabase.js"));
-const index_js_1 = require("../index.js");
-const erroHandler_js_1 = require("./erroHandler.js");
-const userServices_js_1 = require("../services/user/userServices.js");
+import cron from "node-cron";
+import { sendEmail } from "./email.js";
+import supabase from "../services/db/supabase.js";
+import { io } from "../index.js";
+import { AppError } from "./erroHandler.js";
+import { checkSubscriptionTime } from "../services/user/userServices.js";
 function sendDailyTips() {
     return __awaiter(this, void 0, void 0, function* () {
         try {
-            const { data: users, error } = yield supabase_js_1.default
+            const { data: users, error } = yield supabase
                 .getClient()
                 .from("users")
                 .select("email")
@@ -37,14 +31,14 @@ function sendDailyTips() {
             }
             for (const user of users) {
                 try {
-                    yield (0, email_js_1.sendEmail)(user.email, "dailyTip");
-                    if (index_js_1.io) {
-                        index_js_1.io.emit("subscriptionNotification", {
+                    yield sendEmail(user.email, "dailyTip");
+                    if (io) {
+                        io.emit("subscriptionNotification", {
                             user: user === null || user === void 0 ? void 0 : user.email,
                             message: "Daily tip sent",
                         });
                     }
-                    const { data, error } = yield supabase_js_1.default
+                    const { data, error } = yield supabase
                         .getClient()
                         .from("notification")
                         .insert([
@@ -56,7 +50,7 @@ function sendDailyTips() {
                     ])
                         .select();
                     if (error) {
-                        throw new erroHandler_js_1.AppError(error.message, 500);
+                        throw new AppError(error.message, 500);
                     }
                 }
                 catch (err) {
@@ -72,7 +66,7 @@ function sendDailyTips() {
 function checkTrials() {
     return __awaiter(this, void 0, void 0, function* () {
         try {
-            const { data: users, error } = yield supabase_js_1.default
+            const { data: users, error } = yield supabase
                 .getClient()
                 .from("users")
                 .select("*")
@@ -88,17 +82,17 @@ function checkTrials() {
             const currentDate = new Date();
             for (const user of users) {
                 try {
-                    const userSubscriptionTime = yield (0, userServices_js_1.checkSubscriptionTime)(user === null || user === void 0 ? void 0 : user.id);
+                    const userSubscriptionTime = yield checkSubscriptionTime(user === null || user === void 0 ? void 0 : user.id);
                     const trialEndDate = new Date(userSubscriptionTime === null || userSubscriptionTime === void 0 ? void 0 : userSubscriptionTime.billingCycleEndDate);
                     const timeDiff = Math.ceil((trialEndDate.getTime() - currentDate.getTime()) / (1000 * 3600 * 24));
                     if (timeDiff === 7 || timeDiff === 3 || timeDiff === 1) {
-                        yield (0, email_js_1.sendEmail)(user.email, "trialExpirationReminder", timeDiff);
-                        if (index_js_1.io) {
-                            index_js_1.io.to(user.id).emit("subscriptionNotification", {
+                        yield sendEmail(user.email, "trialExpirationReminder", timeDiff);
+                        if (io) {
+                            io.to(user.id).emit("subscriptionNotification", {
                                 message: `Your trial is expiring in ${timeDiff} days.`,
                             });
                         }
-                        const { data, error } = yield supabase_js_1.default
+                        const { data, error } = yield supabase
                             .getClient()
                             .from("notification")
                             .insert([
@@ -110,18 +104,18 @@ function checkTrials() {
                         ])
                             .select();
                         if (error) {
-                            throw new erroHandler_js_1.AppError("Error sending notification", 500);
+                            throw new AppError("Error sending notification", 500);
                         }
                     }
                     if (timeDiff <= 0) {
-                        yield supabase_js_1.default
+                        yield supabase
                             .getClient()
                             .from("users")
                             .update({ subscription_plan: "expired" })
                             .eq("id", user.id);
-                        yield (0, email_js_1.sendEmail)(user.email, "trialExpired");
-                        if (index_js_1.io) {
-                            index_js_1.io.to(user.id).emit("subscriptionNotification", {
+                        yield sendEmail(user.email, "trialExpired");
+                        if (io) {
+                            io.to(user.id).emit("subscriptionNotification", {
                                 message: "Your trial has expired. Please update your subscription.",
                             });
                         }
@@ -148,8 +142,8 @@ function checkTrials() {
 //     setInterval(job, intervalInSeconds * 1000);
 // }
 // Uncomment to use node-cron scheduler instead of setInterval
-const subscribeCronJob = () => {
-    node_cron_1.default.schedule("0 0 * * *", () => {
+export const subscribeCronJob = () => {
+    cron.schedule("0 0 * * *", () => {
         // sendDailyTips();
         // checkTrials();
     }, {
@@ -157,4 +151,3 @@ const subscribeCronJob = () => {
         timezone: "America/New_York",
     });
 };
-exports.subscribeCronJob = subscribeCronJob;

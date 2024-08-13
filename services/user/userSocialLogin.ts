@@ -1,5 +1,5 @@
 import axios from "axios";
-import { AppError } from "../../utils/erroHandler";
+import { AppError } from "../../utils/erroHandler.js";
 
 export async function verifyGoogleIdToken(accessToken: string) {
   try {

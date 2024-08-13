@@ -1,7 +1,7 @@
 import { Response, NextFunction } from "express";
 import { nanoid } from "nanoid";
 import bcrypt from "bcrypt";
-import { MESSEGES } from "../../constants";
+import { MESSEGES } from "../../constants/index.js";
 import {
   createSocialLogin,
   createUser,
@@ -21,7 +21,7 @@ import {
   updateResetToken,
   updateUserInUsersTable,
   updateUserPassword,
-} from "../../services/user/userServices";
+} from "../../services/user/userServices.js";
 
 import {
   resetPasswordSchema,
@@ -31,21 +31,21 @@ import {
   ResendEmailSchema,
   changePasswordSchema,
   validateSubscriptionPlan,
-} from "../../services/user/userValidation";
-import { sendEmail, sendVerificationEmail } from "../../utils/email";
-import { AppError, handleError } from "../../utils/erroHandler";
-import { createStripeCustomer } from "../../utils/stripe";
-import { generateRefreshToken, generateToken } from "../../utils/token";
-import { config } from "../../config";
+} from "../../services/user/userValidation.js";
+import { sendEmail, sendVerificationEmail } from "../../utils/email.js";
+import { AppError, handleError } from "../../utils/erroHandler.js";
+import { createStripeCustomer } from "../../utils/stripe.js";
+import { generateRefreshToken, generateToken } from "../../utils/token.js";
+import { config } from "../../config/index.js";
 import {
   getFacebookUserinfo,
   getMicrosoftUserInfo,
   verifyGoogleIdToken,
-} from "../../services/user/userSocialLogin";
+} from "../../services/user/userSocialLogin.js";
 import {
   createSubscription,
   updateSubscription,
-} from "../../services/subscription/subscriptionServices";
+} from "../../services/subscription/subscriptionServices.js";
 
 class UserController {
   private async validate(schema: any, data: any) {

@@ -1,6 +1,6 @@
-import { AppError } from "../../utils/erroHandler";
-import { MESSEGES } from "../../constants";
-import supabase from "../db/supabase";
+import { AppError } from "../../utils/erroHandler.js";
+import { MESSEGES } from "../../constants/index.js";
+import supabase from "../db/supabase.js";
 
 export const createTeam = async (
   name: string,

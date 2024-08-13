@@ -1,6 +1,6 @@
 import express from "express";
-import UserController from "../controllers/user/userController";
-import isAuthorized from "../middleware/auth";
+import isAuthorized from "../middleware/auth.js";
+import UserController from "../controllers/user/userController.js";
 const router = express.Router();
 const userController = new UserController();
 

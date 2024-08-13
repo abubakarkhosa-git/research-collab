@@ -1,13 +1,13 @@
 import { Request, Response } from "express";
-import { SuccessStorageResponse } from "../../types/types";
+import { SuccessStorageResponse } from "../../types/types.js";
 import {
   isErrorResponse,
   isErrorUploadResponse,
-} from "../../utils/erroHandler";
-import { generateUuid } from "../../utils/uuid";
-import FolderService from "../folder/folderService";
-import FileDBService from "./fileDBService";
-import FileStorageService from "./fileStorageService";
+} from "../../utils/erroHandler.js";
+import { generateUuid } from "../../utils/uuid.js";
+import FolderService from "../folder/folderService.js";
+import FileDBService from "./fileDBService.js";
+import FileStorageService from "./fileStorageService.js";
 
 class FileService {
   private fileStorageService: FileStorageService;

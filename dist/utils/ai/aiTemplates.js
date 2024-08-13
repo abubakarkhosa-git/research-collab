@@ -1,7 +1,4 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.metadataDefaultTemplate = exports.defaultTemplate = void 0;
-exports.defaultTemplate = `
+export const defaultTemplate = `
 Input: Text with academic article content
 
 1. Extract Basic Information:
@@ -99,7 +96,7 @@ Output Format: Return the extracted information in JSON format with the followin
 
 Text Content:
 `;
-exports.metadataDefaultTemplate = `
+export const metadataDefaultTemplate = `
 Input: Text with academic article content
 
 1. Extract Basic Information:

@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,14 +7,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateSubscription = exports.updateSubscriptionStatus = exports.createSubscription = exports.getSubscriptionByConditions = void 0;
-const supabase_1 = __importDefault(require("../db/supabase"));
-const getSubscriptionByConditions = (model_1, condition_1, ...args_1) => __awaiter(void 0, [model_1, condition_1, ...args_1], void 0, function* (model, condition, removeFields = "") {
-    const { data, error } = yield supabase_1.default
+import supabase from "../db/supabase.js";
+export const getSubscriptionByConditions = (model_1, condition_1, ...args_1) => __awaiter(void 0, [model_1, condition_1, ...args_1], void 0, function* (model, condition, removeFields = "") {
+    const { data, error } = yield supabase
         .getClient()
         .from(model)
         .select(removeFields ? `*` : `*`, { count: "exact" })
@@ -39,9 +33,8 @@ const getSubscriptionByConditions = (model_1, condition_1, ...args_1) => __await
     }
     return data[0];
 });
-exports.getSubscriptionByConditions = getSubscriptionByConditions;
-const createSubscription = (model, data) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data: subscriptionData, error } = yield supabase_1.default
+export const createSubscription = (model, data) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data: subscriptionData, error } = yield supabase
         .getClient()
         .from(model)
         .insert(data)
@@ -52,9 +45,8 @@ const createSubscription = (model, data) => __awaiter(void 0, void 0, void 0, fu
     }
     return subscriptionData;
 });
-exports.createSubscription = createSubscription;
-const updateSubscriptionStatus = (model, userId, dataUpdated) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error } = yield supabase_1.default
+export const updateSubscriptionStatus = (model, userId, dataUpdated) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error } = yield supabase
         .getClient()
         .from(model)
         .update(dataUpdated)
@@ -68,9 +60,8 @@ const updateSubscriptionStatus = (model, userId, dataUpdated) => __awaiter(void 
     }
     return data;
 });
-exports.updateSubscriptionStatus = updateSubscriptionStatus;
-const updateSubscription = (userId, newEndDate) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error: updateError } = yield supabase_1.default
+export const updateSubscription = (userId, newEndDate) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error: updateError } = yield supabase
         .getClient()
         .from("Subscriptions")
         .update({ billingCycleEndDate: newEndDate, has_extended: true })
@@ -84,4 +75,3 @@ const updateSubscription = (userId, newEndDate) => __awaiter(void 0, void 0, voi
     }
     return data;
 });
-exports.updateSubscription = updateSubscription;

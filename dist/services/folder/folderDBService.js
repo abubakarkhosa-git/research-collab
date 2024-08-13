@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,16 +7,12 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const supabase_1 = __importDefault(require("../db/supabase"));
-class FolderDBService {
+import supabase from "../db/supabase.js";
+export default class FolderDBService {
     createFolder(folder) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("folders")
                     .insert([
@@ -44,7 +39,7 @@ class FolderDBService {
     getFolder(folder_id) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("folders")
                     .select("*")
@@ -63,7 +58,7 @@ class FolderDBService {
     updateFolder(folderId, updates) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("folders")
                     .update(updates)
@@ -82,7 +77,7 @@ class FolderDBService {
     deleteFolder(folder_id) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { error } = yield supabase_1.default
+                const { error } = yield supabase
                     .getClient()
                     .from("folders")
                     .delete()
@@ -100,7 +95,7 @@ class FolderDBService {
     getUserFolders(user_id) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("folders")
                     .select("*")
@@ -116,4 +111,3 @@ class FolderDBService {
         });
     }
 }
-exports.default = FolderDBService;

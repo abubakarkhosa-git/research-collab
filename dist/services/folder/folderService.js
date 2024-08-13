@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,16 +7,12 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const uuid_1 = require("../../utils/uuid");
-const supabase_1 = __importDefault(require("../db/supabase"));
-const folderDBService_1 = __importDefault(require("./folderDBService"));
-class FolderService {
+import { generateUuid } from "../../utils/uuid.js";
+import supabase from "../db/supabase.js";
+import FolderDBService from "./folderDBService.js";
+export default class FolderService {
     constructor() {
-        this.folderDBService = new folderDBService_1.default();
+        this.folderDBService = new FolderDBService();
     }
     getOrCreateRootFolder(userId) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -28,7 +23,7 @@ class FolderService {
                 }
                 else {
                     const rootFolder = {
-                        id: (0, uuid_1.generateUuid)(),
+                        id: generateUuid(),
                         user_id: userId,
                         folder_name: "root",
                         is_root: true,
@@ -50,7 +45,7 @@ class FolderService {
     getFolderContents(userId, folderId) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data: folderData, error: folderError } = yield supabase_1.default
+                const { data: folderData, error: folderError } = yield supabase
                     .getClient()
                     .from("folders")
                     .select("*, files(*), folders(*)")
@@ -75,7 +70,7 @@ class FolderService {
     getRootFolder(userId) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data: folderData, error: folderError } = yield supabase_1.default
+                const { data: folderData, error: folderError } = yield supabase
                     .getClient()
                     .from("folders")
                     .select("*, files(*), folders(*)")
@@ -100,7 +95,7 @@ class FolderService {
     createFolder(folder) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data: folderData, error: folderError } = yield supabase_1.default
+                const { data: folderData, error: folderError } = yield supabase
                     .getClient()
                     .from("folders")
                     .insert([folder])
@@ -119,7 +114,7 @@ class FolderService {
     deleteFolder(folderId) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("folders")
                     .delete()
@@ -139,7 +134,7 @@ class FolderService {
             const path = [];
             let currentFolderId = folderId;
             while (currentFolderId) {
-                const { data: folderData, error: folderError, } = yield supabase_1.default
+                const { data: folderData, error: folderError, } = yield supabase
                     .getClient()
                     .from("folders")
                     .select("id, folder_name, parent_id")
@@ -173,4 +168,3 @@ class FolderService {
         });
     }
 }
-exports.default = FolderService;

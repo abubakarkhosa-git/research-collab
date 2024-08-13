@@ -1,4 +1,4 @@
-import supabase from "../db/supabase";
+import supabase from "../db/supabase.js";
 
 export default class TagsService {
   async createTag(userId: string, name: string, color: string) {

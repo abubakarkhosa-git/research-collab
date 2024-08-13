@@ -1,6 +1,6 @@
 import axios from "axios";
-import { AppError, handleError } from "../utils/erroHandler";
-import { MESSEGES } from "../constants/index";
+import { AppError, handleError } from "../utils/erroHandler.js";
+import { MESSEGES } from "../constants/index.js";
 import {
   generateEmailVerificationTemplate,
   generateForgotEmailTemplate,
@@ -9,8 +9,8 @@ import {
   generateTrialExpiredTemplate,
   generateTeamEmailTemplate,
   generateSubscriptionPlanTemplate,
-} from "./templates/email";
-import { config } from "../config";
+} from "./templates/email.js";
+import { config } from "../config/index.js";
 
 const apiKey = config.email.apiKey;
 const userKey = config.email.userKey;

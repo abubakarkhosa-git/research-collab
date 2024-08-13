@@ -6,7 +6,7 @@
     "build": "tsc",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch ./index.ts",
-    "prod": "npm run build && npm start"
+    "prod": "tsc && node ./dist/index.js"
   },
   "keywords": [],
   "author": "",

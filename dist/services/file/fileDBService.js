@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,17 +7,13 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const supabase_1 = __importDefault(require("../db/supabase"));
-const uuid_1 = require("../../utils/uuid");
-class FileDBService {
+import supabase from "../db/supabase.js";
+import { generateUuid } from "../../utils/uuid.js";
+export default class FileDBService {
     uploadFile(file) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("files")
                     .insert([
@@ -45,7 +40,7 @@ class FileDBService {
     moveFile(toPath, file_id, folder_id) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { error } = yield supabase_1.default
+                const { error } = yield supabase
                     .getClient()
                     .from("files")
                     .update({ file_url: toPath, folder_id })
@@ -63,7 +58,7 @@ class FileDBService {
     copyFile(toPath, file_id) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("files")
                     .select("*")
@@ -73,7 +68,7 @@ class FileDBService {
                 }
                 if (data.length !== 0) {
                     const file = data[0];
-                    const updatedFile = Object.assign(Object.assign({}, file), { file_url: toPath, id: (0, uuid_1.generateUuid)() });
+                    const updatedFile = Object.assign(Object.assign({}, file), { file_url: toPath, id: generateUuid() });
                     const uploadResult = yield this.uploadFile(updatedFile);
                     if (uploadResult.success) {
                         return { success: true, data };
@@ -92,7 +87,7 @@ class FileDBService {
     deleteFile(file_id) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const response = yield supabase_1.default
+                const response = yield supabase
                     .getClient()
                     .from("files")
                     .delete()
@@ -110,7 +105,7 @@ class FileDBService {
     getFile(file_id) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("files")
                     .select("*, file_data(*)")
@@ -128,7 +123,7 @@ class FileDBService {
     getUserFiles(user_id) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("files")
                     .select("*, file_data(*)")
@@ -146,7 +141,7 @@ class FileDBService {
     updateFileFolder(fileId, folderId) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("files")
                     .update({ folder_id: folderId })
@@ -162,4 +157,3 @@ class FileDBService {
         });
     }
 }
-exports.default = FileDBService;

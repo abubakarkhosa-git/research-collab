@@ -1,21 +1,16 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const express_1 = __importDefault(require("express"));
-const tagsController_1 = __importDefault(require("../controllers/tags/tagsController"));
-const router = express_1.default.Router();
+import tagsController from "../controllers/tags/tagsController.js";
+import express from "express";
+const router = express.Router();
 // Get all user tags
-router.get('/user/:userId', tagsController_1.default.getTags);
+router.get("/user/:userId", tagsController.getTags);
 // Create tag
-router.post('/', tagsController_1.default.createTag);
+router.post("/", tagsController.createTag);
 // Update tag
-router.put('/:tagId', tagsController_1.default.updateTag);
+router.put("/:tagId", tagsController.updateTag);
 // Delete tag
-router.delete('/:tagId', tagsController_1.default.deleteTag);
+router.delete("/:tagId", tagsController.deleteTag);
 // Add tag to file
-router.post('/addTagToFile', tagsController_1.default.addTagToFile);
+router.post("/addTagToFile", tagsController.addTagToFile);
 // Remove tag from file
-router.post('/removeTagFromFile', tagsController_1.default.removeTagFromFile);
-exports.default = router;
+router.post("/removeTagFromFile", tagsController.removeTagFromFile);
+export default router;

@@ -1,12 +1,12 @@
 import { MESSEGES } from "../constants/index.js";
 import { verifyJwtToken } from "../utils/token.js";
 
-import { AppError, handleError } from "../utils/erroHandler";
+import { AppError, handleError } from "../utils/erroHandler.js";
 import {
   checkSubscriptionTime,
   findUserByEmail,
   findUserById,
-} from "../services/user/userServices";
+} from "../services/user/userServices.js";
 
 export const isAuthorized = async (req: any, res: any, next: any) => {
   try {

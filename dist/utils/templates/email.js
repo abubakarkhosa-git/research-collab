@@ -1,8 +1,5 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.generateTrialExpiredTemplate = exports.generateSubscriptionPlanTemplate = exports.generateTrialExpirationReminderTemplate = exports.generateDailyTipsTemplate = exports.generateTeamEmailTemplate = exports.generateForgotEmailTemplate = exports.generateEmailVerificationTemplate = void 0;
-const index_js_1 = require("../../config/index.js");
-const generateEmailVerificationTemplate = (token, email) => {
+import { config } from "../../config/index.js";
+export const generateEmailVerificationTemplate = (token, email) => {
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,7 +30,7 @@ const generateEmailVerificationTemplate = (token, email) => {
                                             <tbody>
                                                 <tr>
                                                     <td align="center">
-                                                        <a href="${index_js_1.config.frontEndUrl}/verify-email?token=${token}&email=${email}" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Verify your account</a>
+                                                        <a href="${config.frontEndUrl}/verify-email?token=${token}&email=${email}" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Verify your account</a>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -61,8 +58,7 @@ const generateEmailVerificationTemplate = (token, email) => {
 </body>
 </html>`;
 };
-exports.generateEmailVerificationTemplate = generateEmailVerificationTemplate;
-const generateForgotEmailTemplate = (token) => {
+export const generateForgotEmailTemplate = (token) => {
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -94,7 +90,7 @@ const generateForgotEmailTemplate = (token) => {
                                             <tbody>
                                                 <tr>
                                                     <td align="center">
-                                                        <a href="${index_js_1.config.frontEndUrl}/reset-password?token=${token}" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Reset your password</a>
+                                                        <a href="${config.frontEndUrl}/reset-password?token=${token}" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Reset your password</a>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -122,8 +118,7 @@ const generateForgotEmailTemplate = (token) => {
 </body>
 </html>`;
 };
-exports.generateForgotEmailTemplate = generateForgotEmailTemplate;
-const generateTeamEmailTemplate = (token) => {
+export const generateTeamEmailTemplate = (token) => {
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -156,7 +151,7 @@ const generateTeamEmailTemplate = (token) => {
                                                 <tr>
                                                     <td align="center">
                                                         
-                                                        <a href="${index_js_1.config.frontEndUrl}verify-email?token=${token}&type=team" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Accept Invitation</a>
+                                                        <a href="${config.frontEndUrl}verify-email?token=${token}&type=team" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Accept Invitation</a>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -184,8 +179,7 @@ const generateTeamEmailTemplate = (token) => {
 </body>
 </html>`;
 };
-exports.generateTeamEmailTemplate = generateTeamEmailTemplate;
-const generateDailyTipsTemplate = () => {
+export const generateDailyTipsTemplate = () => {
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -239,8 +233,7 @@ const generateDailyTipsTemplate = () => {
 </body>
 </html>`;
 };
-exports.generateDailyTipsTemplate = generateDailyTipsTemplate;
-const generateTrialExpirationReminderTemplate = (timeDiff) => {
+export const generateTrialExpirationReminderTemplate = (timeDiff) => {
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -271,7 +264,7 @@ const generateTrialExpirationReminderTemplate = (timeDiff) => {
                                             <tbody>
                                                 <tr>
                                                     <td align="center">
-                                                        <a href="${index_js_1.config.frontEndUrl}upgrade" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Upgrade Now</a>
+                                                        <a href="${config.frontEndUrl}upgrade" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Upgrade Now</a>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -298,8 +291,7 @@ const generateTrialExpirationReminderTemplate = (timeDiff) => {
 </body>
 </html>`;
 };
-exports.generateTrialExpirationReminderTemplate = generateTrialExpirationReminderTemplate;
-const generateSubscriptionPlanTemplate = (plan) => {
+export const generateSubscriptionPlanTemplate = (plan) => {
     const planNames = {
         free: "Free",
         standard_monthly: "Monthly",
@@ -360,8 +352,7 @@ const generateSubscriptionPlanTemplate = (plan) => {
 
 `;
 };
-exports.generateSubscriptionPlanTemplate = generateSubscriptionPlanTemplate;
-const generateTrialExpiredTemplate = () => {
+export const generateTrialExpiredTemplate = () => {
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -392,7 +383,7 @@ const generateTrialExpiredTemplate = () => {
                                             <tbody>
                                                 <tr>
                                                     <td align="center">
-                                                        <a href="${index_js_1.config.frontEndUrl}upgrade" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Upgrade Now</a>
+                                                        <a href="${config.frontEndUrl}upgrade" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Upgrade Now</a>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -420,4 +411,3 @@ const generateTrialExpiredTemplate = () => {
 </body>
 </html>`;
 };
-exports.generateTrialExpiredTemplate = generateTrialExpiredTemplate;

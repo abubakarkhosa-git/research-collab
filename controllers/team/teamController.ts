@@ -1,8 +1,7 @@
 import { NextFunction, Request, Response } from "express";
-import { SupabaseClient } from "@supabase/supabase-js";
 import Joi from "joi";
-import { AppError, handleError } from "../../utils/erroHandler";
-import { MESSEGES } from "../../constants/index";
+import { AppError, handleError } from "../../utils/erroHandler.js";
+import { MESSEGES } from "../../constants/index.js";
 import { nanoid } from "nanoid";
 
 import {
@@ -19,7 +18,7 @@ import {
   isTeamNameUnique,
   updateTeamMemberRole,
   validateTeamOwnerRole,
-} from "../../services/team/teamService";
+} from "../../services/team/teamService.js";
 
 import {
   createTeamSchema,
@@ -29,18 +28,18 @@ import {
   getAllTeamMembersSchema,
   getAllTeamSchema,
   updateTeamMemberRoleSchema,
-} from "../../services/team/teamValidation";
-import { sendVerificationEmail } from "../../utils/email";
+} from "../../services/team/teamValidation.js";
+import { sendVerificationEmail } from "../../utils/email.js";
 import {
   getOrganizationService,
   isOrganizationExists,
-} from "../../services/organization/organizationService";
+} from "../../services/organization/organizationService.js";
 import {
   createUser,
   findSocialLoginByUidAndProvider,
   findUserByEmail,
-} from "../../services/user/userServices";
-import { createStripeCustomer } from "../../utils/stripe";
+} from "../../services/user/userServices.js";
+import { createStripeCustomer } from "../../utils/stripe.js";
 
 class TeamController {
   private validate(schema: Joi.ObjectSchema, data: any) {

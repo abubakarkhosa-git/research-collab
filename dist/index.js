@@ -1,56 +1,50 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.io = void 0;
-const express_1 = __importDefault(require("express"));
-const body_parser_1 = __importDefault(require("body-parser"));
-const cors_1 = __importDefault(require("cors"));
-const http_1 = __importDefault(require("http"));
-const socket_io_1 = require("socket.io");
-const folderRoutes_1 = __importDefault(require("./routes/folderRoutes"));
-const fileRoutes_1 = __importDefault(require("./routes/fileRoutes"));
-const teamRoutes_1 = __importDefault(require("./routes/teamRoutes"));
-const subscription_1 = __importDefault(require("./routes/subscription"));
-const favoritesRoutes_1 = __importDefault(require("./routes/favoritesRoutes"));
-const tagsRoutes_1 = __importDefault(require("./routes/tagsRoutes"));
-const organizationRoutes_1 = __importDefault(require("./routes/organizationRoutes"));
-const crone_1 = require("./utils/crone");
-const userRoutes_1 = __importDefault(require("./routes/userRoutes"));
+import express from "express";
+import bodyParser from "body-parser";
+import cors from "cors";
+import http from "http";
+import { Server as SocketIOServer } from "socket.io";
+import folderRoutes from "./routes/folderRoutes.js";
+import fileRoutes from "./routes/fileRoutes.js";
+import teamRoutes from "./routes/teamRoutes.js";
+import stipeRoute from "./routes/subscription.js";
+import favoritesRoutes from "./routes/favoritesRoutes.js";
+import tagsRoutes from "./routes/tagsRoutes.js";
+import organizationRoute from "./routes/organizationRoutes.js";
+import { subscribeCronJob } from "./utils/crone.js";
+import userRoutes from "./routes/userRoutes.js";
 const port = process.env.PORT || 5000;
-const pdfRoutes_1 = __importDefault(require("./routes/pdfRoutes"));
-const socketIo_1 = require("./socketIo");
-const config_1 = require("./config");
-const app = (0, express_1.default)();
-const server = http_1.default.createServer(app);
-exports.io = new socket_io_1.Server(server, {
+import pdfRoutes from "./routes/pdfRoutes.js";
+// import { socketUse } from "./socketIo";
+// import { config } from "./config";
+const app = express();
+const server = http.createServer(app);
+export const io = new SocketIOServer(server, {
     cors: {
-        origin: config_1.config.socketClientUrl,
+        // origin: config.socketClientUrl,
         methods: ["GET", "POST"],
-        credentials: true
+        credentials: true,
     },
 });
-app.use((0, cors_1.default)({
+app.use(cors({
     origin: "http://localhost:3000",
     methods: ["GET", "POST", "PATCH", "DELETE", "PUT"],
-    credentials: true
+    credentials: true,
 }));
-app.use(body_parser_1.default.json());
-app.use("/api/v1/users", userRoutes_1.default);
-app.use('/api/files', fileRoutes_1.default);
-app.use('/api/v1/team', teamRoutes_1.default);
-app.use('/api/v1/stipe', subscription_1.default);
-app.use('/api/v1/organization', organizationRoutes_1.default);
-app.use('/api/folders', folderRoutes_1.default);
-app.use('/api/pdf', pdfRoutes_1.default);
-app.use('/api/favorites', favoritesRoutes_1.default);
-app.use('/api/tags', tagsRoutes_1.default);
-app.get('/api/', (req, res) => {
-    res.send('default root path');
+app.use(bodyParser.json());
+app.use("/api/v1/users", userRoutes);
+app.use("/api/files", fileRoutes);
+app.use("/api/v1/team", teamRoutes);
+app.use("/api/v1/stipe", stipeRoute);
+app.use("/api/v1/organization", organizationRoute);
+app.use("/api/folders", folderRoutes);
+app.use("/api/pdf", pdfRoutes);
+app.use("/api/favorites", favoritesRoutes);
+app.use("/api/tags", tagsRoutes);
+app.get("/api/", (req, res) => {
+    res.send("default root path");
 });
-(0, socketIo_1.socketUse)(exports.io);
+// socketUse(io);
 server.listen(port, () => {
-    (0, crone_1.subscribeCronJob)();
+    subscribeCronJob();
     console.log(`Server is running on port ${port}`);
 });

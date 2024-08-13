@@ -1,6 +1,6 @@
-import supabase from "../db/supabase";
-import FileService from "../file/fileService";
-import FolderService from "../folder/folderService";
+import supabase from "../db/supabase.js";
+import FileService from "../file/fileService.js";
+import FolderService from "../folder/folderService.js";
 
 interface UserFile {
   id: string;

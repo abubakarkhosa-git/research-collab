@@ -1,6 +1,6 @@
-import { BasicPDFInformation } from "../../types/types";
-import supabase from "../db/supabase";
-import { generateUuid } from "../../utils/uuid";
+import { BasicPDFInformation } from "../../types/types.js";
+import supabase from "../db/supabase.js";
+import { generateUuid } from "../../utils/uuid.js";
 
 export default class PdfService {
   async setBasicMetadata(file: BasicPDFInformation, file_id: string) {

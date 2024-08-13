@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,13 +7,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const erroHandler_1 = require("@utils/erroHandler");
-const favoritesService_1 = __importDefault(require("../../services/favorites/favoritesService"));
-const favoritesService = new favoritesService_1.default();
+import { handleError } from "../../utils/erroHandler.js";
+import FavoritesService from "../../services/favorites/favoritesService.js";
+const favoritesService = new FavoritesService();
 class FavoritesController {
     getAllFavorites(req, res) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -25,11 +20,11 @@ class FavoritesController {
                     return res.status(200).json(result.data);
                 }
                 else {
-                    return res.status(404).json({ message: 'Error getting favorites' });
+                    return res.status(404).json({ message: "Error getting favorites" });
                 }
             }
             catch (error) {
-                const { statusCode, message } = (0, erroHandler_1.handleError)(error);
+                const { statusCode, message } = handleError(error);
                 return res.status(statusCode).json({ message });
             }
         });
@@ -39,19 +34,19 @@ class FavoritesController {
             try {
                 const { userId, itemId, itemType } = req.body;
                 if (!userId || !itemId || !itemType) {
-                    return res.status(400).json({ message: 'Missing required fields' });
+                    return res.status(400).json({ message: "Missing required fields" });
                 }
                 const result = yield favoritesService.addToFavorites(userId, itemId, itemType);
                 if (result.success) {
                     return res.status(200).json(result);
                 }
                 else {
-                    return res.status(404).json({ message: 'Error adding to favorites' });
+                    return res.status(404).json({ message: "Error adding to favorites" });
                 }
             }
             catch (error) {
                 const statusCode = 500;
-                const message = 'Internal Server Error';
+                const message = "Internal Server Error";
                 return res.status(statusCode).json({ message });
             }
         });
@@ -67,15 +62,15 @@ class FavoritesController {
                 else {
                     return res
                         .status(404)
-                        .json({ message: 'Error deleting from favorites' });
+                        .json({ message: "Error deleting from favorites" });
                 }
             }
             catch (error) {
                 const statusCode = 500;
-                const message = 'Internal Server Error';
+                const message = "Internal Server Error";
                 return res.status(statusCode).json({ message });
             }
         });
     }
 }
-exports.default = new FavoritesController();
+export default new FavoritesController();

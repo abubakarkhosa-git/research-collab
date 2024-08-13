@@ -1,5 +1,3 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
 const Messages = {
     NOT_ALL_REQUIRED_FIELDS_MESSAGE: "Oops! It looks like you missed some required fields. Please fill them out.",
     EMAIL_INVALID: "Email is Invalid!",
@@ -152,4 +150,4 @@ const Messages = {
     USER_FREE_SUBSCRIPTION_PLAN_EXTENSION: "User who has free subscription plan. only can extend their subscription.",
     SUBSCRIPTION_RETRIEVED_FAILED: "Subscription retrived failed",
 };
-exports.default = Messages;
+export default Messages;

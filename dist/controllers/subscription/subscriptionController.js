@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,40 +7,39 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-Object.defineProperty(exports, "__esModule", { value: true });
-const erroHandler_1 = require("../../utils/erroHandler");
-const subscriptionValidation_1 = require("../../services/subscription/subscriptionValidation");
-const subscriptionServices_1 = require("../../services/subscription/subscriptionServices");
-const stripe_1 = require("../../utils/stripe");
-const index_1 = require("../../constants/index");
-const userServices_1 = require("../../services/user/userServices");
-const email_1 = require("../../utils/email");
+import { AppError, handleError } from "../../utils/erroHandler.js";
+import { checkoutSessionSchema, createSubscriptionSchema, portalSessionSchema, stripeCustomerUpdateSchema, } from "../../services/subscription/subscriptionValidation.js";
+import { getSubscriptionByConditions, createSubscription, updateSubscriptionStatus, } from "../../services/subscription/subscriptionServices.js";
+import { checkoutSession, getStripeOrderDetails, portalSession, stirpeCustomerUpdate, } from "../../utils/stripe.js";
+import { MESSEGES } from "../../constants/index.js";
+import { findUserById, updateUserInUsersTable, } from "../../services/user/userServices.js";
+import { sendEmail } from "../../utils/email.js";
 class SubscriptionController {
     validate(schema, data) {
         const { error } = schema.validate(data);
         if (error) {
-            throw new erroHandler_1.AppError(error.details[0].message, 400);
+            throw new AppError(error.details[0].message, 400);
         }
     }
     createCheckoutSession(req, res, next) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                this.validate(subscriptionValidation_1.checkoutSessionSchema, req.body);
+                this.validate(checkoutSessionSchema, req.body);
                 const user = req.user;
-                const customer = yield (0, userServices_1.findUserById)(user === null || user === void 0 ? void 0 : user.id);
-                const sessionURL = yield (0, stripe_1.checkoutSession)(req.body.lookupKey, {
+                const customer = yield findUserById(user === null || user === void 0 ? void 0 : user.id);
+                const sessionURL = yield checkoutSession(req.body.lookupKey, {
                     customer: customer === null || customer === void 0 ? void 0 : customer.stripe_customer_id,
                     customer_email: customer === null || customer === void 0 ? void 0 : customer.email,
                 });
                 return res.status(201).send({
                     isSuccess: true,
-                    message: index_1.MESSEGES.STRIPE_PAYMENT_SUCCESS,
+                    message: MESSEGES.STRIPE_PAYMENT_SUCCESS,
                     sessionURL,
                 });
             }
             catch (error) {
                 console.log(error);
-                const { statusCode, message } = (0, erroHandler_1.handleError)(error);
+                const { statusCode, message } = handleError(error);
                 return res.status(statusCode).send({ isSuccess: false, message });
             }
         });
@@ -49,16 +47,16 @@ class SubscriptionController {
     createPortalSession(req, res, next) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                this.validate(subscriptionValidation_1.portalSessionSchema, req.body);
-                const portalURL = yield (0, stripe_1.portalSession)(req.body.customerId);
+                this.validate(portalSessionSchema, req.body);
+                const portalURL = yield portalSession(req.body.customerId);
                 return res.status(201).send({
                     isSuccess: true,
-                    message: index_1.MESSEGES.STRIPE_PAYMENT_SUCCESS,
+                    message: MESSEGES.STRIPE_PAYMENT_SUCCESS,
                     portalURL,
                 });
             }
             catch (error) {
-                const { statusCode, message } = (0, erroHandler_1.handleError)(error);
+                const { statusCode, message } = handleError(error);
                 return res.status(statusCode).send({ isSuccess: false, message });
             }
         });
@@ -66,10 +64,10 @@ class SubscriptionController {
     stripeCustomerDetailsUpdate(req, res, next) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                this.validate(subscriptionValidation_1.stripeCustomerUpdateSchema, req.body);
+                this.validate(stripeCustomerUpdateSchema, req.body);
                 const { address_1, address_2, city, postal_code, country, state } = req.body;
                 const user = req.user;
-                const customerData = yield (0, stripe_1.stirpeCustomerUpdate)(user.stripe_customer_id, {
+                const customerData = yield stirpeCustomerUpdate(user.stripe_customer_id, {
                     line1: address_1,
                     line2: address_2,
                     city,
@@ -78,16 +76,16 @@ class SubscriptionController {
                     state,
                 });
                 if (!customerData) {
-                    throw new erroHandler_1.AppError(index_1.MESSEGES.COULD_NOT_UPDATE_CUSTOMER_DETAILS, 400);
+                    throw new AppError(MESSEGES.COULD_NOT_UPDATE_CUSTOMER_DETAILS, 400);
                 }
                 return res.status(201).send({
                     isSuccess: true,
-                    message: index_1.MESSEGES.STIPE_CUSTOMER_UPDATE_SUCCESS,
+                    message: MESSEGES.STIPE_CUSTOMER_UPDATE_SUCCESS,
                 });
             }
             catch (error) {
                 console.error("Error in stripeCustomerDetailsUpdate:", error);
-                const { statusCode, message } = (0, erroHandler_1.handleError)(error);
+                const { statusCode, message } = handleError(error);
                 return res.status(statusCode).send({ isSuccess: false, message });
             }
         });
@@ -112,41 +110,41 @@ class SubscriptionController {
                     };
                     requiredFields.billingCycleStartDate = new Date(object.current_period_start * 1000);
                     requiredFields.billingCycleEndDate = new Date(object.current_period_end * 1000);
-                    const subscriptionExists = yield (0, subscriptionServices_1.getSubscriptionByConditions)("Subscriptions", {
+                    const subscriptionExists = yield getSubscriptionByConditions("Subscriptions", {
                         stripesubscriptionid: requiredFields.stripesubscriptionid,
                         user_id: userId,
                     });
                     if (subscriptionExists.status === true) {
-                        throw new erroHandler_1.AppError(index_1.MESSEGES.SUBSCRIPTION_ALREADY_EXISTS, 400);
+                        throw new AppError(MESSEGES.SUBSCRIPTION_ALREADY_EXISTS, 400);
                     }
-                    const subscription = yield (0, subscriptionServices_1.createSubscription)("Subscriptions", requiredFields);
-                    yield (0, email_1.sendEmail)(user === null || user === void 0 ? void 0 : user.email, "subscriptionPlan", subscription.subscription_plan);
-                    const updatedUser = yield (0, userServices_1.updateUserInUsersTable)(userId, {
+                    const subscription = yield createSubscription("Subscriptions", requiredFields);
+                    yield sendEmail(user === null || user === void 0 ? void 0 : user.email, "subscriptionPlan", subscription.subscription_plan);
+                    const updatedUser = yield updateUserInUsersTable(userId, {
                         subscription_plan: subscription.subscription_plan,
                         is_user_plan_active: true,
                     });
                     if (!subscription) {
-                        throw new erroHandler_1.AppError(index_1.MESSEGES.SUBSCRIPTION_CREATED_FAILED, 400);
+                        throw new AppError(MESSEGES.SUBSCRIPTION_CREATED_FAILED, 400);
                     }
                     return res.status(201).send({
                         isSuccess: true,
-                        message: index_1.MESSEGES.SUBSCRIPTION_CREATED_SUCCESS,
+                        message: MESSEGES.SUBSCRIPTION_CREATED_SUCCESS,
                         updatedUser: Object.assign(Object.assign({}, updatedUser), { subscription: subscription }),
                     });
                 }
                 else if (req.body.type === "customer.subscription.deleted") {
-                    const subscription = yield (0, subscriptionServices_1.getSubscriptionByConditions)("Subscriptions", {
+                    const subscription = yield getSubscriptionByConditions("Subscriptions", {
                         user_id: user === null || user === void 0 ? void 0 : user.id,
                     });
                     if (!subscription) {
-                        throw new erroHandler_1.AppError(index_1.MESSEGES.SUBSCRIPTION_NOT_EXIST, 404);
+                        throw new AppError(MESSEGES.SUBSCRIPTION_NOT_EXIST, 404);
                     }
-                    yield (0, subscriptionServices_1.updateSubscriptionStatus)("Subscriptions", user.id, {
+                    yield updateSubscriptionStatus("Subscriptions", user.id, {
                         status: false,
                     });
                     return res.status(200).send({
                         isSuccess: true,
-                        message: index_1.MESSEGES.SUBSCRIPTION_DELETED_SUCCESS,
+                        message: MESSEGES.SUBSCRIPTION_DELETED_SUCCESS,
                     });
                 }
                 else {
@@ -158,7 +156,7 @@ class SubscriptionController {
                 }
             }
             catch (error) {
-                const { statusCode, message } = (0, erroHandler_1.handleError)(error);
+                const { statusCode, message } = handleError(error);
                 return res.status(statusCode).send({ isSuccess: false, message });
             }
         });
@@ -167,12 +165,12 @@ class SubscriptionController {
         return __awaiter(this, void 0, void 0, function* () {
             var _a, _b, _c, _d, _e, _f, _g, _h;
             try {
-                this.validate(subscriptionValidation_1.createSubscriptionSchema, req.body);
+                this.validate(createSubscriptionSchema, req.body);
                 const userId = (_a = req === null || req === void 0 ? void 0 : req.user) === null || _a === void 0 ? void 0 : _a.id;
                 const user = req.user;
-                const stripeUserData = yield (0, stripe_1.getStripeOrderDetails)((_b = req === null || req === void 0 ? void 0 : req.body) === null || _b === void 0 ? void 0 : _b.sessionId);
+                const stripeUserData = yield getStripeOrderDetails((_b = req === null || req === void 0 ? void 0 : req.body) === null || _b === void 0 ? void 0 : _b.sessionId);
                 if (!stripeUserData) {
-                    throw new erroHandler_1.AppError(index_1.MESSEGES.SUBSCRIPTION_RETRIEVED_FAILED, 400);
+                    throw new AppError(MESSEGES.SUBSCRIPTION_RETRIEVED_FAILED, 400);
                 }
                 function addDays(date, days) {
                     let result = new Date(date);
@@ -205,19 +203,19 @@ class SubscriptionController {
                     has_used_free_plan: true,
                     has_extended: true,
                 };
-                const existingSubscription = yield (0, subscriptionServices_1.getSubscriptionByConditions)("Subscriptions", {
+                const existingSubscription = yield getSubscriptionByConditions("Subscriptions", {
                     stripesubscriptionid: stripeUserData === null || stripeUserData === void 0 ? void 0 : stripeUserData.id,
                 });
                 if (!existingSubscription && (stripeUserData === null || stripeUserData === void 0 ? void 0 : stripeUserData.status) === "active") {
-                    const newSubscription = yield (0, subscriptionServices_1.createSubscription)("Subscriptions", Object.assign(Object.assign({}, subscriptionObj), { status: true }));
-                    yield (0, email_1.sendEmail)(user === null || user === void 0 ? void 0 : user.email, "subscriptionPlan", subscriptionObj.subscription_plan);
-                    const updatedUser = yield (0, userServices_1.updateUserInUsersTable)(userId, {
+                    const newSubscription = yield createSubscription("Subscriptions", Object.assign(Object.assign({}, subscriptionObj), { status: true }));
+                    yield sendEmail(user === null || user === void 0 ? void 0 : user.email, "subscriptionPlan", subscriptionObj.subscription_plan);
+                    const updatedUser = yield updateUserInUsersTable(userId, {
                         subscription_plan: subscriptionObj.subscription_plan,
                         is_user_plan_active: true,
                     });
                     return res.status(201).send({
                         isSuccess: true,
-                        message: index_1.MESSEGES.PAYMENT_DATA_CREATED,
+                        message: MESSEGES.PAYMENT_DATA_CREATED,
                         updatedUser: Object.assign(Object.assign({}, updatedUser), { subscription: newSubscription }),
                     });
                 }
@@ -226,24 +224,24 @@ class SubscriptionController {
                         ? getDaysBetween(existingSubscription.billingCycleStartDate, existingSubscription.billingCycleEndDate)
                         : 0;
                     const newBillingEndDate = addDays(new Date(subscriptionObj.billingCycleEndDate), remainingDays);
-                    const updatedSubscription = yield (0, subscriptionServices_1.updateSubscriptionStatus)("Subscriptions", userId, Object.assign(Object.assign({}, subscriptionObj), { billingCycleEndDate: newBillingEndDate.toISOString(), status: true }));
-                    const updatedUser = yield (0, userServices_1.updateUserInUsersTable)(userId, {
+                    const updatedSubscription = yield updateSubscriptionStatus("Subscriptions", userId, Object.assign(Object.assign({}, subscriptionObj), { billingCycleEndDate: newBillingEndDate.toISOString(), status: true }));
+                    const updatedUser = yield updateUserInUsersTable(userId, {
                         subscription_plan: subscriptionObj.subscription_plan,
                         is_user_plan_active: true,
                     });
                     return res.status(201).send({
                         isSuccess: true,
-                        message: index_1.MESSEGES.PAYMENT_DATA_UPDATED,
+                        message: MESSEGES.PAYMENT_DATA_UPDATED,
                         updatedUser: Object.assign(Object.assign({}, updatedUser), { subscription: updatedSubscription }),
                     });
                 }
             }
             catch (error) {
                 console.log("Error in subscriptions handler:", error);
-                const { statusCode, message } = (0, erroHandler_1.handleError)(error);
+                const { statusCode, message } = handleError(error);
                 return res.status(statusCode).send({ isSuccess: false, message });
             }
         });
     }
 }
-exports.default = SubscriptionController;
+export default SubscriptionController;

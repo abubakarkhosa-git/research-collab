@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,22 +7,18 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const supabase_1 = __importDefault(require("../db/supabase"));
-const fileService_1 = __importDefault(require("../file/fileService"));
-const folderService_1 = __importDefault(require("../folder/folderService"));
-class FavoritesService {
+import supabase from "../db/supabase.js";
+import FileService from "../file/fileService.js";
+import FolderService from "../folder/folderService.js";
+export default class FavoritesService {
     constructor() {
-        this.fileService = new fileService_1.default();
-        this.folderService = new folderService_1.default();
+        this.fileService = new FileService();
+        this.folderService = new FolderService();
     }
     addToFavorites(userId, itemId, itemType) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("favorites")
                     .insert([
@@ -48,7 +43,7 @@ class FavoritesService {
     deleteFromFavorites(favoriteId) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data, error } = yield supabase_1.default
+                const { data, error } = yield supabase
                     .getClient()
                     .from("favorites")
                     .delete()
@@ -67,7 +62,7 @@ class FavoritesService {
     getUserFavorites(userId) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                const { data: favorites, error } = yield supabase_1.default
+                const { data: favorites, error } = yield supabase
                     .getClient()
                     .from("favorites")
                     .select("*")
@@ -121,4 +116,3 @@ class FavoritesService {
         });
     }
 }
-exports.default = FavoritesService;

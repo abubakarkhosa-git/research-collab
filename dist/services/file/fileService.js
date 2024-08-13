@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,26 +7,22 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const erroHandler_1 = require("../../utils/erroHandler");
-const uuid_1 = require("../../utils/uuid");
-const folderService_1 = __importDefault(require("../folder/folderService"));
-const fileDBService_1 = __importDefault(require("./fileDBService"));
-const fileStorageService_1 = __importDefault(require("./fileStorageService"));
+import { isErrorResponse, isErrorUploadResponse, } from "../../utils/erroHandler.js";
+import { generateUuid } from "../../utils/uuid.js";
+import FolderService from "../folder/folderService.js";
+import FileDBService from "./fileDBService.js";
+import FileStorageService from "./fileStorageService.js";
 class FileService {
     constructor() {
-        this.fileStorageService = new fileStorageService_1.default();
-        this.fileDBService = new fileDBService_1.default();
-        this.folderService = new folderService_1.default();
+        this.fileStorageService = new FileStorageService();
+        this.fileDBService = new FileDBService();
+        this.folderService = new FolderService();
     }
     uploadFile(req, res) {
         return __awaiter(this, void 0, void 0, function* () {
             var _a;
             try {
-                const id = (0, uuid_1.generateUuid)();
+                const id = generateUuid();
                 const file_name = req.file ? req.file.originalname : req.body.file_name;
                 const user_id = req.body.user_id;
                 const folderResponse = yield this.folderService.getOrCreateRootFolder(user_id);
@@ -47,7 +42,7 @@ class FileService {
                     return false;
                 }
                 const uploadResult = yield this.fileStorageService.uploadFile(req, res, id);
-                return !(0, erroHandler_1.isErrorUploadResponse)(uploadResult);
+                return !isErrorUploadResponse(uploadResult);
             }
             catch (error) {
                 return false;
@@ -72,7 +67,7 @@ class FileService {
         return __awaiter(this, void 0, void 0, function* () {
             try {
                 const copyResult = yield this.fileStorageService.copyFile(fromPath, toPath);
-                if ((0, erroHandler_1.isErrorResponse)(copyResult)) {
+                if (isErrorResponse(copyResult)) {
                     return false;
                 }
                 const dbCopy = yield this.fileDBService.copyFile(toPath, file_id);
@@ -93,7 +88,7 @@ class FileService {
                     ? fromPath.map((p) => addIdToPath(p))
                     : [addIdToPath(fromPath)];
                 const storageResult = yield this.fileStorageService.deleteFile(pathToDelete);
-                if ((0, erroHandler_1.isErrorResponse)(storageResult)) {
+                if (isErrorResponse(storageResult)) {
                     return false;
                 }
                 const dbDelete = yield this.fileDBService.deleteFile(file_id);
@@ -110,7 +105,7 @@ class FileService {
                 const dbDownload = yield this.fileDBService.getFile(file_id);
                 if (dbDownload.success && dbDownload.data) {
                     const file = this.fileStorageService.downloadFile(dbDownload.data.file_url);
-                    if ((0, erroHandler_1.isErrorResponse)(file)) {
+                    if (isErrorResponse(file)) {
                         return false;
                     }
                     return file;
@@ -147,4 +142,4 @@ class FileService {
         });
     }
 }
-exports.default = FileService;
+export default FileService;

@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,15 +7,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.createSocialLogin = exports.findUserById = exports.getUserInfo = exports.findSocialLoginByUidAndProvider = exports.getSubscriptionLimits = exports.getCurrentSubscription = exports.checkSubscriptionTime = exports.getUserSubscriptionTimeFromDB = exports.updateUserInUsersTable = exports.setUserSubscriptionTime = exports.updateUserPassword = exports.findUserByEmail = exports.updateResetToken = exports.updatePassword = exports.createUser = exports.findUser = exports.updateEmailVerificationStatus = exports.findUserByResetToken = exports.ExistUser = void 0;
-const erroHandler_1 = require("../../utils/erroHandler");
-const supabase_1 = __importDefault(require("../db/supabase"));
-const ExistUser = (model, data) => __awaiter(void 0, void 0, void 0, function* () {
-    const response = yield supabase_1.default
+import { AppError } from "../../utils/erroHandler.js";
+import supabase from "../db/supabase.js";
+export const ExistUser = (model, data) => __awaiter(void 0, void 0, void 0, function* () {
+    const response = yield supabase
         .getClient()
         .from(model)
         .select("*")
@@ -24,10 +18,9 @@ const ExistUser = (model, data) => __awaiter(void 0, void 0, void 0, function* (
         .single();
     return response === null || response === void 0 ? void 0 : response.data;
 });
-exports.ExistUser = ExistUser;
-const findUserByResetToken = (resetToken) => __awaiter(void 0, void 0, void 0, function* () {
+export const findUserByResetToken = (resetToken) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { data, error } = yield supabase_1.default
+        const { data, error } = yield supabase
             .getClient()
             .from("users")
             .select("id,email,subscription_plan,is_user_plan_active,stripe_customer_id,account_type")
@@ -43,10 +36,9 @@ const findUserByResetToken = (resetToken) => __awaiter(void 0, void 0, void 0, f
         return null;
     }
 });
-exports.findUserByResetToken = findUserByResetToken;
-const updateEmailVerificationStatus = (email) => __awaiter(void 0, void 0, void 0, function* () {
+export const updateEmailVerificationStatus = (email) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { error } = yield supabase_1.default
+        const { error } = yield supabase
             .getClient()
             .from("users")
             .update({ is_email_verified: true, resetToken: null, token_expiry: null })
@@ -59,9 +51,8 @@ const updateEmailVerificationStatus = (email) => __awaiter(void 0, void 0, void 
         throw new Error(`Error updating email verification status: ${error.message}`);
     }
 });
-exports.updateEmailVerificationStatus = updateEmailVerificationStatus;
-const findUser = (email) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error } = yield supabase_1.default
+export const findUser = (email) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error } = yield supabase
         .getClient()
         .from("users")
         .select("*")
@@ -71,9 +62,8 @@ const findUser = (email) => __awaiter(void 0, void 0, void 0, function* () {
         return false;
     return !!data;
 });
-exports.findUser = findUser;
-const createUser = (userDetails) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error } = yield supabase_1.default
+export const createUser = (userDetails) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error } = yield supabase
         .getClient()
         .from("users")
         .insert([userDetails])
@@ -85,31 +75,28 @@ const createUser = (userDetails) => __awaiter(void 0, void 0, void 0, function* 
     }
     return data;
 });
-exports.createUser = createUser;
-const updatePassword = (email, hashedPassword) => __awaiter(void 0, void 0, void 0, function* () {
-    const { error } = yield supabase_1.default
+export const updatePassword = (email, hashedPassword) => __awaiter(void 0, void 0, void 0, function* () {
+    const { error } = yield supabase
         .getClient()
         .from("users")
         .update({ password: hashedPassword, resetToken: null })
         .eq("email", email);
     if (error) {
-        throw new erroHandler_1.AppError("Error updating password", 500);
+        throw new AppError("Error updating password", 500);
     }
 });
-exports.updatePassword = updatePassword;
-const updateResetToken = (email, resetToken, token_expiry) => __awaiter(void 0, void 0, void 0, function* () {
-    const { error } = yield supabase_1.default
+export const updateResetToken = (email, resetToken, token_expiry) => __awaiter(void 0, void 0, void 0, function* () {
+    const { error } = yield supabase
         .getClient()
         .from("users")
         .update({ resetToken, token_expiry })
         .eq("email", email);
     if (error) {
-        throw new erroHandler_1.AppError("Error updating reset token", 500);
+        throw new AppError("Error updating reset token", 500);
     }
 });
-exports.updateResetToken = updateResetToken;
-const findUserByEmail = (email) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error } = yield supabase_1.default
+export const findUserByEmail = (email) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error } = yield supabase
         .getClient()
         .from("users")
         .select("*")
@@ -120,9 +107,8 @@ const findUserByEmail = (email) => __awaiter(void 0, void 0, void 0, function* (
     }
     return data;
 });
-exports.findUserByEmail = findUserByEmail;
-const updateUserPassword = (userId, newPassword) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error } = yield supabase_1.default
+export const updateUserPassword = (userId, newPassword) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error } = yield supabase
         .getClient()
         .from("users")
         .update({ password: newPassword })
@@ -132,8 +118,7 @@ const updateUserPassword = (userId, newPassword) => __awaiter(void 0, void 0, vo
         throw new Error(error.message);
     return data;
 });
-exports.updateUserPassword = updateUserPassword;
-const setUserSubscriptionTime = (subscriptionPlan) => __awaiter(void 0, void 0, void 0, function* () {
+export const setUserSubscriptionTime = (subscriptionPlan) => __awaiter(void 0, void 0, void 0, function* () {
     const now = new Date();
     let endDate = new Date(now);
     if (subscriptionPlan === "free") {
@@ -147,9 +132,8 @@ const setUserSubscriptionTime = (subscriptionPlan) => __awaiter(void 0, void 0, 
         billingCycleEndDate: endDate.toISOString(),
     };
 });
-exports.setUserSubscriptionTime = setUserSubscriptionTime;
-const updateUserInUsersTable = (userId, updateData) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error } = yield supabase_1.default
+export const updateUserInUsersTable = (userId, updateData) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error } = yield supabase
         .getClient()
         .from("users")
         .update(updateData)
@@ -157,14 +141,13 @@ const updateUserInUsersTable = (userId, updateData) => __awaiter(void 0, void 0,
         .select("id,email,subscription_plan,is_user_plan_active,stripe_customer_id,account_type")
         .single();
     if (error) {
-        throw new erroHandler_1.AppError(error.message, 500);
+        throw new AppError(error.message, 500);
     }
     return data;
 });
-exports.updateUserInUsersTable = updateUserInUsersTable;
-const getUserSubscriptionTimeFromDB = (userId) => __awaiter(void 0, void 0, void 0, function* () {
+export const getUserSubscriptionTimeFromDB = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { data: subscriptions, error } = yield supabase_1.default
+        const { data: subscriptions, error } = yield supabase
             .getClient()
             .from("Subscriptions")
             .select("*")
@@ -198,10 +181,9 @@ const getUserSubscriptionTimeFromDB = (userId) => __awaiter(void 0, void 0, void
         throw error;
     }
 });
-exports.getUserSubscriptionTimeFromDB = getUserSubscriptionTimeFromDB;
-const checkSubscriptionTime = (userId) => __awaiter(void 0, void 0, void 0, function* () {
+export const checkSubscriptionTime = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { data: subscriptions, error } = yield supabase_1.default
+        const { data: subscriptions, error } = yield supabase
             .getClient()
             .from("Subscriptions")
             .select("*")
@@ -224,10 +206,9 @@ const checkSubscriptionTime = (userId) => __awaiter(void 0, void 0, void 0, func
         throw error;
     }
 });
-exports.checkSubscriptionTime = checkSubscriptionTime;
-const getCurrentSubscription = (userId) => __awaiter(void 0, void 0, void 0, function* () {
+export const getCurrentSubscription = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { data: subscription, error } = yield supabase_1.default
+        const { data: subscription, error } = yield supabase
             .getClient()
             .from("Subscriptions")
             .select("*")
@@ -245,8 +226,7 @@ const getCurrentSubscription = (userId) => __awaiter(void 0, void 0, void 0, fun
         throw error;
     }
 });
-exports.getCurrentSubscription = getCurrentSubscription;
-const getSubscriptionLimits = (subscriptionPlan) => {
+export const getSubscriptionLimits = (subscriptionPlan) => {
     switch (subscriptionPlan) {
         case "free":
             return { numberOfUploads: 10, numberOfAILimits: 5 };
@@ -258,9 +238,8 @@ const getSubscriptionLimits = (subscriptionPlan) => {
             throw new Error("Invalid subscription plan");
     }
 };
-exports.getSubscriptionLimits = getSubscriptionLimits;
-const findSocialLoginByUidAndProvider = (uid, provider) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error } = yield supabase_1.default
+export const findSocialLoginByUidAndProvider = (uid, provider) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error } = yield supabase
         .getClient()
         .from("socialLogin")
         .select("user_id")
@@ -272,35 +251,32 @@ const findSocialLoginByUidAndProvider = (uid, provider) => __awaiter(void 0, voi
     }
     return data;
 });
-exports.findSocialLoginByUidAndProvider = findSocialLoginByUidAndProvider;
-const getUserInfo = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error } = yield supabase_1.default
+export const getUserInfo = (userId) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error } = yield supabase
         .getClient()
         .from("users")
         .select("*")
         .eq("id", userId)
         .single();
     if (error && error.code === "PGRST116") {
-        throw new erroHandler_1.AppError("User not found", 404);
+        throw new AppError("User not found", 404);
     }
     return data;
 });
-exports.getUserInfo = getUserInfo;
-const findUserById = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error } = yield supabase_1.default
+export const findUserById = (userId) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error } = yield supabase
         .getClient()
         .from("users")
         .select("id, email, subscription_plan, is_user_plan_active, stripe_customer_id,account_type")
         .eq("id", userId)
         .single();
     if (error && error.code === "PGRST116") {
-        throw new erroHandler_1.AppError("User not found", 404);
+        throw new AppError("User not found", 404);
     }
     return data;
 });
-exports.findUserById = findUserById;
-const createSocialLogin = (socialLoginData) => __awaiter(void 0, void 0, void 0, function* () {
-    const { data, error } = yield supabase_1.default
+export const createSocialLogin = (socialLoginData) => __awaiter(void 0, void 0, void 0, function* () {
+    const { data, error } = yield supabase
         .getClient()
         .from("socialLogin")
         .insert(socialLoginData);
@@ -309,4 +285,3 @@ const createSocialLogin = (socialLoginData) => __awaiter(void 0, void 0, void 0,
     }
     return data;
 });
-exports.createSocialLogin = createSocialLogin;

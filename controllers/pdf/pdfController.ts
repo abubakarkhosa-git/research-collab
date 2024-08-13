@@ -1,12 +1,7 @@
-import { Request, response, Response } from "express";
-import PdfService from "../../services/pdf/pdfService";
+import PdfService from "../../services/pdf/pdfService.js";
 
 const pdfService = new PdfService();
 
-
-class PdfController {
-
-
-}
+class PdfController {}
 
 export default new PdfController();
