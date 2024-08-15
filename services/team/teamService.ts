@@ -83,7 +83,8 @@ export const createInviteUser = async (
   email: string,
   resetToken: string,
   tokenExpiry: Date,
-  role: string
+  role: string,
+  memberId: string
 ) => {
   const { data: existingMemberships, error: checkError } = await supabase
     .getClient()
@@ -109,9 +110,10 @@ export const createInviteUser = async (
         email,
         status: "pending",
         invited_at: new Date(),
-        reset_token: resetToken,
-        token_expiry: tokenExpiry,
+        // reset_token: resetToken,
+        // token_expiry: tokenExpiry,
         role: role,
+        memberId,
       },
     ])
     .select()
@@ -127,14 +129,27 @@ export const createInviteUser = async (
 export const verifyInvitation = async (token: any) => {
   const { data, error, status } = await supabase
     .getClient()
-    .from("invitations")
+    .from("users")
     .select("*")
-    .eq("reset_token", token)
+    .eq("resetToken", token)
     .single();
 
   if (!data || data?.reset_token === null) {
     throw new AppError(MESSEGES.INVALID_OR_EXPIRED_TOKEN, 404);
   }
+  return data;
+};
+
+export const findInvitationId = async (userId: any) => {
+  console.log(userId);
+
+  const { data } = await supabase
+    .getClient()
+    .from("invitations")
+    .select("id")
+    .eq("memberId", userId)
+    .single();
+
   return data;
 };
 export const updateInvitationStatus = async (invitationId: string) => {
@@ -153,24 +168,19 @@ export const updateInvitationStatus = async (invitationId: string) => {
 };
 
 export const validateTeamOwnerRole = async (teamId: string): Promise<void> => {
-  try {
-    const { data: teamMembers, error } = await supabase
-      .getClient()
-      .from("invitations")
-      .select("*")
-      .eq("team_id", teamId)
-      .eq("role", "team_owner");
+  const { data: teamMembers, error } = await supabase
+    .getClient()
+    .from("invitations")
+    .select("*")
+    .eq("team_id", teamId)
+    .eq("role", "team_owner");
 
-    if (error) {
-      throw new AppError("Error fetching team members: " + error.message, 500);
-    }
+  if (error) {
+    throw new AppError("Error fetching team members: " + error.message, 500);
+  }
 
-    if (teamMembers && teamMembers.length > 0) {
-      throw new AppError(MESSEGES.OWNER_EXISTS, 400);
-    }
-  } catch (err) {
-    console.error(err);
-    throw err;
+  if (teamMembers && teamMembers.length > 0) {
+    throw new AppError(MESSEGES.OWNER_EXISTS, 400);
   }
 };
 export const updateTeamMemberRole = async (

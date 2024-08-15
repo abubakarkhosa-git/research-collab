@@ -18,6 +18,7 @@ import {
   isTeamNameUnique,
   updateTeamMemberRole,
   validateTeamOwnerRole,
+  findInvitationId,
 } from "../../services/team/teamService.js";
 
 import {
@@ -149,15 +150,7 @@ class TeamController {
 
       let account_type = "member";
 
-      const inivite = await createInviteUser(
-        team_id,
-        email,
-        resetToken,
-        tokenExpiry,
-        role
-      );
-
-      await createUser({
+      const member = await createUser({
         email,
         account_type,
         stripe_customer_id: stripeResponse,
@@ -166,6 +159,15 @@ class TeamController {
         is_email_verified: true,
         is_user_plan_active: true,
       });
+
+      const inivite = await createInviteUser(
+        team_id,
+        email,
+        resetToken,
+        tokenExpiry,
+        role,
+        member?.id
+      );
 
       if (inivite) {
         await sendVerificationEmail(
@@ -199,8 +201,9 @@ class TeamController {
       if (invitationData?.token_expiry < new Date()) {
         throw new AppError(MESSEGES.INVITATION_EXPIRED, 400);
       }
+      const invitationId: any = await findInvitationId(invitationData?.id);
 
-      await updateInvitationStatus(invitationData?.id);
+      await updateInvitationStatus(invitationId.id);
       return res.status(200).json({
         isSuccess: true,
         message: MESSEGES.INVITATION_VERIFIED,
