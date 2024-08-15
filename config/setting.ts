@@ -45,4 +45,5 @@ export default {
   emailVerifyExpiry: 10 * 60 * 1000,
   socketClientUrl: process.env.SOCKET_IO_URL,
   clientUrl: process.env.CLIENT_URL,
+  semanticScholarUrl: process.env.SEMANTIC_SCHOLAR_API_BASE_URL,
 };

@@ -6,6 +6,7 @@ import {
   createSocialLogin,
   createUser,
   ExistUser,
+  fetchFromSemanticScholar,
   findSocialLoginByUidAndProvider,
   findUser,
   findUserByEmail,
@@ -46,6 +47,7 @@ import {
   createSubscription,
   updateSubscription,
 } from "../../services/subscription/subscriptionServices.js";
+import axios from "axios";
 
 class UserController {
   private async validate(schema: any, data: any) {
@@ -523,6 +525,82 @@ class UserController {
 
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  }
+
+  // Semantic Scholar API
+  async fetchByAutherName(req: any, res: Response) {
+    const { author } = req.query;
+
+    if (!author) {
+      return res.status(400).send("Author query parameter is required");
+    }
+
+    try {
+      const response = await axios.get(
+        "https://api.semanticscholar.org/graph/v1/author/search",
+        {
+          params: { query: author },
+        }
+      );
+
+      res.status(200).json({ isSuccess: true, data: response.data });
+    } catch (error: any) {
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  }
+
+  async fetchAutocomplete(req: any, res: Response) {
+    const { query } = req.query;
+    if (!query) return res.status(400).send("Query parameter is required");
+
+    try {
+      const response = await axios.get(
+        `https://api.semanticscholar.org/graph/v1/paper/autocomplete`,
+        {
+          params: { query: query },
+        }
+      );
+
+      res.status(200).json({ isSuccess: true, data: response.data });
+    } catch (error) {
+      console.error(error);
+
+      const { statusCode, message } = handleError(error);
+      return res.status(statusCode).json({ isSuccess: false, message });
+    }
+  }
+
+  async fetchByPaperTitle(req: any, res: Response) {
+    const { query } = req.query;
+
+    if (!query) {
+      return res.status(400).send("Query parameter is required");
+    }
+
+    try {
+      const response = await axios.get(
+        "https://api.semanticscholar.org/graph/v1/paper/search/match",
+        {
+          params: { query },
+        }
+      );
+
+      if (!response.data || response.data.length === 0) {
+        return res
+          .status(404)
+          .json({ isSuccess: false, message: "Title match not found" });
+      }
+
+      console.log({ isSuccess: true, data: response.data });
+
+      res.json(response.data);
+    } catch (error: any) {
+      console.error(`Error in fetchByPaperTitle: ${error.message}`);
+
+      const { statusCode, message } = handleError(error);
+      res.status(statusCode).json({ isSuccess: false, message });
     }
   }
 }
