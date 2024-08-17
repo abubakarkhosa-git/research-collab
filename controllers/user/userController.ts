@@ -529,29 +529,31 @@ class UserController {
   }
 
   // Semantic Scholar API
+
   async fetchByAutherName(req: any, res: Response) {
-    const { query } = req.query;
+    const { query, limit } = req.query;
 
     if (!query) {
       return res.status(400).send("Author query parameter is required");
     }
-
     try {
-      const data = await fetchFromSemanticScholar("/author/search", {
-        query: query,
-      });
-      if (!data || data.length === 0) {
-        return res
-          .status(404)
-          .json({ isSuccess: false, message: "do not found" });
+      const response = await axios.get(
+        `https://api.semanticscholar.org/graph/v1/author/search?query=${query}&fields=name,url,papers.title,papers.year&limit=${limit}`
+      );
+
+      const data = response.data;
+
+      if (!data) {
+        return res.status(404).json({ isSuccess: false, message: "Not found" });
       }
+
       res.status(200).json({ isSuccess: true, data });
     } catch (error: any) {
-      const { statusCode, message } = handleError(error);
+      const statusCode = error.response?.status || 500;
+      const message = error.message || "Internal Server Error";
       return res.status(statusCode).json({ isSuccess: false, message });
     }
   }
-
   async fetchAutocomplete(req: any, res: Response) {
     const { query } = req.query;
     if (!query) return res.status(400).send("Query parameter is required");
@@ -581,18 +583,24 @@ class UserController {
     }
 
     try {
-      const data = await fetchFromSemanticScholar("/paper/search/match", {
-        query: query,
-      });
+      let data;
 
-      if (!data || data.length === 0) {
+      try {
+        const response = await axios.get(
+          `https://api.semanticscholar.org/graph/v1/paper/search/match?query=${query}`
+        );
+
+        data = response.data;
+      } catch (error) {}
+
+      if (!data) {
         return res
           .status(404)
           .json({ isSuccess: false, message: "Title match not found" });
       }
+
       res.json({ isSuccess: true, data });
     } catch (error: any) {
-      console.error(`Error in fetchByPaperTitle: ${error.message}`);
       const { statusCode, message } = handleError(error);
       res.status(statusCode).json({ isSuccess: false, message });
     }
