@@ -39,10 +39,10 @@ router.post("/reset-password/:token", (req, res, next) =>
 );
 
 // search Semantic Routes
-router.get("/search/author", (req, res) =>
+router.get("/author/search", (req, res) =>
   userController.fetchByAutherName(req, res)
 );
-router.get("/search/topic", (req, res) =>
+router.get("/paper/search/match", (req, res) =>
   userController.fetchByPaperTitle(req, res)
 );
 router.get("/search/autocomplete", (req, res) =>

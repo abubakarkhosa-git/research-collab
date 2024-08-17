@@ -530,21 +530,22 @@ class UserController {
 
   // Semantic Scholar API
   async fetchByAutherName(req: any, res: Response) {
-    const { author } = req.query;
+    const { query } = req.query;
 
-    if (!author) {
+    if (!query) {
       return res.status(400).send("Author query parameter is required");
     }
 
     try {
-      const response = await axios.get(
-        "https://api.semanticscholar.org/graph/v1/author/search",
-        {
-          params: { query: author },
-        }
-      );
-
-      res.status(200).json({ isSuccess: true, data: response.data });
+      const data = await fetchFromSemanticScholar("/author/search", {
+        query: query,
+      });
+      if (!data || data.length === 0) {
+        return res
+          .status(404)
+          .json({ isSuccess: false, message: "do not found" });
+      }
+      res.status(200).json({ isSuccess: true, data });
     } catch (error: any) {
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
@@ -556,17 +557,17 @@ class UserController {
     if (!query) return res.status(400).send("Query parameter is required");
 
     try {
-      const response = await axios.get(
-        `https://api.semanticscholar.org/graph/v1/paper/autocomplete`,
-        {
-          params: { query: query },
-        }
-      );
-
-      res.status(200).json({ isSuccess: true, data: response.data });
-    } catch (error) {
+      const data = await fetchFromSemanticScholar("/paper/autocomplete", {
+        query,
+      });
+      if (!data || data.length === 0) {
+        return res
+          .status(404)
+          .json({ isSuccess: false, message: "do not found" });
+      }
+      res.status(200).json({ isSuccess: true, data });
+    } catch (error: any) {
       console.error(error);
-
       const { statusCode, message } = handleError(error);
       return res.status(statusCode).json({ isSuccess: false, message });
     }
@@ -580,25 +581,18 @@ class UserController {
     }
 
     try {
-      const response = await axios.get(
-        "https://api.semanticscholar.org/graph/v1/paper/search/match",
-        {
-          params: { query },
-        }
-      );
+      const data = await fetchFromSemanticScholar("/paper/search/match", {
+        query: query,
+      });
 
-      if (!response.data || response.data.length === 0) {
+      if (!data || data.length === 0) {
         return res
           .status(404)
           .json({ isSuccess: false, message: "Title match not found" });
       }
-
-      console.log({ isSuccess: true, data: response.data });
-
-      res.json(response.data);
+      res.json({ isSuccess: true, data });
     } catch (error: any) {
       console.error(`Error in fetchByPaperTitle: ${error.message}`);
-
       const { statusCode, message } = handleError(error);
       res.status(statusCode).json({ isSuccess: false, message });
     }
