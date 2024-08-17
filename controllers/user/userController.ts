@@ -590,7 +590,7 @@ class UserController {
           `https://api.semanticscholar.org/graph/v1/paper/search/match?query=${query}`
         );
 
-        data = response.data;
+        data = response.data.data;
       } catch (error) {}
 
       if (!data) {
