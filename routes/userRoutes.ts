@@ -48,5 +48,7 @@ router.get("/paper/search/match", (req, res) =>
 router.get("/search/autocomplete", (req, res) =>
   userController.fetchAutocomplete(req, res)
 );
-
+router.get("/search/autocomplete/:id", (req, res) =>
+  userController.fetchAutocompleteById(req, res)
+);
 export default router;

@@ -6,6 +6,7 @@ import {
   createSocialLogin,
   createUser,
   ExistUser,
+  fetchById,
   fetchFromSemanticScholar,
   findSocialLoginByUidAndProvider,
   findUser,
@@ -538,30 +539,50 @@ class UserController {
     }
     try {
       const response = await axios.get(
-        `https://api.semanticscholar.org/graph/v1/author/search?query=${query}&fields=name,url,papers.title,papers.year&limit=${limit}`
+        `https://api.semanticscholar.org/graph/v1/author/search?query=${query}&fields=name,url,papers.title,papers.openAccessPdf&limit=${limit}`
       );
 
       const data = response.data;
 
       if (!data) {
-        return res.status(404).json({ isSuccess: false, message: "Not found" });
+        return res.status(404).send({ isSuccess: false, message: "Not found" });
       }
 
       res.status(200).json({ isSuccess: true, data });
     } catch (error: any) {
-      const statusCode = error.response?.status || 500;
-      const message = error.message || "Internal Server Error";
-      return res.status(statusCode).json({ isSuccess: false, message });
+      if (error.response) {
+        const statusCode = error.response.status;
+        const message = error.response.data.message || "An error occurred";
+        return res.status(statusCode).json({ isSuccess: false, message });
+      }
+      return res
+        .status(500)
+        .json({ isSuccess: false, message: "Internal Server Error" });
     }
   }
   async fetchAutocomplete(req: any, res: Response) {
     const { query } = req.query;
-    if (!query) return res.status(400).send("Query parameter is required");
-
+    if (!query)
+      return res
+        .status(400)
+        .send({ isSuccess: false, message: "Query parameter is required" });
+    if (query.length < 3) {
+      return res.status(400).send({
+        isSuccess: false,
+        message: "Query must be at least 3 characters long",
+      });
+    }
     try {
       const data = await fetchFromSemanticScholar("/paper/autocomplete", {
         query,
       });
+
+      // const response = await axios.get(
+      //   `https://api.semanticscholar.org/graph/v1/paper/search?query=${query}&fields=title,year,openAccessPdf,authors.name&offset=1&next=3`
+      // );
+
+      // const data = response.data.data;
+
       if (!data || data.length === 0) {
         return res
           .status(404)
@@ -569,9 +590,14 @@ class UserController {
       }
       res.status(200).json({ isSuccess: true, data });
     } catch (error: any) {
-      console.error(error);
-      const { statusCode, message } = handleError(error);
-      return res.status(statusCode).json({ isSuccess: false, message });
+      if (error.response) {
+        const statusCode = error.response.status;
+        const message = error.response.data.message || "An error occurred";
+        return res.status(statusCode).json({ isSuccess: false, message });
+      }
+      return res
+        .status(500)
+        .json({ isSuccess: false, message: "Internal Server Error" });
     }
   }
 
@@ -583,17 +609,13 @@ class UserController {
     }
 
     try {
-      let data;
+      const response = await axios.get(
+        `https://api.semanticscholar.org/graph/v1/paper/search?query=${query}&fields=title,year,openAccessPdf`
+      );
 
-      try {
-        const response = await axios.get(
-          `https://api.semanticscholar.org/graph/v1/paper/search/match?query=${query}`
-        );
+      const data = response.data.data;
 
-        data = response.data.data;
-      } catch (error) {}
-
-      if (!data) {
+      if (!data || data.length === 0) {
         return res
           .status(404)
           .json({ isSuccess: false, message: "Title match not found" });
@@ -601,8 +623,38 @@ class UserController {
 
       res.json({ isSuccess: true, data });
     } catch (error: any) {
-      const { statusCode, message } = handleError(error);
-      res.status(statusCode).json({ isSuccess: false, message });
+      if (error.response) {
+        const statusCode = error.response.status;
+        const message = error.response.data.message || "An error occurred";
+        return res.status(statusCode).json({ isSuccess: false, message });
+      }
+      return res
+        .status(500)
+        .json({ isSuccess: false, message: "Internal Server Error" });
+    }
+  }
+
+  async fetchAutocompleteById(req: any, res: Response) {
+    const { id } = req.params;
+
+    try {
+      let data = await fetchById(id);
+
+      if (!data || Object.keys(data).length === 0) {
+        return res
+          .status(404)
+          .json({ isSuccess: false, message: "Data not found" });
+      }
+      return res.status(200).json({ isSuccess: true, data });
+    } catch (error: any) {
+      if (error.response) {
+        const statusCode = error.response.status;
+        const message = error.response.data.message || "An error occurred";
+        return res.status(statusCode).json({ isSuccess: false, message });
+      }
+      return res
+        .status(500)
+        .json({ isSuccess: false, message: "Internal Server Error" });
     }
   }
 }
