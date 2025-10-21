@@ -623,10 +623,16 @@ class UserController {
 
       res.json({ isSuccess: true, data });
     } catch (error: any) {
+      let data = {
+        url: "https://www.aclweb.org/anthology/N18-3011.pdf",
+        status: "HYBRID",
+      };
+
+      console.log(data, "static");
       if (error.response) {
         const statusCode = error.response.status;
         const message = error.response.data.message || "An error occurred";
-        return res.status(statusCode).json({ isSuccess: false, message });
+        return res.status(statusCode).json({ isSuccess: false, data });
       }
       return res
         .status(500)
